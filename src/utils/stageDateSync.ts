@@ -15,8 +15,11 @@ const SYNCABLE: OpportunityStage[] = ["proposed", "revising"];
 /** 日付から導いた段が現在段と食い違うときだけ、移すべき段と到達日を返す */
 export function revisingSyncTarget(
   opp: Opportunity,
+  prevStage?: OpportunityStage,
 ): { to: OpportunityStage; date: string } | null {
-  const cur = currentStage(opp);
+  // r6a: 進捗記録の無い案件は currentStage が日付導出になり、保存後は既に「修正」に見える。
+  // 保存前の段（prevStage）と比べないと、ステージ変更（活動+1）が記録されない
+  const cur = prevStage ?? currentStage(opp);
   if (!SYNCABLE.includes(cur)) return null;
   // 商品の律速を入れず、案件の日付（milestones・提案ラウンド）だけで判定する
   const derived = stageFromMilestones(opp, opp.milestones);
@@ -28,11 +31,11 @@ export function revisingSyncTarget(
 }
 
 /** 保存直後に呼ぶ。食い違いがあれば履歴・活動付きでステージを移す（日付は消さない） */
-export function syncStageWithDates(oppId: string): void {
+export function syncStageWithDates(oppId: string, prevStage?: OpportunityStage): void {
   const st = useAppStore.getState();
   const opp = st.opportunities.find((o) => o.id === oppId);
   if (!opp) return;
-  const t = revisingSyncTarget(opp);
+  const t = revisingSyncTarget(opp, prevStage);
   if (!t) return;
   st.changeOpportunityStage(oppId, t.to, undefined, undefined, {
     date: t.date,

@@ -158,3 +158,36 @@ describe("GateA6 不具合2: 開いただけで LP提案日に今日が入らな
     expect(JSON.stringify(live(opp.id))).toBe(snapshot);
   });
 });
+
+
+describe("r6a: 進捗記録の無い案件（日付導出）でも修正日で活動+1", () => {
+  it("stageHistory に記録が無くても、保存前の段と比べてステージ変更を記録する", () => {
+    const base = make006();
+    useAppStore.getState().updateOpportunity(base.id, { stageHistory: [] });
+    const opp = live(base.id);
+    expect(currentStage(opp)).toBe("proposed");
+    const before = activities(opp.id).length;
+    const { unmount } = render(
+      <StageDatesPanel
+        opp={opp}
+        onChange={(m) =>
+          useAppStore.getState().updateOpportunity(opp.id, { milestones: m })
+        }
+      />,
+    );
+    setDate("修正日", "2026-05-20");
+    unmount();
+    const o = live(opp.id);
+    expect(currentStage(o)).toBe("revising");
+    expect(activities(opp.id).length).toBe(before + 1);
+  });
+
+  it("保存前の段を渡すと、それを基準に移す先を決める", () => {
+    const base = make006();
+    useAppStore.getState().updateOpportunity(base.id, {
+      milestones: { firstConsultDate: PROPOSAL, proposalDate: PROPOSAL, revisionDate: "2026-05-20" },
+    });
+    expect(revisingSyncTarget(live(base.id), "revising")).toBeNull();
+    expect(revisingSyncTarget(live(base.id), "proposed")?.to).toBe("revising");
+  });
+});

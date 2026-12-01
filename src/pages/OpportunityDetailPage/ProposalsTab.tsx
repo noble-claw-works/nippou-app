@@ -4,6 +4,7 @@ import type { Opportunity, ProposalRound } from "../../types";
 import { DateInput } from "../../components/common/DateInput";
 import { getMilestoneOrderHints } from "../../utils/milestoneOrderHint";
 import { syncStageWithDates } from "../../utils/stageDateSync";
+import { currentStage } from "../../utils/currentStage";
 
 interface ProposalsTabProps {
   opp: Opportunity;
@@ -64,16 +65,18 @@ export function ProposalsTab({
       memo: roundDraft.memo || undefined,
       productIds: roundDraft.productIds,
     };
+    const prevStage = currentStage(opp);
     if (editingRound === null) onAdd(payload);
     else if (editingRound) onUpdate(editingRound.id, payload);
-    syncStageWithDates(opp.id); // GateA6: 修正日が提案日以後なら「修正」へ
+    syncStageWithDates(opp.id, prevStage); // GateA6: 修正日が提案日以後なら「修正」へ
     setEditingRound(undefined);
   };
 
   const handleDelete = (roundId: string) => {
     if (!confirm("この提案ラウンドを削除しますか？")) return;
+    const prevStage = currentStage(opp);
     onDelete(roundId);
-    syncStageWithDates(opp.id);
+    syncStageWithDates(opp.id, prevStage);
   };
 
   return (

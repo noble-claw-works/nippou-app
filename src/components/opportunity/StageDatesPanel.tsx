@@ -16,6 +16,7 @@ import {
   normalizeStage,
 } from "../../utils/opportunityStage";
 import { syncStageWithDates } from "../../utils/stageDateSync";
+import { currentStage } from "../../utils/currentStage";
 
 interface Props {
   opp: Opportunity;
@@ -34,8 +35,9 @@ export function StageDatesPanel({ opp, onChange }: Props) {
     const next: ContractMilestones = { ...m };
     if (v) next[key] = v;
     else delete next[key];
+    const prevStage = currentStage(opp); // 保存前の段（props の opp は保存前）
     onChange(next);
-    syncStageWithDates(opp.id);
+    syncStageWithDates(opp.id, prevStage);
   };
 
   return (

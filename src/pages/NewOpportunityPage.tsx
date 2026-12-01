@@ -68,7 +68,8 @@ export function NewOpportunityPage() {
   // F2: 入力がある状態で戻る/キャンセルを押したら確認する
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
   const requestLeave = () => {
-    if (isDirty) setLeaveConfirmOpen(true);
+    // r6b: 提案商品フォームを開いて入力中（未追加）でも確認する
+    if (isDirty || pendingSaveRef.current) setLeaveConfirmOpen(true);
     else navigate(-1);
   };
 
