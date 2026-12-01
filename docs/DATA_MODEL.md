@@ -796,3 +796,12 @@ setRole: (role) => {
 - **2026-06-06 3c16dbd**: submitted フラグ廃止 + デッドフィールド sentBackAt/sentBackReason 削除 — `DailyReport.submitted: boolean` を型から削除し `status` enum による一元判定に移行。`sentBackAt` / `sentBackReason` フィールドを削除（src 全体で参照なし）。仕様書 (DATA_MODEL.md / STATUS_FLOW.md) を同コミットに追従
 - **2026-08-25 タスク初期値マスタ + IA再編 + 日報3点**: `Task` 型新設（`scope`=household/opportunity/product、`sourceMasterId?`=自動生成の生成元・undefined は手動追加、`done`/`doneDate`/`priority`/`dueDate`/`rolledOver`/`memo`）。`TaskTemplate` 型新設（トリガー enum: household_created / opportunity_created / product_added / stage_reached、`productCategories?`=product スコープのみ、管理者編集可）。`Opportunity.tasks: Task[]` / `Household.tasks: Task[]` 追加。旧 `ContractTasks` / `InsuredTaskState` / `OppTaskRow` / `getOppTaskRows` は**撤去**（固定4タスク廃止・汎用タスクへ一本化。意向シート/署名は案件スコープの通常タスクに集約、被保険者分割は廃止）。Store に世帯/案件 Task CRUD（`addOppTask`/`updateOppTask`/`removeOppTask`/`toggleOppTaskDone` ほか世帯版）+ TaskTemplate CRUD（`addTaskTemplate`/`updateTaskTemplate`/`removeTaskTemplate`）+ 4トリガーの自動生成エンジン（`src/utils/taskGenerator.ts`・`sourceMasterId` で冪等）追加。自動生成タスク（sourceMasterId!=undefined）は UI から削除不可（編集は可）、手動タスクは削除可。商品削除時は当該 product スコープタスクを連動削除。`nippou.taskTemplates.v1` localStorage 永続化追加。`nippou.opportunities.v2`（tasks 対応）へキー更新 + **seed バージョンガード**（`SEED_VERSION` 定数不一致時に nippou.* データキーを破棄し新 seed を再読込＝モックの localStorage 陳腐化対策）。salesPerf 指標には影響なし（`policyCollected` は CSV import 由来で独立）。
 - **2026-08-25 日報3点（D1/D2/D3）**: D1=過去日報（提出済み/承認済み含む）のタイムラインブロックをクリックで詳細閲覧（read-only モーダル・opportunityId/sourceReportId でリンク辿り可）。D2=日付「←/→」ナビを「日報が存在する日へスキップ」挙動に統一（store の reports から算出）、旧「前の日報/次の日報」ボタン削除。D3=`NippouListPage` 新設（過去日報の検索・一覧・ロール別可視: general=自分 / manager・executive・admin=全員）。
+
+
+---
+
+## 補足: テスター第3回報告（2026-12-01）のデータモデル変更
+
+案件・商品・世帯員・マスタの追加項目は分冊を参照:
+- [DATA_MODEL_phase2-opportunity.md](DATA_MODEL_phase2-opportunity.md) — `revising`/`revisionDate`、`isDraft`、`channelOtherText`、`ch_existing`/`ch_other`、`ic_16`/`ic_17`、タスクテンプレ2件、日報→案件同期（`computeOpportunityProgress`）
+- [DATA_MODEL_phase1-household.md](DATA_MODEL_phase1-household.md) — `Person.isContractor`、プレースホルダー世帯主

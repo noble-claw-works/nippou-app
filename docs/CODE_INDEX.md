@@ -3,11 +3,11 @@
 > このファイルは `npm run index` で自動生成される。編集は生成元コードを変えてから再生成すること。
 > 用途: AIがwhole-repoを読まずに、機能→ファイルを特定するための索引。
 
-生成日時: 2026-11-09T13:31:20.249Z
-対象ファイル数: 369
+生成日時: 2026-12-01T13:09:47.062Z
+対象ファイル数: 398
 
 ## (root)/
-- `src/App.tsx` (203行) — exports: App
+- `src/App.tsx` (206行) — exports: App
 - `src/main.tsx` (11行) — exports: (no exports)
 
 ## components/
@@ -16,33 +16,39 @@
 - `src/components/admin/UserEditModal.tsx` (124行) — exports: UserEditModal
 - `src/components/admin/UsersTab.tsx` (220行) — exports: UsersTab
 - `src/components/calendar/CalendarViews.tsx` (271行) — exports: SubNavProps, SubNav, WeekViewProps, WeekView, DayViewProps, DayView, ListViewProps, ListView
+- `src/components/common/DateInput.tsx` (44行) — exports: DateInput
+- `src/components/common/InsurerSelect.tsx` (82行) — exports: InsurerSelect
+- `src/components/common/numberInputWheelGuard.ts` (21行) — exports: handleNumberInputWheel, installNumberInputWheelGuard
 - `src/components/dashboard/BulkConfirmPanel.tsx` (129行) — exports: BulkConfirmPanel
 - `src/components/dashboard/SubmissionStatsTable.tsx` (126行) — exports: SubmissionStatsTable
 - `src/components/dashboard/SummaryReportPanel.tsx` (209行) — exports: SummaryReportPanel
 - `src/components/dashboard/TodoProgressPanel.tsx` (155行) — exports: TodoProgressPanel
-- `src/components/household/PersonEditModal.tsx` (162行) — exports: PersonEditModal
-- `src/components/household/PersonInlineAddForm.tsx` (143行) — exports: PersonInlineAddForm
-- `src/components/household/QuickHouseholdModal.tsx` (261行) — exports: QuickHouseholdModalProps, QuickHouseholdModal
+- `src/components/household/PersonEditModal.tsx` (193行) — exports: PersonEditModal
+- `src/components/household/PersonInlineAddForm.tsx` (173行) — exports: PersonInlineAddForm
+- `src/components/household/QuickHouseholdModal.tsx` (292行) — exports: QuickHouseholdModalProps, QuickHouseholdModal
 - `src/components/layout/AppShell.tsx` (317行) — exports: AppShell
 - `src/components/layout/Sidebar.tsx` (90行) — exports: NavItem, Sidebar
 - `src/components/notifications/NotificationBell.tsx` (62行) — exports: NotificationBell
+- `src/components/opportunity/ActiveOpportunityNotice.tsx` (48行) — exports: ActiveOpportunityNotice
 - `src/components/opportunity/OpportunityCombobox.tsx` (160行) — exports: OpportunityCombobox
-- `src/components/opportunity/ProposalProductEditModal.tsx` (90行) — exports: ProposalProductEditModal
-- `src/components/opportunity/ProposalProductFormFields.tsx` (140行) — exports: ProposalProductFormFields
-- `src/components/opportunity/ProposalProductInlineForm.tsx` (82行) — exports: ProposalProductInlineForm
-- `src/components/opportunity/ProposalProductListEditor.tsx` (116行) — exports: ProposalProductListEditor
-- `src/components/opportunity/QuickOpportunityModal.tsx` (276行) — exports: QuickOpportunityModal
+- `src/components/opportunity/ProposalPremiumFields.tsx` (92行) — exports: ProposalPremiumFields
+- `src/components/opportunity/ProposalProductEditModal.tsx` (113行) — exports: ProposalProductEditModal
+- `src/components/opportunity/ProposalProductFormFields.tsx` (202行) — exports: ProposalProductFormFields
+- `src/components/opportunity/ProposalProductInlineForm.tsx` (91行) — exports: ProposalProductInlineForm
+- `src/components/opportunity/ProposalProductListEditor.tsx` (117行) — exports: ProposalProductListEditor
+- `src/components/opportunity/QuickOpportunityModal.tsx` (285行) — exports: QuickOpportunityModal
 - `src/components/opportunity/StageBadge.tsx` (31行) — exports: StageBadge
-- `src/components/opportunity/StageSelector.tsx` (151行) — exports: StageSelector
-- `src/components/opportunity/proposalProductMeta.ts` (56行) — exports: PRODUCT_CATEGORY_LABELS, COMMON_INSURERS, newProposalProductId, emptyProposalProduct, ProposalProductDraft, ProposalProductErrors, validateProposalProduct
-- `src/components/opportunity/stageMeta.ts` (55行) — exports: StageMeta, STAGE_META
+- `src/components/opportunity/StageDatesPanel.tsx` (61行) — exports: StageDatesPanel
+- `src/components/opportunity/StageSelector.tsx` (168行) — exports: StageSelector
+- `src/components/opportunity/proposalProductMeta.ts` (164行) — exports: PAYMENT_MODE_LABELS, paymentModeOf, PRODUCT_CATEGORY_LABELS, COMMON_INSURERS, newProposalProductId, emptyProposalProduct, ProposalProductDraft, ProposalProductErrors, PRODUCT_FIELD_ORDER, focusFirstProductError, isDraftProduct, hasAnyPremium, normalizeDraftFlag, validateProposalProduct, effectiveContractorId, effectiveChannelId, premiumLabel, totalFirstYearCommission
+- `src/components/opportunity/stageMeta.ts` (49行) — exports: StageMeta, STAGE_META
 - `src/components/policy/CoverageEditModal.tsx` (203行) — exports: CoverageEditModal
 - `src/components/policy/CoverageMatrix.tsx` (127行) — exports: CoverageMatrix
-- `src/components/policy/PolicyEditModal.tsx` (270行) — exports: PolicyEditModal
+- `src/components/policy/PolicyEditModal.tsx` (294行) — exports: PolicyEditModal
 - `src/components/policy/PolicyStatusBadge.tsx` (34行) — exports: PolicyStatusBadge, STATUS_META
 - `src/components/policy/QuickPolicyIssueModal.tsx` (242行) — exports: QuickPolicyIssueModal
 - `src/components/policy/ReflectionBeforeAfter.tsx` (92行) — exports: ReflectionBeforeAfter
-- `src/components/policy/ReflectionControl.tsx` (134行) — exports: ReflectionControl
+- `src/components/policy/ReflectionControl.tsx` (145行) — exports: ReflectionControl
 - `src/components/policy/ReflectionSourceBadge.tsx` (82行) — exports: ReflectionSourceBadge
 - `src/components/report/ReadOnlyTimeline.tsx` (244行) — exports: ReadOnlyTimeline
 - `src/components/report/ReadOnlyTimeline/BlockBar.tsx` (55行) — exports: BlockBar
@@ -53,12 +59,13 @@
 - `src/components/report/ReadOnlyTimeline/TimeGrid.tsx` (30行) — exports: TimeGrid
 - `src/components/report/ReadOnlyTimeline/helpers.ts` (5行) — exports: timeToMin
 - `src/components/sales/AchievementCardRow.tsx` (81行) — exports: AchievementCardRow
+- `src/components/sales/ExpectedRevenueCard.tsx` (54行) — exports: ExpectedRevenueCard
 - `src/components/sales/MemberRankingTable.tsx` (132行) — exports: MemberRankingTable
 - `src/components/sales/PeriodAchievementCard.tsx` (113行) — exports: PeriodAchievementCard
 - `src/components/sales/PeriodSwitcher.tsx` (63行) — exports: PeriodSwitcher
 - `src/components/sales/PersonSelector.tsx` (33行) — exports: PersonSelector
 - `src/components/sales/RecentPoliciesPanel.tsx` (109行) — exports: RecentPoliciesPanel
-- `src/components/sales/SalesFunnelPanel.tsx` (89行) — exports: SalesFunnelPanel
+- `src/components/sales/SalesFunnelPanel.tsx` (74行) — exports: SalesFunnelPanel
 - `src/components/sales/TargetEditModal.tsx` (273行) — exports: TargetEditModal
 - `src/components/sales/TargetProgressCard.tsx` (185行) — exports: TargetProgressCard
 - `src/components/sales/TeamSummaryCard.tsx` (131行) — exports: TeamSummaryCard
@@ -93,10 +100,10 @@
 - `src/components/ui/Toast.tsx` (38行) — exports: ToastContainer
 
 ## data/
-- `src/data/insuranceCompanies.ts` (20行) — exports: INITIAL_INSURANCE_COMPANIES
+- `src/data/insuranceCompanies.ts` (29行) — exports: INITIAL_INSURANCE_COMPANIES
 - `src/data/prefectures.ts` (59行) — exports: Prefecture, PREFECTURES
 - `src/data/productCategories.ts` (79行) — exports: INITIAL_PRODUCT_CATEGORIES
-- `src/data/salesChannels.ts` (177行) — exports: SALES_CHANNELS, PARENT_CHANNELS, LEAF_CHANNELS
+- `src/data/salesChannels.ts` (223行) — exports: SALES_CHANNELS, PARENT_CHANNELS, LEAF_CHANNELS
 - `src/data/seed.ts` (27行) — exports: (no exports)
 - `src/data/seed/customerInteractions.ts` (75行) — exports: CUSTOMER_INTERACTIONS
 - `src/data/seed/customers.ts` (167行) — exports: CUSTOMERS
@@ -116,7 +123,7 @@
 - `src/data/seed/reports-today.ts` (84行) — exports: buildTodayReport
 - `src/data/seed/reports-todos.ts` (219行) — exports: getPastTodos
 - `src/data/seed/reports.ts` (89行) — exports: REPORTS
-- `src/data/seed/sales.ts` (336行) — exports: SALES_TARGETS, POLICY_STATUS_HISTORY, TASK_TEMPLATES, OPP_ACTIVITY_REPORTS
+- `src/data/seed/sales.ts` (365行) — exports: SALES_TARGETS, POLICY_STATUS_HISTORY, TASK_TEMPLATES, OPP_ACTIVITY_REPORTS
 - `src/data/seed/templates.ts` (300行) — exports: TEMPLATES, DEFAULT_QUICK_CHIPS, NOTIFICATIONS, AUDIT_LOGS
 - `src/data/seed/users.ts` (94行) — exports: USERS, TEAMS
 
@@ -170,7 +177,7 @@
 - `src/features/salesPerf/types.ts` (222行) — exports: SalesLine, LineFilter, ConfidenceLife, ConfidenceNonlife, ConfidenceCode, ConfidenceAgg, SalesContractRaw, SalesContract, SalesTargetRow, SalesPerfFilter, SalesPerfUser, SalesPerfGroup, SalesPerfInsurer, SalesPerfProductType, SalesPerfChannel, SalesPerfMasters, KpiSummary, MonthlyPoint, ConfidenceStackPoint, OwnerRankRow, FunnelMetrics, DataQuality
 
 ## pages/
-- `src/pages/AdminPage.tsx` (101行) — exports: AdminPage
+- `src/pages/AdminPage.tsx` (113行) — exports: AdminPage
 - `src/pages/CalendarPage.tsx` (282行) — exports: CalendarPage
 - `src/pages/CustomerDetailPage.tsx` (265行) — exports: CustomerDetailPage
 - `src/pages/CustomerListPage.tsx` (71行) — exports: CustomerListPage
@@ -178,24 +185,24 @@
 - `src/pages/DashboardPage.tsx` (65行) — exports: DashboardPage
 - `src/pages/DashboardWithPerfPage.tsx` (77行) — exports: DashboardWithPerfPage, SalesPerfRedirect
 - `src/pages/HouseholdBatchEntryPage.tsx` (396行) — exports: HouseholdBatchEntryPage
-- `src/pages/HouseholdBatchEntryPage/ChannelSelect.tsx` (76行) — exports: ChannelSelect
+- `src/pages/HouseholdBatchEntryPage/ChannelSelect.tsx` (97行) — exports: ChannelSelect
 - `src/pages/HouseholdBatchEntryPage/HouseholdHeaderSection.tsx` (96行) — exports: HouseholdHeaderSection
 - `src/pages/HouseholdBatchEntryPage/MilestoneDateField.tsx` (39行) — exports: MilestoneDateField
-- `src/pages/HouseholdBatchEntryPage/OpportunityCard.tsx` (341行) — exports: OpportunityCard
+- `src/pages/HouseholdBatchEntryPage/OpportunityCard.tsx` (344行) — exports: OpportunityCard
 - `src/pages/HouseholdBatchEntryPage/OpportunityCardDetails.tsx` (303行) — exports: OpportunityCardDetails
 - `src/pages/HouseholdBatchEntryPage/OpportunityCardHeader.tsx` (153行) — exports: OpportunityCardHeader
 - `src/pages/HouseholdBatchEntryPage/PageFooter.tsx` (54行) — exports: PageFooter
 - `src/pages/HouseholdBatchEntryPage/PageHeader.tsx` (55行) — exports: PageHeader
 - `src/pages/HouseholdBatchEntryPage/ProductRow.tsx` (142行) — exports: ProductRow
 - `src/pages/HouseholdBatchEntryPage/constants.ts` (28行) — exports: PRODUCT_CATEGORY_LABELS, PRODUCT_CATEGORIES
-- `src/pages/HouseholdDetailPage.tsx` (453行) — exports: HouseholdDetailPage
+- `src/pages/HouseholdDetailPage.tsx` (458行) — exports: HouseholdDetailPage
 - `src/pages/HouseholdDetailPage/CustomerEditForm.tsx` (113行) — exports: CustomerEditForm
 - `src/pages/HouseholdDetailPage/HouseholdInfoCard.tsx` (153行) — exports: HouseholdInfoCard
-- `src/pages/HouseholdDetailPage/HouseholdTaskSection.tsx` (289行) — exports: HouseholdTaskSection
+- `src/pages/HouseholdDetailPage/HouseholdTaskSection.tsx` (288行) — exports: HouseholdTaskSection
 - `src/pages/HouseholdDetailPage/HouseholdTimelineBody.tsx` (293行) — exports: TimelineEntry, UnifiedTimelineEntry, HouseholdTimelineBody
-- `src/pages/HouseholdDetailPage/InteractionAddForm.tsx` (229行) — exports: InteractionAddForm
-- `src/pages/HouseholdDetailPage/OpportunitiesSection.tsx` (110行) — exports: OpportunitiesSection
-- `src/pages/HouseholdDetailPage/PersonsSection.tsx` (115行) — exports: PersonsSection
+- `src/pages/HouseholdDetailPage/InteractionAddForm.tsx` (228行) — exports: InteractionAddForm
+- `src/pages/HouseholdDetailPage/OpportunitiesSection.tsx` (119行) — exports: OpportunitiesSection
+- `src/pages/HouseholdDetailPage/PersonsSection.tsx` (153行) — exports: PersonsSection
 - `src/pages/HouseholdDetailPage/PoliciesSection.tsx` (132行) — exports: PoliciesSection
 - `src/pages/HouseholdDetailPage/helpers.ts` (45行) — exports: TYPE_LABELS, RELATION_LABELS, GENDER_LABELS, RELATION_ORDER, calcAge
 - `src/pages/HouseholdDetailPage/useHouseholdDetail.ts` (142行) — exports: HouseholdDetailData, useHouseholdDetail
@@ -205,43 +212,43 @@
 - `src/pages/HouseholdsPage/PersonsPane.tsx` (173行) — exports: PersonsPane
 - `src/pages/HouseholdsPage/PoliciesPane.tsx` (321行) — exports: PoliciesPane
 - `src/pages/HouseholdsPage/PolicyCardInlineEdit.tsx` (67行) — exports: PolicyCardInlineEdit
-- `src/pages/HouseholdsPage/ProductFormFields.tsx` (148行) — exports: PolicyFormState, ProductFormFields
+- `src/pages/HouseholdsPage/ProductFormFields.tsx` (152行) — exports: PolicyFormState, ProductFormFields
 - `src/pages/HouseholdsPage/useHouseholdsPaneState.ts` (29行) — exports: PaneTab, useHouseholdsPaneState
 - `src/pages/LoginPage.tsx` (261行) — exports: LoginPage
 - `src/pages/MemberDetailPage.tsx` (518行) — exports: MemberDetailPage, Eye
 - `src/pages/MembersPage.tsx` (186行) — exports: MembersPage
-- `src/pages/NewOpportunityPage.tsx` (147行) — exports: NewOpportunityPage
+- `src/pages/NewOpportunityPage.tsx` (171行) — exports: NewOpportunityPage
 - `src/pages/NewOpportunityPage/HouseholdMembersBlock.tsx` (82行) — exports: HouseholdMembersBlock
 - `src/pages/NewOpportunityPage/HouseholdPickPane.tsx` (102行) — exports: HouseholdPickPane
 - `src/pages/NewOpportunityPage/HouseholdRow.tsx` (41行) — exports: HouseholdRow
-- `src/pages/NewOpportunityPage/OpportunityDraftPane.tsx` (154行) — exports: OpportunityDraftPane
+- `src/pages/NewOpportunityPage/OpportunityDraftPane.tsx` (212行) — exports: OpportunityDraftPane
 - `src/pages/NewOpportunityPage/PaneShell.tsx` (43行) — exports: PaneShell
-- `src/pages/NewOpportunityPage/ProposalProductsPane.tsx` (130行) — exports: ProposalProductsPane
-- `src/pages/NewOpportunityPage/QuickHouseholdInlineForm.tsx` (111行) — exports: QuickHouseholdInlineForm
-- `src/pages/NewOpportunityPage/newOpportunityDraft.ts` (96行) — exports: INITIAL_STAGES, OpportunityDraft, AddOpportunityInput, makeInitialDraft, resolveDefaultOwnerId, isDraftDirty, validateDraft, buildOpportunityInput, sumMonthlyPremium, formatMonthlyTotal, toggleIn
+- `src/pages/NewOpportunityPage/ProposalProductsPane.tsx` (133行) — exports: ProposalProductsPane
+- `src/pages/NewOpportunityPage/QuickHouseholdInlineForm.tsx` (159行) — exports: QuickHouseholdInlineForm
+- `src/pages/NewOpportunityPage/newOpportunityDraft.ts` (160行) — exports: INITIAL_STAGES, OpportunityDraft, AddOpportunityInput, makeInitialDraft, applyHouseholdChannelDefault, resolveDefaultOwnerId, isDraftDirty, validateDraft, buildOpportunityInput, sumMonthlyPremium, formatMonthlyTotal, toggleIn, pruneDraftToHousehold, toggleTargetPerson
 - `src/pages/NewOpportunityPage/useHouseholdSelection.ts` (97行) — exports: SelectionState, SelectionAction, resolveInitialHouseholdId, nextSelection, useHouseholdSelection
 - `src/pages/NewOpportunityPage/useNewOpportunityDraft.ts` (26行) — exports: useNewOpportunityDraft
-- `src/pages/NippouListPage.tsx` (259行) — exports: NippouListPage
+- `src/pages/NippouListPage.tsx` (258行) — exports: NippouListPage
 - `src/pages/NippouPage.tsx` (85行) — exports: NippouPage
 - `src/pages/NotFoundPage.tsx` (27行) — exports: NotFoundPage
 - `src/pages/NotificationsPage.tsx` (65行) — exports: NotificationsPage
 - `src/pages/OpportunitiesPage.tsx` (220行) — exports: OpportunitiesPage
-- `src/pages/OpportunityDetailPage.tsx` (378行) — exports: OpportunityDetailPage
+- `src/pages/OpportunityDetailPage.tsx` (401行) — exports: OpportunityDetailPage
 - `src/pages/OpportunityDetailPage/ActivityTimeline.tsx` (70行) — exports: ActivityTimeline
 - `src/pages/OpportunityDetailPage/IssuedPoliciesTab.tsx` (109行) — exports: IssuedPoliciesTab
-- `src/pages/OpportunityDetailPage/OverviewTab.tsx` (172行) — exports: OverviewTab
-- `src/pages/OpportunityDetailPage/ProductsTab.tsx` (167行) — exports: ProductsTab
-- `src/pages/OpportunityDetailPage/ProposalsTab.tsx` (258行) — exports: ProposalsTab
+- `src/pages/OpportunityDetailPage/OverviewTab.tsx` (201行) — exports: OverviewTab
+- `src/pages/OpportunityDetailPage/ProductsTab.tsx` (185行) — exports: ProductsTab
+- `src/pages/OpportunityDetailPage/ProposalsTab.tsx` (257行) — exports: ProposalsTab
 - `src/pages/OpportunityDetailPage/TaskRow.tsx` (144行) — exports: TaskRow
 - `src/pages/OpportunityDetailPage/TasksTab.tsx` (175行) — exports: TasksTab
-- `src/pages/OpportunityDetailPage/constants.ts` (26行) — exports: PRODUCT_CATEGORY_LABELS, LOST_REASON_LABELS
-- `src/pages/OpportunityReportPage.tsx` (188行) — exports: OpportunityReportPage
+- `src/pages/OpportunityDetailPage/constants.ts` (33行) — exports: PRODUCT_CATEGORY_LABELS, LOST_REASON_LABELS, issuedPoliciesTabLabel
+- `src/pages/OpportunityReportPage.tsx` (230行) — exports: OpportunityReportPage
 - `src/pages/PoliciesPage.tsx` (277行) — exports: PoliciesPage
 - `src/pages/PolicyDetailPage.tsx` (304行) — exports: PolicyDetailPage
 - `src/pages/ProductsPage.tsx` (129行) — exports: ProductsPage
-- `src/pages/RenewalDetailPage.tsx` (501行) — exports: RenewalDetailPage, Tab
+- `src/pages/RenewalDetailPage.tsx` (539行) — exports: RenewalDetailPage, Tab
 - `src/pages/RenewalDetailPage/ConsultTab.tsx` (423行) — exports: ConsultTab
-- `src/pages/RenewalDetailPage/ContactEditor.tsx` (117行) — exports: ContactEditor
+- `src/pages/RenewalDetailPage/ContactEditor.tsx` (115行) — exports: ContactEditor
 - `src/pages/RenewalDetailPage/NotesSection.tsx` (103行) — exports: NotesSection
 - `src/pages/RenewalDetailPage/PairMtgTab.tsx` (142行) — exports: PairMtgTab
 - `src/pages/RenewalDetailPage/PolicyCollectTab.tsx` (223行) — exports: PolicyCollectTab
@@ -251,12 +258,13 @@
 - `src/pages/RenewalDetailPage/RoadmapVersionedSection.tsx` (228行) — exports: RoadmapVersionedSection
 - `src/pages/RenewalDetailPage/TasksSection.tsx` (158行) — exports: TasksSection
 - `src/pages/RenewalImportPage.tsx` (321行) — exports: RenewalImportPage
-- `src/pages/RenewalListPage.tsx` (337行) — exports: RenewalListPage
-- `src/pages/RenewalListRow.tsx` (346行) — exports: RenewalListRowProps, RenewalListRow
+- `src/pages/RenewalListPage.tsx` (373行) — exports: RenewalListPage
+- `src/pages/RenewalListRow.tsx` (390行) — exports: RenewalListRowProps, RenewalListRow
 - `src/pages/ReportAdminPage.tsx` (191行) — exports: ReportAdminPage
 - `src/pages/ReportDetailPage.tsx` (353行) — exports: ReportDetailPage
-- `src/pages/SalesDashboardPage.tsx` (156行) — exports: SalesDashboardPage
-- `src/pages/SearchPage.tsx` (204行) — exports: SearchPage
+- `src/pages/SalesDashboardPage.tsx` (159行) — exports: SalesDashboardPage
+- `src/pages/SearchEntityResults.tsx` (86行) — exports: SearchEntityResults
+- `src/pages/SearchPage.tsx` (238行) — exports: SearchPage
 - `src/pages/SettingsPage.tsx` (354行) — exports: SettingsPage
 - `src/pages/SettingsPage/ChannelMasterTab.tsx` (308行) — exports: ChannelMasterTab
 - `src/pages/SettingsPage/TaskMasterForm.tsx` (225行) — exports: TaskMasterForm
@@ -275,30 +283,31 @@
 - `src/pages/TodayPage/useTodayBlockHandlers.ts` (336行) — exports: useTodayBlockHandlers
 - `src/pages/TodayPage/useTrackingTimer.ts` (34行) — exports: useTrackingTimer
 - `src/pages/admin/AuditLogTab.tsx` (47行) — exports: AuditLogTab
+- `src/pages/admin/InsuranceCompaniesTab.tsx` (206行) — exports: InsuranceCompaniesTab
 - `src/pages/admin/RoadmapTemplateTab.tsx` (238行) — exports: RoadmapTemplateTab
 - `src/pages/admin/TaskTemplateForm.tsx` (241行) — exports: TaskTemplateForm
 - `src/pages/admin/TaskTemplatesTab.tsx` (203行) — exports: TaskTemplatesTab
-- `src/pages/admin/constants.ts` (56行) — exports: TRIGGER_LABELS, SCOPE_LABELS, PRIORITY_LABELS, STAGE_OPTIONS, BLANK_TMPL, ProductCategorySet
+- `src/pages/admin/constants.ts` (55行) — exports: TRIGGER_LABELS, SCOPE_LABELS, PRIORITY_LABELS, STAGE_OPTIONS, BLANK_TMPL, ProductCategorySet
 - `src/pages/admin/helpers.ts` (31行) — exports: getCategorySet, categorySetToValue
 - `src/pages/customerListTabs.ts` (30行) — exports: CustomerTab, resolveTab, CUSTOMER_TABS
 - `src/pages/customers/CustomerCard.tsx` (156行) — exports: CustomerCard
 - `src/pages/customers/CustomerForm.tsx` (154行) — exports: CustomerForm
 - `src/pages/customers/constants.ts` (14行) — exports: TYPE_LABELS, SortKey
 - `src/pages/customers/helpers.ts` (62行) — exports: buildHistoryCountMap, sortCustomers, filterCustomers
-- `src/pages/opportunities/OpportunityCard.tsx` (203行) — exports: OpportunityCard
+- `src/pages/opportunities/OpportunityCard.tsx` (216行) — exports: OpportunityCard
 - `src/pages/opportunities/OpportunityTableHeader.tsx` (55行) — exports: OpportunityTableHeader
 - `src/pages/opportunities/OpportunityTableRow.tsx` (81行) — exports: OpportunityTableRow
 - `src/pages/opportunities/ProductView.tsx` (88行) — exports: ProductGroup, ProductView
 - `src/pages/opportunities/SortIcon.tsx` (20行) — exports: SortIcon
 - `src/pages/opportunities/TaskListPreview.tsx` (129行) — exports: TaskListPreview
 - `src/pages/opportunities/TaskProgressBadge.tsx` (26行) — exports: TaskProgressBadge
-- `src/pages/opportunities/constants.ts` (38行) — exports: StageTabKey, StageTab, STAGE_TABS, ViewMode, SortKey, PRODUCT_CATEGORY_LABELS
+- `src/pages/opportunities/constants.ts` (39行) — exports: StageTabKey, StageTab, STAGE_TABS, ViewMode, SortKey, PRODUCT_CATEGORY_LABELS
 - `src/pages/opportunities/productHelpers.ts` (33行) — exports: buildProductGroups
-- `src/pages/opportunities/useOpportunitiesFilter.ts` (140行) — exports: useOpportunitiesFilter
+- `src/pages/opportunities/useOpportunitiesFilter.ts` (141行) — exports: useOpportunitiesFilter
 - `src/pages/opportunityReport/PastReportsList.tsx` (35行) — exports: PastReportsList
-- `src/pages/opportunityReport/ReportForm.tsx` (214行) — exports: ReportForm
-- `src/pages/opportunityReport/constants.ts` (37行) — exports: CONFIDENCE_OPTIONS, ACTIVITY_TYPE_OPTIONS, MILESTONE_ITEMS
-- `src/pages/opportunityReport/helpers.ts` (21行) — exports: initForm
+- `src/pages/opportunityReport/ReportForm.tsx` (213行) — exports: ReportForm
+- `src/pages/opportunityReport/constants.ts` (39行) — exports: CONFIDENCE_OPTIONS, ACTIVITY_TYPE_OPTIONS, MILESTONE_ITEMS
+- `src/pages/opportunityReport/helpers.ts` (74行) — exports: initForm, milestoneCheckWarning
 - `src/pages/opportunityReport/types.ts` (17行) — exports: FormState
 - `src/pages/policyDetail/ActivateModal.tsx` (64行) — exports: ActivateModal
 - `src/pages/policyDetail/ActivitiesTab.tsx` (46行) — exports: ActivitiesTab
@@ -314,11 +323,11 @@
 - `src/store/_internal/appstate/auth.ts` (52行) — exports: AppStateAuthSlice
 - `src/store/_internal/appstate/customers.ts` (26行) — exports: AppStateCustomersSlice
 - `src/store/_internal/appstate/masters.ts` (41行) — exports: AppStateMastersSlice
-- `src/store/_internal/appstate/opportunities.ts` (166行) — exports: AppStateOpportunitiesSlice
+- `src/store/_internal/appstate/opportunities.ts` (179行) — exports: AppStateOpportunitiesSlice
 - `src/store/_internal/appstate/policies.ts` (59行) — exports: AppStatePoliciesSlice
 - `src/store/_internal/appstate/renewals.ts` (96行) — exports: AppStateRenewalsSlice
 - `src/store/_internal/appstate/reports.ts` (134行) — exports: AppStateReportsSlice
-- `src/store/_internal/constants.ts` (255行) — exports: uid, SEED_VERSION, SEED_VERSION_KEY, SEED_DATA_KEYS, _initialAuthSession, _initialUser, _initialRoleSwitch, _deletedCustomerIds, _initialCustomers, _initialSalesTargets, _initialOpportunities, _initialPolicies, _initialPolicyStatusHistory, _initialOppActivityReports, _initialTaskTemplates, _initialRenewalCases, _initialRoadmapTemplateVersions, _initialCustomerInteractions, _initialInsuranceCompanies, _initialProductCategories, _initialSalesChannels
+- `src/store/_internal/constants.ts` (300行) — exports: uid, SEED_VERSION, SEED_VERSION_KEY, SEED_DATA_KEYS, _initialAuthSession, _initialUser, _initialRoleSwitch, _deletedCustomerIds, _initialCustomers, _initialSalesTargets, _initialPolicies, _initialPolicyStatusHistory, _initialOppActivityReports, mergeSeedTemplatesById, _initialTaskTemplates, _initialRenewalCases, _initialRoadmapTemplateVersions, _initialCustomerInteractions, _initialInsuranceCompanies, _initialOpportunities, _initialProductCategories, _initialSalesChannels
 - `src/store/_internal/exportedTypes.ts` (141行) — exports: Toast, EmailChangeRequest, User, Team, Customer, DailyReport, Template, QuickChip, Notification, AuditLog, TimeBlock, Todo, Comment, Role, TrackingSession, BlockType, ManagerComment, Compliment, Person, Opportunity, OpportunityStage, Policy, PolicyStatusHistory, Coverage, PolicyStatus, CoverageType, ProductCategory, SalesTarget, TargetScope, TargetPeriodType, OpportunityActivityReport, ProposalRound, Task, TaskTemplate, TaskTimingType, TaskBaseDateType, Household, ProposalProduct, ReflectionMode, ProposalReflection, PolicyValueChange, PolicyValueDelta, SalesChannel, AuthSession, RenewalCase, RenewalSurvey, RenewalStatus, RenewalLogKind, RenewalRoadmapItemDef, RenewalRoadmapTemplateVersion, RenewalRoadmapAnswer, RenewalRoadmapVersion, CustomerInteraction, InteractionKind, InsuranceCompany, ProductCategoryMaster
 - `src/store/_internal/types.ts` (63行) — exports: (no exports)
 - `src/store/_slices/authSlice.ts` (144行) — exports: createAuthSlice
@@ -329,12 +338,13 @@
 - `src/store/_slices/insuranceCompanySlice.ts` (58行) — exports: createInsuranceCompanySlice
 - `src/store/_slices/notificationGen.ts` (88行) — exports: reportOwnerIdOf, reportOwnerIdByDayKey, managerIdsFor, AddNotificationInput, createNotificationGenSlice
 - `src/store/_slices/notificationTrackingSlice.ts` (189行) — exports: createNotificationTrackingSlice
-- `src/store/_slices/oppActivitySlice.ts` (192行) — exports: createOppActivitySlice
-- `src/store/_slices/opportunitySlice.ts` (617行) — exports: createOpportunitySlice
+- `src/store/_slices/oppActivitySlice.ts` (178行) — exports: createOppActivitySlice
+- `src/store/_slices/opportunityProgressSlice.ts` (37行) — exports: createOpportunityProgressSlice
+- `src/store/_slices/opportunitySlice.ts` (588行) — exports: createOpportunitySlice
 - `src/store/_slices/policySlice.ts` (378行) — exports: createPolicySlice
 - `src/store/_slices/productCategorySlice.ts` (58行) — exports: createProductCategorySlice
 - `src/store/_slices/renewalRoadmapTemplateSlice.ts` (80行) — exports: createRenewalRoadmapTemplateSlice
-- `src/store/_slices/renewalSlice.ts` (399行) — exports: createRenewalSlice
+- `src/store/_slices/renewalSlice.ts` (404行) — exports: createRenewalSlice
 - `src/store/_slices/reportSlice.ts` (182行) — exports: createReportSlice
 - `src/store/_slices/salesChannelSlice.ts` (55行) — exports: createSalesChannelSlice
 - `src/store/_slices/salesTargetSlice.ts` (109行) — exports: createSalesTargetSlice
@@ -343,19 +353,20 @@
 - `src/store/_slices/toastSlice.ts` (25行) — exports: createToastSlice
 - `src/store/_slices/todoSlice.ts` (155行) — exports: createTodoSlice
 - `src/store/_slices/userTeamSlice.ts` (58行) — exports: createUserTeamSlice
+- `src/store/addedHouseholds.ts` (65行) — exports: ADDED_HOUSEHOLDS_KEY, loadAddedHouseholds, pickAdded, saveAddedHouseholds, mergeById
 - `src/store/auth.ts` (77行) — exports: AuthSession, AUTH_STORAGE_KEY, AUTH_SESSION_TTL_MS, DEFAULT_DEMO_PASSWORD, loadAuthSession, persistAuthSession, ROLE_SWITCH_STORAGE_KEY, USER_SWITCH_STORAGE_KEY, loadRoleSwitch, persistRoleSwitch
 - `src/store/deletedCustomers.ts` (41行) — exports: DELETED_CUSTOMERS_STORAGE_KEY, loadDeletedCustomerIds, saveDeletedCustomerIds, persistDeletedCustomerId
-- `src/store/index.ts` (142行) — exports: useAppStore
+- `src/store/index.ts` (159行) — exports: useAppStore
 
 ## types/
 - `src/types/core.ts` (26行) — exports: Role, ReportStatus, BlockType, CustomerType, CustomerTypeWithLegacyProspect, CustomerStatus, HouseholdType, HouseholdStatus, PersonRelation, PersonGender, UserStatus, MoodType, ManagerSignal
 - `src/types/customerInteraction.ts` (29行) — exports: InteractionKind, INTERACTION_KIND_LABEL, CustomerInteraction
-- `src/types/household.ts` (52行) — exports: Household, Customer, Person
-- `src/types/index.ts` (131行) — exports: (no exports)
-- `src/types/insurance.ts` (23行) — exports: InsuranceCompany, ProductCategoryMaster
-- `src/types/opportunity.ts` (237行) — exports: OpportunityStage, OpportunityStatus, LostReason, ProductCategory, ProposalProduct, ReflectionMode, ProposalReflection, OpportunityStageHistory, SalesChannel, ContractMilestones, DeficiencyItem, ConfidenceUnified, ProposalRound, OpportunityActivityReport, LIFE_CATEGORIES, NONLIFE_CATEGORIES, Opportunity
+- `src/types/household.ts` (53行) — exports: Household, Customer, Person
+- `src/types/index.ts` (133行) — exports: (no exports)
+- `src/types/insurance.ts` (30行) — exports: InsurerKind, InsuranceCompany, ProductCategoryMaster
+- `src/types/opportunity.ts` (266行) — exports: OpportunityStage, LegacyOpportunityStage, OpportunityStatus, LostReason, ProductCategory, PaymentMode, ProposalProduct, ReflectionMode, ProposalReflection, OpportunityStageHistory, SalesChannel, ContractMilestones, DeficiencyItem, ConfidenceUnified, ProposalRound, OpportunityActivityReport, LIFE_CATEGORIES, NONLIFE_CATEGORIES, Opportunity
 - `src/types/policy.ts` (126行) — exports: PolicyStatus, PayMode, CoverageType, Coverage, Policy, PolicyValueChange, PolicyValueDelta, PolicyStatusHistory
-- `src/types/renewal.ts` (240行) — exports: RenewalStatus, RenewalMethod, RenewalProductType, RenewalContactResult, RenewalContactRecord, RenewalConsultSurvey, RenewalRoadmapSurvey, RenewalConcern, RenewalRiderSurvey, SuperInsuranceLossStatus, RenewalPairMtgSurvey, PolicyCollectStatus, RenewalPolicyCollectSurvey, RenewalSurvey, RenewalLogKind, RenewalActivityLog, RenewalNote, RenewalRoadmapItemDef, RenewalRoadmapTemplateVersion, RenewalRoadmapAnswer, RenewalRoadmapVersion, RenewalCase
+- `src/types/renewal.ts` (255行) — exports: RenewalStatus, LegacyRenewalStatus, TERMINAL_RENEWAL_STATUSES, RenewalMethod, RenewalProductType, RenewalContactResult, RenewalContactRecord, RenewalConsultSurvey, RenewalRoadmapSurvey, RenewalConcern, RenewalRiderSurvey, SuperInsuranceLossStatus, RenewalPairMtgSurvey, PolicyCollectStatus, RenewalPolicyCollectSurvey, RenewalSurvey, RenewalLogKind, RenewalActivityLog, RenewalNote, RenewalRoadmapItemDef, RenewalRoadmapTemplateVersion, RenewalRoadmapAnswer, RenewalRoadmapVersion, RenewalCase
 - `src/types/report.ts` (127行) — exports: Attachment, TimeBlock, Todo, CustomerVisit, Comment, ManagerCommentReply, ManagerComment, Compliment, DailyReport
 - `src/types/salesTarget.ts` (49行) — exports: TargetScope, TargetPeriodType, SalesTarget, TrackingSession
 - `src/types/system.ts` (28行) — exports: Notification, AuditLog
@@ -364,29 +375,47 @@
 - `src/types/user.ts` (25行) — exports: User, Team
 
 ## utils/
+- `src/utils/activeOpportunityHint.ts` (50行) — exports: ActiveOppHint, DraftHintInput, findActiveOpportunityHints
+- `src/utils/annualIncome.ts` (13行) — exports: parseAnnualIncome
 - `src/utils/batchEntryNavigation.ts` (30行) — exports: canActivateBatchEntry, resolveBackUrl
 - `src/utils/channelUtils.ts` (83行) — exports: getChannelPath, getChannelChildren, getChannelDisplayName, isLeafChannel
-- `src/utils/createHouseholdWithHead.ts` (45行) — exports: CreateHouseholdDeps, CreateHouseholdInput, createHouseholdWithHead
+- `src/utils/createHouseholdWithHead.ts` (71行) — exports: CreateHouseholdDeps, CreateHouseholdInput, createHouseholdWithHead
 - `src/utils/customerAttachment.ts` (58行) — exports: AttachmentCheckState, hasCustomerAttachment, canDeleteCustomer
 - `src/utils/customerSearch.ts` (158行) — exports: normalizeForSearch, CustomerSearchScore, searchCustomers, getCustomerLabel, getCustomerLabelById
+- `src/utils/dateInput.ts` (36行) — exports: DATE_MIN, DATE_MAX, DATE_RANGE_ERROR, DATE_INVALID_ERROR, dateInputProps, validateDateValue, validateDateInputEvent
+- `src/utils/expectedRevenue.ts` (85行) — exports: CONFIDENCE_WEIGHTS, ExpectedRevenueBucket, ExpectedRevenueResult, calcExpectedRevenue
 - `src/utils/filterRenewalPolicies.ts` (60行) — exports: RENEWAL_NEAR_DAYS, filterRenewalPolicies, daysUntilRenewal, isRenewalNear
 - `src/utils/groupByHousehold.ts` (52行) — exports: HouseholdGroup, groupByHousehold
-- `src/utils/householdBatchEntry.ts` (355行) — exports: localUid, calcTotalMonthlyPremium, DraftOpportunity, toDraft, createEmptyDraft, duplicateDraft, createEmptyMilestones, createEmptyDeficiency, removeDeficiency, updateDeficiency, MILESTONE_ORDER, MILESTONE_LABELS, MilestoneOrderWarning, getMilestoneOrderWarnings, DraftValidationResult, isLeafChannel, validateDraft, countInvalidDrafts, ShowFilter, filterDrafts, createEmptyProduct, duplicateProduct, getParentChannels, getChildChannels, getParentChannelId, CONFIDENCE_LABELS, CONFIDENCE_OPTIONS
+- `src/utils/householdBatchEntry.ts` (358行) — exports: localUid, calcTotalMonthlyPremium, DraftOpportunity, toDraft, createEmptyDraft, duplicateDraft, createEmptyMilestones, createEmptyDeficiency, removeDeficiency, updateDeficiency, MILESTONE_ORDER, MILESTONE_LABELS, MilestoneOrderWarning, getMilestoneOrderWarnings, DraftValidationResult, isLeafChannel, validateDraft, countInvalidDrafts, ShowFilter, filterDrafts, createEmptyProduct, duplicateProduct, getParentChannels, getChildChannels, getParentChannelId, CONFIDENCE_LABELS, CONFIDENCE_OPTIONS
+- `src/utils/householdContractors.ts` (13行) — exports: collectContractorIds
+- `src/utils/householdPlaceholder.ts` (29行) — exports: suggestHouseholdName, isPlaceholderHead
 - `src/utils/index.ts` (166行) — exports: BLOCK_COLORS, BLOCK_LABELS, BLOCK_EMOJIS, MOOD_EMOJIS, ROLE_LABELS, ROLE_DEMO_USERS, timeToMinutes, minutesToTime, formatDate, formatRelativeTime, TimelineGap, TimelineBlockRef, TimelineItem, buildTimelineWithGaps, formatGapDuration, canViewReport, MiniTimelineSegment, calcMiniTimelineSegments
+- `src/utils/insurerMatch.ts` (120行) — exports: INSURER_KIND_LABELS, normalizeInsurerName, parseAliases, findInsurerByName, mergeInsuranceCompanies, backfillOpportunityInsurerIds, isOutsideMaster, insurerKindForCategory
 - `src/utils/matchRenewalHousehold.ts` (187行) — exports: ImportRow, MatchStatus, MatchedImportRow, matchRenewalHousehold, matchRenewalHouseholdBulk, parseRenewalCsv
-- `src/utils/opportunityStage.ts` (359行) — exports: FUNNEL_ORDER, StageTabKey7, TAB_META, STAGE_TO_TAB, latestProposalDate, stageFromMilestones, effectiveStage, isRagged, effectiveExpectedCloseDate, isActiveOpp, householdActiveOpps, representativeOpp, tabOf, isVisited
+- `src/utils/migrations/opportunityStage.ts` (43行) — exports: migrateOpportunityStage, migrateOpportunitiesStage, migrateTaskTemplatesStage
+- `src/utils/migrations/proposalContractor.ts` (45行) — exports: defaultContractorId, backfillProposalContractors
+- `src/utils/migrations/renewalCases.ts` (93行) — exports: LEGACY_RENEWAL_LOST_TARGET, migrateRenewalCases, needsLegacyReview
+- `src/utils/nextActionOverdue.ts` (13行) — exports: isNextActionOverdue, OVERDUE_CLASS
+- `src/utils/opportunityProgress.ts` (218行) — exports: ProgressSource, ReachedMilestones, REACHED_TO_STAGE, ProgressInput, ProgressResult, computeOpportunityProgress
+- `src/utils/opportunityStage.ts` (325行) — exports: StageTabKey7, STAGE_ORDER_7, FUNNEL_ORDER, TAB_META, STAGE_MILESTONE_KEY, LEGACY_STAGE_MAP, normalizeStage, isLegacyStage, stagesAfter, latestProposalDate, latestRevisionDate, stageFromMilestones, effectiveStage, isRagged, effectiveExpectedCloseDate
+- `src/utils/opportunityStageSelectors.ts` (98行) — exports: isActiveOpp, householdActiveOpps, representativeOpp, tabOf, isVisited
 - `src/utils/orgChart.ts` (44行) — exports: getManagersOf, getSubordinatesOf
 - `src/utils/policyHistory.ts` (62行) — exports: buildValueChange
 - `src/utils/reflectionAggregate.ts` (58行) — exports: AggregateScope, sumMonthlyPremium, toAnnual, diffReflection
-- `src/utils/reflectionPolicyFactory.ts` (129行) — exports: mainCoverageType, buildNewPolicyFromProduct, projectReflectedPolicies
+- `src/utils/reflectionPolicyFactory.ts` (135行) — exports: mainCoverageType, buildNewPolicyFromProduct, projectReflectedPolicies
 - `src/utils/renewalContacts.ts` (42行) — exports: sortContactsByDate, deriveFirstContactDate
 - `src/utils/renewalDays.ts` (61行) — exports: daysFromToday, daysFromFirstContact, daysAtProcedure, formatDayCount
-- `src/utils/renewalLabels.ts` (177行) — exports: RENEWAL_STATUS_LABEL, RENEWAL_METHOD_LABEL, RENEWAL_PRODUCT_TYPE_LABEL, RENEWAL_CONCERN_LABEL, RENEWAL_FLYER_LABEL, RENEWAL_GENDER_LABEL, RENEWAL_AGE_BAND_LABEL, RENEWAL_STATUS_OPTIONS, RENEWAL_METHOD_OPTIONS, RENEWAL_PRODUCT_TYPE_OPTIONS, RENEWAL_CONCERN_OPTIONS, RENEWAL_FLYER_OPTIONS, RENEWAL_GENDER_OPTIONS, RENEWAL_AGE_BAND_OPTIONS, RENEWAL_SUPER_INS_LOSS_LABEL, RENEWAL_SUPER_INS_LOSS_OPTIONS, RENEWAL_POLICY_COLLECT_LABEL, RENEWAL_POLICY_COLLECT_OPTIONS, RENEWAL_CONTACT_RESULT_LABEL, RENEWAL_CONTACT_RESULT_OPTIONS
+- `src/utils/renewalLabels.ts` (190行) — exports: RENEWAL_STATUS_LABEL, RENEWAL_STATUS_COLOR, LEGACY_RENEWAL_LOST_LABEL, RENEWAL_METHOD_LABEL, RENEWAL_PRODUCT_TYPE_LABEL, RENEWAL_CONCERN_LABEL, RENEWAL_FLYER_LABEL, RENEWAL_GENDER_LABEL, RENEWAL_AGE_BAND_LABEL, RENEWAL_STATUS_OPTIONS, RENEWAL_METHOD_OPTIONS, RENEWAL_PRODUCT_TYPE_OPTIONS, RENEWAL_CONCERN_OPTIONS, RENEWAL_FLYER_OPTIONS, RENEWAL_GENDER_OPTIONS, RENEWAL_AGE_BAND_OPTIONS, RENEWAL_SUPER_INS_LOSS_LABEL, RENEWAL_SUPER_INS_LOSS_OPTIONS, RENEWAL_POLICY_COLLECT_LABEL, RENEWAL_POLICY_COLLECT_OPTIONS, RENEWAL_CONTACT_RESULT_LABEL, RENEWAL_CONTACT_RESULT_OPTIONS
 - `src/utils/renewalListView.ts` (61行) — exports: RenewalListViewMode, RenewalRowView, buildRenewalRowView
 - `src/utils/renewalMigration.ts` (97行) — exports: SEED_ROADMAP_ITEM_DEFS, buildSeedRoadmapTemplateV1, migrateRoadmapToVersioned
+- `src/utils/renewalYoY.ts` (97行) — exports: YoY, calcYoY, formatYoY, yoyColorClass, summarizeYoY, canMarkRenewed, withDefaultRenewedPremium
 - `src/utils/roadmapTemplate.ts` (65行) — exports: MAX_ROADMAP_ITEMS, RoadmapItemsValidation, validateRoadmapItems, sortRoadmapItems, activeRoadmapItems
 - `src/utils/roles.ts` (11行) — exports: isAdmin
-- `src/utils/salesMetrics.ts` (147行) — exports: UNDER_TARGET_THRESHOLD, monthlyEquivPremium, isAchievedInPeriod, Achievement, calcAchievement, achievementRate, calcFunnel, rollupAchievements, TargetConsistency, checkTargetRollup, getScopeUsers
+- `src/utils/salesChannelMerge.ts` (35行) — exports: mergeSalesChannels
+- `src/utils/salesMetrics.ts` (139行) — exports: UNDER_TARGET_THRESHOLD, monthlyEquivPremium, isAchievedInPeriod, Achievement, calcAchievement, achievementRate, calcFunnel, rollupAchievements, TargetConsistency, checkTargetRollup, getScopeUsers
 - `src/utils/salesPeriod.ts` (106行) — exports: PeriodType, FISCAL_START_MONTH, toPeriod, dateInPeriod, childPeriods, shiftPeriod, periodsOfYear, periodLabel
-- `src/utils/taskGenerator.ts` (238行) — exports: generateTasksOnHouseholdCreated, generateTasksOnOpportunityCreated, generateTasksOnProductAdded, generateTasksOnStageReached
+- `src/utils/stageChangeActivity.ts` (57行) — exports: StageActivityStore, buildStageChangeBlock, recordStageChangeActivity
+- `src/utils/stageMilestones.ts` (48行) — exports: isBackwardMove, datesToClearOnMove, applyStageMilestones
+- `src/utils/stickyCellBg.ts` (5行) — exports: stickyCellBg
+- `src/utils/taskGenerator.ts` (239行) — exports: generateTasksOnHouseholdCreated, generateTasksOnOpportunityCreated, generateTasksOnProductAdded, generateTasksOnStageReached
 - `src/utils/todoReadOnly.ts` (66行) — exports: ReportStatus, isTodoReadOnly, getTodoReadOnlyReason

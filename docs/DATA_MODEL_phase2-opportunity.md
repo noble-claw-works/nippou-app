@@ -220,3 +220,52 @@ window.localStorage.setItem('nippou.opportunities.v1', JSON.stringify(updated));
 
 ---
 
+
+
+---
+
+## 補足: テスター第3回報告（2026-12-01）の案件モデル変更
+
+詳細は DATA_MODEL.md 系の下記を参照: `revising` ステージ／`revisionDate`／`isDraft`／`channelOtherText`／`stageHistory.source`／`reachedMilestones.application,revision`。
+本ファイル冒頭の「9 ステージ」表は旧設計。現行は 7 ステージ（`first_consult / lifeplan / proposed / revising / contract_pending / contract / issued`＋`lost`）で、旧名は `normalizeStage` で正規化される。
+
+## 補足: テスター第3回報告の反映（2026-12-01 f337c0b / 7088e13 / 647bc80）
+
+### OpportunityStage への「修正」追加（G2）
+- `OpportunityStage` に `revising`（修正）を追加。順序は `first_consult → lifeplan → proposed → revising → contract_pending → contract → issued`（`lost` は別枠）。提案日以後に `revisionDate`（修正日）が入ると `stage=revising`。
+- `ContractMilestones` に `revisionDate?: string`（修正日）を追加。`stageFromMilestones` / `STAGE_MILESTONE_KEY` が参照する。
+- 証券回収・ポリシーレビューは**ステージにしない**（主上改訂）。商品付帯タスクとして実装（下記テンプレ2件）。
+
+### タスクテンプレート追加（G2-b・`src/data/seed/sales.ts`）
+| id | タイトル | scope / trigger | 期限（日後） | order |
+|---|---|---|---|---|
+| `tmpl_p_policy_collect` | 証券回収（既契約） | product / product_added（全カテゴリ） | 7 | 90 |
+| `tmpl_p_policy_review` | ポリシーレビュー | product / product_added（全カテゴリ） | 14 | 91 |
+
+既存 `tmpl_s_issued01`「証券回収」（成立時＝新契約証券の受領）とは別物。
+
+### ProposalProduct.isDraft（G4）
+- `isDraft?: boolean` — 保険料未確定の仮登録。true の間は保険料系の必須検証を免除（`validateProposalProduct`）。保険料を入力すると自動で false に戻る。入力 UI は `ProposalPremiumFields.tsx`。
+
+### Person.isContractor（G6）
+- `Person.isContractor?: boolean` — 世帯の契約者フラグ（複数可）。商品の契約者既定値の補完に使う（`backfillProposalContractors` / `collectContractorIds`）。世帯員一覧に「契約者」バッジ。
+- 世帯主氏名を新規世帯登録時に同時入力できる（G5）。`createHouseholdWithHead` の `headName` 未指定時は従来挙動（世帯名=世帯主名のプレースホルダー人物）。プレースホルダー判定は `householdPlaceholder.ts`（`suggestHouseholdName` / `isPlaceholderHead`）。
+
+### チャネル（G3）
+- `Opportunity.channelOtherText?: string` — 「その他」選択時の自由記述。`ChannelSelect` の `onChange(channelId, otherText?)` で受け渡す。
+- `salesChannels.ts` に親チャネル `ch_existing`（既存顧客・order 6）と `ch_other`（その他・order 99・自由入力併用）を追加。`mergeSalesChannels` により既存 localStorage へ読込時に冪等補完。
+
+### 保険会社マスタ（G1・主上裁定 21:56）
+- `insuranceCompanies.ts` に `ic_16` FWD生命、`ic_17` チューリッヒ生命（kind: life）を追加。`mergeInsuranceCompanies` で冪等補完。
+- **保険会社の「その他（自由入力）」は却下**。保険会社はマスタ選択のみ（追加は管理画面のマスタ管理＝管理者のみ）。マスタ外の既存保存値は消さず「マスタ外: ◯◯（選び直してください）」と表示し、編集保存時はマスタ選択を必須とする（`insurerId` 必須）。
+
+### 日報→案件の進捗反映（H1/H2）
+- `stageHistory[]` に `source?: 'stage_selector' | 'activity_report'`（変更経路）と `sourceReportId?`（日報経由の報告ID）を追加。
+- `reachedMilestones`（日報の局面到達）のキーに `application` / `revision` を追加（`firstConsult / lifePlan / proposal / revision / application / contract / established`）。
+- `DeficiencyItem.sourceReportId?` — 日報の不備メモから転記した不備の重複防止キー（再保存で更新＝冪等）。
+- 共通ロジック `computeOpportunityProgress`（`utils/opportunityProgress.ts`）と store の `applyOpportunityProgress`（`opportunityProgressSlice.ts`）に一本化。ステージ変更（`changeOpportunityStage`）と日報保存（`syncOppReportToNippou`）は同関数へ委譲し、経路による結果差を無くす。
+  - 日報経路: チェック最大の局面へ前進のみ（`funnelIndex` が現ステージ以下なら段不変・日付は空欄のみ補完）。案件 `milestones` と各商品 `milestones` の両方に日付を適用。段が変わる時のみ `stage` / `stageHistory` / `status` / `actualCloseDate` / 到達時タスクを更新。`nextAction`/`nextActionDate` は最新報告のみ上書き。`confidence` 反映。
+  - ステージ変更経路: 戻す場合は `clearLaterDates`（既定 true）。
+- `effectiveStage` の律速計算から失注商品を除外。旧ステージ名（seed の `proposal` 等）は `normalizeStage` で比較（`taskGenerator` の `triggerStage` 比較修正）。
+- `nippou.opportunities.v2` へ永続化。既存 localStorage / seed は読込時の冪等補完で保護（SEED_VERSION は据え置き）。
+
