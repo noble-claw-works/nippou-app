@@ -87,7 +87,7 @@ export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreated
                     memberCount={memberCount(h.id)}
                     ownerName={userName(h.primaryUserId)}
                     selected={h.id === selectedId}
-                    onClick={() => onSelect(h.id)}
+                    onClick={() => { setShowNew(false); onSelect(h.id); }}
                   />
                 </li>
               ))}
