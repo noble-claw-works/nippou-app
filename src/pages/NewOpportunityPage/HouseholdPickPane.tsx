@@ -43,8 +43,11 @@ export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreated
 
   return (
     <div className="flex flex-col lg:h-full min-h-0">
-      <div className="flex flex-col min-h-0 lg:flex-1 lg:basis-3/5">
-        <div className="flex gap-2 px-3 py-2 border-b border-gray-200">
+      <div
+        data-testid="household-upper-block"
+        className={`flex flex-col min-h-0 lg:flex-1 lg:basis-3/5 ${showNew ? 'lg:overflow-y-auto' : ''}`}
+      >
+        <div className="flex gap-2 px-3 py-2 border-b border-gray-200 shrink-0">
           <input
             type="search"
             value={search}
@@ -65,15 +68,17 @@ export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreated
         </div>
 
         {showNew && (
-          <QuickHouseholdInlineForm
-            initialName={q}
-            onCreated={handleCreated}
-            onCancel={() => setShowNew(false)}
-            onUseExisting={id => { setShowNew(false); setSearch(''); onSelect(id); }}
-          />
+          <div data-testid="household-new-form" className="shrink-0">
+            <QuickHouseholdInlineForm
+              initialName={q}
+              onCreated={handleCreated}
+              onCancel={() => setShowNew(false)}
+              onUseExisting={id => { setShowNew(false); setSearch(''); onSelect(id); }}
+            />
+          </div>
         )}
 
-        <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto max-h-[40vh] lg:max-h-none">
+        <div ref={listRef} className={`min-h-0 max-h-[40vh] lg:max-h-none ${showNew ? 'lg:shrink-0 lg:overflow-visible' : 'flex-1 overflow-y-auto'}`}>
           {visible.length === 0 ? (
             <p className="px-3 py-6 text-sm text-gray-400 text-center">
               {q ? '該当する世帯がありません。＋ 新規世帯 で登録できます' : '世帯が登録されていません'}

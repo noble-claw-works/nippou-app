@@ -9,6 +9,7 @@ import { PaneShell } from './NewOpportunityPage/PaneShell';
 import { HouseholdPickPane } from './NewOpportunityPage/HouseholdPickPane';
 import { OpportunityDraftPane } from './NewOpportunityPage/OpportunityDraftPane';
 import { ProposalProductsPane } from './NewOpportunityPage/ProposalProductsPane';
+import { useLeaveGuard } from './NewOpportunityPage/useLeaveGuard';
 import { useNewOpportunityDraft } from './NewOpportunityPage/useNewOpportunityDraft';
 import { useHouseholdSelection, resolveInitialHouseholdId } from './NewOpportunityPage/useHouseholdSelection';
 import { buildOpportunityInput, pruneDraftToHousehold, resolveDefaultOwnerId, validateDraft } from './NewOpportunityPage/newOpportunityDraft';
@@ -67,11 +68,16 @@ export function NewOpportunityPage() {
 
   // F2: 入力がある状態で戻る/キャンセルを押したら確認する
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  // 遷移先（null = 一つ前へ戻る）。左メニュー等のリンクで離れる時はその先へ
+  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+  // r6b: 提案商品フォームを開いて入力中（未追加）でも確認する
+  const hasUnsaved = () => isDirty || !!pendingSaveRef.current;
   const requestLeave = () => {
-    // r6b: 提案商品フォームを開いて入力中（未追加）でも確認する
-    if (isDirty || pendingSaveRef.current) setLeaveConfirmOpen(true);
-    else navigate(-1);
+    if (hasUnsaved()) { setLeaveTarget(null); setLeaveConfirmOpen(true); }
+    else guard.goBack();
   };
+  // r6-2: 左メニューなど画面外のリンク・再読込・タブ閉じでも同じ条件で確認する
+  const guard = useLeaveGuard(hasUnsaved, to => { setLeaveTarget(to); setLeaveConfirmOpen(true); });
 
   const canSubmit = !!householdId && draft.title.trim() !== '' && !!draft.ownerId;
   // D-2: 提案商品フォームが開いたまま（未保存）なら確認してから作成する
@@ -182,7 +188,7 @@ export function NewOpportunityPage() {
         message="入力中の内容は保存されません"
         confirmLabel="破棄して戻る"
         confirmVariant="danger"
-        onConfirm={() => { setLeaveConfirmOpen(false); navigate(-1); }}
+        onConfirm={() => { setLeaveConfirmOpen(false); if (leaveTarget) { const to = leaveTarget; guard.leaveTo(() => navigate(to)); } else guard.goBack(); }}
         onClose={() => setLeaveConfirmOpen(false)}
       />
 
