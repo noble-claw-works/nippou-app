@@ -146,6 +146,8 @@ export function HouseholdDetailPage() {
 
           <PersonsSection
             persons={householdPersons}
+            household={customer}
+            onRename={(id, name) => updatePerson(id, { name })}
             onAdd={() => setShowAddPerson(true)}
             onEdit={(id) => setEditPersonId(id)}
             onDelete={(id) => setDeletePersonId(id)}

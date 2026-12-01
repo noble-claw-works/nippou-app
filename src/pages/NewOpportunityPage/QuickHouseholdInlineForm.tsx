@@ -6,6 +6,7 @@ import { useAppStore } from "../../store";
 import type { CustomerType } from "../../types/core";
 import { createHouseholdWithHead } from "../../utils/createHouseholdWithHead";
 import { parseAnnualIncome } from "../../utils/annualIncome";
+import { suggestHouseholdName } from "../../utils/householdPlaceholder";
 
 interface Props {
   initialName: string;
@@ -21,7 +22,10 @@ const TYPE_OPTIONS: { value: CustomerType; label: string }[] = [
 export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel }: Props) {
   const { users, currentUserId, addCustomer, addPerson, updateCustomer, addToast } = useAppStore();
   const activeUsers = users.filter(u => u.status === 'active');
-  const [name, setName] = useState(initialName);
+  // G5: 世帯主氏名（必須）と世帯名（任意・「姓+家」自動補完）を分離
+  const [headName, setHeadName] = useState(initialName);
+  const [name, setName] = useState('');
+  const autoName = suggestHouseholdName(headName);
   const [type, setType] = useState<CustomerType>('individual');
   const [primaryUserId, setPrimaryUserId] = useState(currentUserId);
   const [submitting, setSubmitting] = useState(false);
@@ -29,7 +33,7 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel }: P
   const [incomeError, setIncomeError] = useState("");
 
   const handleSubmit = () => {
-    if (!name.trim() || submitting) return;
+    if (!headName.trim() || submitting) return;
     const parsed = parseAnnualIncome(income);
     if (parsed.error) {
       setIncomeError(parsed.error);
@@ -39,14 +43,14 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel }: P
     setSubmitting(true);
     const id = createHouseholdWithHead(
       { addCustomer, addPerson, updateCustomer },
-      { name, type, primaryUserId, annualIncome: parsed.value },
+      { name: name.trim() || autoName, headName, type, primaryUserId, annualIncome: parsed.value },
     );
     setSubmitting(false);
     if (!id) {
       addToast({ type: 'error', message: '世帯の登録に失敗しました' });
       return;
     }
-    addToast({ type: 'success', message: `${name.trim()} を登録しました（世帯主を自動登録）` });
+    addToast({ type: 'success', message: `${name.trim() || autoName} を登録しました（世帯主: ${headName.trim()}）` });
     onCreated(id);
   };
 
@@ -54,17 +58,30 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel }: P
     <div className="px-3 py-3 border-b border-blue-100 bg-blue-50 space-y-2">
       <p className="text-xs font-semibold text-blue-700">新規世帯を登録</p>
       <div>
+        <label htmlFor="qh-head-name" className="block text-[10px] text-gray-500 mb-0.5">
+          世帯主氏名 <span className="text-red-500">*</span>
+        </label>
+        <input
+          id="qh-head-name"
+          type="text"
+          value={headName}
+          onChange={e => setHeadName(e.target.value)}
+          placeholder="例: 山田 太郎"
+          className="w-full text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
+          autoFocus
+        />
+      </div>
+      <div>
         <label htmlFor="qh-name" className="block text-[10px] text-gray-500 mb-0.5">
-          世帯名 <span className="text-red-500">*</span>
+          世帯名 <span className="text-gray-400">(任意・空なら自動)</span>
         </label>
         <input
           id="qh-name"
           type="text"
           value={name}
           onChange={e => setName(e.target.value)}
-          placeholder="例: 山田 太郎"
+          placeholder={autoName || "例: 山田家"}
           className="w-full text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
-          autoFocus
         />
       </div>
       <fieldset>
@@ -130,7 +147,7 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel }: P
         <button
           type="button"
           onClick={handleSubmit}
-          disabled={!name.trim() || submitting}
+          disabled={!headName.trim() || submitting}
           className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           登録して案件へ進む

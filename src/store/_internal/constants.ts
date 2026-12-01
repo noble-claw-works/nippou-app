@@ -176,11 +176,25 @@ export const _initialOppActivityReports = (() => {
   return OPP_ACTIVITY_REPORTS;
 })();
 
+/** G2-b: stored に id が無い seed テンプレを末尾追加（既存は上書きしない・冪等） */
+export function mergeSeedTemplatesById(
+  stored: TaskTemplate[],
+  seed: TaskTemplate[],
+): TaskTemplate[] {
+  const ids = new Set(stored.map((t) => t.id));
+  const added = seed.filter((t) => !ids.has(t.id));
+  return added.length === 0 ? stored : [...stored, ...added];
+}
+
 export const _initialTaskTemplates = (() => {
   if (typeof window !== "undefined" && window.localStorage) {
     try {
       const raw = window.localStorage.getItem("nippou.taskTemplates.v1");
-      if (raw) return migrateTaskTemplatesStage(JSON.parse(raw) as TaskTemplate[]);
+      if (raw)
+        return mergeSeedTemplatesById(
+          migrateTaskTemplatesStage(JSON.parse(raw) as TaskTemplate[]),
+          migrateTaskTemplatesStage(TASK_TEMPLATES),
+        );
     } catch {
       /* ignore */
     }

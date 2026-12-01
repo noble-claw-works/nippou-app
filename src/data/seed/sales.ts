@@ -275,6 +275,35 @@ export const TASK_TEMPLATES: TaskTemplate[] = [
     createdAt: _tmplNow,
     updatedAt: _tmplNow,
   },
+
+  // ── 商品追加時（全カテゴリ共通 / G2-b）─────────────────────────────────
+  // 既存 tmpl_s_issued01「証券回収」（成立時＝新契約証券の受領）とは別物
+  {
+    id: "tmpl_p_policy_collect",
+    title: "証券回収（既契約）",
+    scope: "product",
+    trigger: "product_added",
+    productCategories: null,
+    defaultDueOffsetDays: 7,
+    defaultPriority: "medium" as TaskPriority,
+    order: 90,
+    isActive: true,
+    createdAt: _tmplNow,
+    updatedAt: _tmplNow,
+  },
+  {
+    id: "tmpl_p_policy_review",
+    title: "ポリシーレビュー",
+    scope: "product",
+    trigger: "product_added",
+    productCategories: null,
+    defaultDueOffsetDays: 14,
+    defaultPriority: "medium" as TaskPriority,
+    order: 91,
+    isActive: true,
+    createdAt: _tmplNow,
+    updatedAt: _tmplNow,
+  },
 ];
 
 // =====================================================

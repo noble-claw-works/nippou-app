@@ -55,8 +55,8 @@ describe("T1: Task 型の整合性", () => {
 // T5: Seed データ
 // ═══════════════════════════════════════════════════════════════════════════════
 describe("T5: TASK_TEMPLATES シードデータ", () => {
-  it("12件のテンプレートが定義されている", () => {
-    expect(TASK_TEMPLATES.length).toBe(12);
+  it("14件のテンプレートが定義されている（G2-b: 証券回収(既契約)/ポリシーレビュー追加）", () => {
+    expect(TASK_TEMPLATES.length).toBe(14);
   });
 
   it("全テンプレートに id・title・trigger・scope・defaultPriority が存在する", () => {
@@ -82,8 +82,8 @@ describe("T5: TASK_TEMPLATES シードデータ", () => {
     expect(activeTemplates("opportunity_created").length).toBe(2);
   });
 
-  it("product_added トリガーのテンプレートが存在する (4件)", () => {
-    expect(activeTemplates("product_added").length).toBe(4);
+  it("product_added トリガーのテンプレートが存在する (6件)", () => {
+    expect(activeTemplates("product_added").length).toBe(6);
   });
 
   it("stage_reached トリガーのテンプレートが存在する (4件)", () => {

@@ -7,6 +7,7 @@ import { useAppStore } from '../../store';
 import { insurerKindForCategory } from '../../utils/insurerMatch';
 import { InsurerSelect } from '../common/InsurerSelect';
 import { ChannelSelect } from '../../pages/HouseholdBatchEntryPage/ChannelSelect';
+import { ProposalPremiumFields } from './ProposalPremiumFields';
 import {
   PAYMENT_MODE_LABELS,
   PRODUCT_CATEGORY_LABELS,
@@ -14,6 +15,9 @@ import {
   type ProposalProductDraft,
   type ProposalProductErrors,
 } from './proposalProductMeta';
+
+const isContractorPerson = (p: Person): boolean =>
+  (p as Person & { isContractor?: boolean }).isContractor === true;
 
 interface Props {
   value: ProposalProductDraft;
@@ -111,8 +115,9 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
         onChange={e => set('contractorPersonId', e.target.value || undefined)}
       >
         <option value="">（選択してください）</option>
-        {persons.map(p => (
-          <option key={p.id} value={p.id}>{p.name}</option>
+        {/* G6: 契約者フラグの人を先頭に */}
+        {[...persons].sort((x, y) => Number(isContractorPerson(y)) - Number(isContractorPerson(x))).map(p => (
+          <option key={p.id} value={p.id}>{p.name}{isContractorPerson(p) ? '（契約者）' : ''}</option>
         ))}
       </select>
       {errors.contractorPersonId && <p className="text-xs text-red-500 mt-1">{errors.contractorPersonId}</p>}
@@ -133,63 +138,8 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
       </select>
     </div>
 
-    {/* Premium（払込方法で入力欄が変わる） */}
-    {paymentModeOf(form) === 'monthly' && (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        月払額 (円) <span className="text-red-500">*</span>
-      </label>
-      <input
-        type="number"
-        min="0"
-        step="100"
-        data-pp-field="monthlyPremium"
-        className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.monthlyPremium ? 'border-red-400' : 'border-gray-300'}`}
-        placeholder="例: 4800"
-        value={form.monthlyPremium || ''}
-        onChange={e => set('monthlyPremium', Number(e.target.value))}
-      />
-      {errors.monthlyPremium && <p className="text-xs text-red-500 mt-1">{errors.monthlyPremium}</p>}
-    </div>
-    )}
-    {paymentModeOf(form) === 'annual' && (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        年払額 (円) <span className="text-red-500">*</span>
-      </label>
-      <input
-        type="number"
-        min="0"
-        step="1000"
-        aria-label="年払額"
-        data-pp-field="annualPremium"
-        className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.annualPremium ? 'border-red-400' : 'border-gray-300'}`}
-        placeholder="例: 57600"
-        value={form.annualPremium || ''}
-        onChange={e => set('annualPremium', e.target.value ? Number(e.target.value) : undefined)}
-      />
-      {errors.annualPremium && <p className="text-xs text-red-500 mt-1">{errors.annualPremium}</p>}
-    </div>
-    )}
-    {paymentModeOf(form) === 'lump' && (
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        一時払額 (円) <span className="text-red-500">*</span>
-      </label>
-      <input
-        type="number"
-        min="0"
-        step="10000"
-        aria-label="一時払額"
-        data-pp-field="lumpSumPremium"
-        className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.lumpSumPremium ? 'border-red-400' : 'border-gray-300'}`}
-        placeholder="例: 1000000"
-        value={form.lumpSumPremium || ''}
-        onChange={e => set('lumpSumPremium', e.target.value ? Number(e.target.value) : undefined)}
-      />
-      {errors.lumpSumPremium && <p className="text-xs text-red-500 mt-1">{errors.lumpSumPremium}</p>}
-    </div>
-    )}
+    {/* Premium（払込方法で入力欄が変わる。G4: 下書きチェック付き） */}
+    <ProposalPremiumFields form={form} errors={errors} set={set} />
 
     {/* Face amount */}
     <div>

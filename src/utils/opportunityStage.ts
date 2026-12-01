@@ -30,6 +30,7 @@ export const STAGE_ORDER_7: OpportunityStage[] = [
   "first_consult",
   "lifeplan",
   "proposed",
+  "revising", // G2: 修正（8段化。定数名 STAGE_ORDER_7 は互換のため据え置き）
   "contract_pending",
   "contract",
   "issued",
@@ -37,6 +38,8 @@ export const STAGE_ORDER_7: OpportunityStage[] = [
 
 /** Funnel 順序（lost は funnel 外）。STAGE_ORDER_7 と同一 */
 export const FUNNEL_ORDER: OpportunityStage[] = STAGE_ORDER_7;
+
+export { isActiveOpp, householdActiveOpps, representativeOpp, tabOf, isVisited } from "./opportunityStageSelectors";
 
 // Funnel インデックス取得（funnel 外の stage は -1）
 function funnelIndex(stage: OpportunityStage): number {
@@ -48,6 +51,7 @@ export const TAB_META: Array<{ key: StageTabKey7; label: string }> = [
   { key: "first_consult", label: "初回相談" },
   { key: "lifeplan", label: "LP提案" },
   { key: "proposed", label: "提案" },
+  { key: "revising", label: "修正" },
   { key: "contract_pending", label: "契約予定" },
   { key: "contract", label: "契約" },
   { key: "issued", label: "成立" },
@@ -59,6 +63,7 @@ export const STAGE_MILESTONE_KEY: Record<OpportunityStage, keyof ContractMilesto
   first_consult: "firstConsultDate",
   lifeplan: "lifePlanDate",
   proposed: "proposalDate",
+  revising: "revisionDate",
   contract_pending: "applicationDate",
   contract: "contractDate",
   issued: "establishedDate",
@@ -111,6 +116,22 @@ export function latestProposalDate(opp: Opportunity): string | undefined {
   return opp.milestones?.proposalDate;
 }
 
+/**
+ * 案件の「修正日」。proposals があれば最新ラウンド（proposalDate 最大）の revisedDate、
+ * 無ければ milestones.revisionDate。両方あれば遅い方。
+ */
+export function latestRevisionDate(opp: Opportunity): string | undefined {
+  let fromRounds: string | undefined;
+  if (opp.proposals && opp.proposals.length > 0) {
+    fromRounds = opp.proposals.reduce((latest, round) =>
+      round.proposalDate > latest.proposalDate ? round : latest,
+    ).revisedDate;
+  }
+  const fromMs = opp.milestones?.revisionDate;
+  if (fromRounds && fromMs) return fromRounds > fromMs ? fromRounds : fromMs;
+  return fromRounds ?? fromMs;
+}
+
 // ─── ADR-B4 v2 §B4-3-1. 日付→9段 stage 導出（確定真理値表） ────────────────────
 /**
  * milestones の日付から 9段 funnel stage を導出する。
@@ -143,6 +164,12 @@ export function stageFromMilestones(
     m === opp.milestones || m == null
       ? latestProposalDate(opp)
       : m.proposalDate;
+  const rv =
+    m === opp.milestones || m == null
+      ? latestRevisionDate(opp)
+      : m.revisionDate;
+  // G2: 修正日が提案日以後（同日含む）なら「修正」
+  if (rv != null && (pr == null || rv >= pr)) return "revising";
   if (pr != null) return "proposed";
   if (m?.lifePlanDate != null) return "lifeplan";
   if (m?.firstConsultDate != null) return "first_consult";
@@ -232,6 +259,7 @@ const MILESTONE_KEYS = [
   "firstConsultDate",
   "lifePlanDate",
   "proposalDate",
+  "revisionDate",
   "applicationDate",
   "contractDate",
   "establishedDate",
@@ -293,85 +321,4 @@ export function effectiveExpectedCloseDate(
     return dates.reduce((acc, d) => (d > acc ? d : acc));
   }
   return opp.expectedCloseDate;
-}
-
-// ─── B3-2-3. アクティブ案件判定 ─────────────────────────────────────────────────
-/**
- * アクティブ案件判定:
- * status ∈ {open, on_hold} かつ stage != 'lost' かつ effectiveStage != 'issued'
- */
-export function isActiveOpp(opp: Opportunity): boolean {
-  if (opp.status === "won" || opp.status === "lost") return false;
-  if (opp.stage === "lost") return false;
-  if (opp.milestones?.lostDate != null) return false;
-  if (effectiveStage(opp) === "issued") return false;
-  return true;
-}
-
-// ─── B3-3-4. 世帯のアクティブ案件一覧・代表案件選定 ─────────────────────────────
-/**
- * 特定世帯のアクティブ案件一覧を返す。
- */
-export function householdActiveOpps(
-  opps: Opportunity[],
-  householdId: string,
-): Opportunity[] {
-  return opps.filter((o) => o.householdId === householdId && isActiveOpp(o));
-}
-
-/**
- * アクティブ案件の中から「代表」を選ぶ。
- * 優先キー:
- *   1. 実効ステージが最も進んでいる（FUNNEL_ORDER の index 最大）
- *   2. 同率なら updatedAt が最も新しい
- * 空なら null を返す。
- */
-export function representativeOpp(
-  activeOpps: Opportunity[],
-): Opportunity | null {
-  if (activeOpps.length === 0) return null;
-
-  return activeOpps.reduce((best, opp) => {
-    const bestIdx = funnelIndex(effectiveStage(best));
-    const oppIdx = funnelIndex(effectiveStage(opp));
-    if (oppIdx > bestIdx) return opp;
-    if (oppIdx < bestIdx) return best;
-    // 同率 → updatedAt 最新
-    return opp.updatedAt > best.updatedAt ? opp : best;
-  });
-}
-
-// ─── ADR-B4 v2 §B4-3-3. tabOf（7タブ・日付駆動） ────────────────────────────────
-/**
- * 案件 → 7タブキー導出（ADR-B4 v2 §B4-3 確定真理値表）
- *
- * 判定順:
- *   1. 失注日 or stage=lost or status=lost → 'lost'
- *   2. 実効ステージ → STAGE_TO_TAB で変換
- */
-export function tabOf(opp: Opportunity): StageTabKey7 {
-  // 失注最優先（milestones.lostDate / stage / status）
-  if (
-    opp.stage === "lost" ||
-    opp.status === "lost" ||
-    opp.milestones?.lostDate != null
-  ) {
-    return "lost";
-  }
-
-  const effStage = effectiveStage(opp);
-  return effStage;
-}
-
-// ─── 後方互換: isVisited（廃止・stageFromMilestones に吸収） ─────────────────────
-/**
- * @deprecated ADR-B4 v2 で廃止。stageFromMilestones / tabOf を使うこと。
- * 後方互換のため残す（既存テスト参照あり）。
- * 初回相談日あり かつ 提案日なし → true。
- */
-export function isVisited(opp: Opportunity): boolean {
-  const m = opp.milestones;
-  const hasFirstConsult = m?.firstConsultDate != null;
-  const notProposedYet = latestProposalDate(opp) == null;
-  return hasFirstConsult && notProposedYet;
 }

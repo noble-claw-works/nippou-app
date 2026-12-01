@@ -43,6 +43,17 @@ export function ReflectionControl({ opp, pp }: ReflectionControlProps) {
   const hasCandidate = candidates.length > 0;
   const issued = opp.stage === "issued";
 
+  // ── G4: 保険料未確定の下書きは反映対象外（案内のみ）──
+  if (pp.isDraft === true) {
+    return (
+      <div className="mt-2 text-xs">
+        <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">
+          保険料未確定のため契約への反映は無効です
+        </span>
+      </div>
+    );
+  }
+
   // ── 受注後・反映済み: 読取専用＋反映結果リンク（§T4-08）──
   if (reflected || issued) {
     return (

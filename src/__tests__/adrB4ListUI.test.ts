@@ -20,14 +20,14 @@ describe("要件1: ステージ列削除 — SortKey / TAB_META", () => {
     expect(keys).not.toContain("stage");
   });
 
-  it("TAB_META のキー数が 7 であること", () => {
-    expect(TAB_META).toHaveLength(7);
+  it("TAB_META のキー数が 8 であること（G2: 修正追加）", () => {
+    expect(TAB_META).toHaveLength(8);
   });
 
   it("TAB_META の順序が左→右（初回相談...失注）であること", () => {
     const keys = TAB_META.map((t) => t.key);
     expect(keys[0]).toBe("first_consult");
-    expect(keys[6]).toBe("lost");
+    expect(keys[7]).toBe("lost");
   });
 });
 
@@ -39,6 +39,7 @@ describe("要件2: タブ語彙 / StageBadge ラベル整合", () => {
       "初回相談",
       "LP提案",
       "提案",
+      "修正",
       "契約予定",
       "契約",
       "成立",

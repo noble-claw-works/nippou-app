@@ -145,6 +145,18 @@ export function PersonEditModal({ open, onClose, onSave, initial, title = '世�
           </label>
         </FormField>
 
+        <FormField label="契約者">
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.isContractor ?? false}
+              onChange={e => setForm(f => ({ ...f, isContractor: e.target.checked || undefined }))}
+              className="w-4 h-4 text-blue-600 border-gray-300 rounded"
+            />
+            <span className="text-sm text-gray-700">契約者（商品の契約者の既定値になります）</span>
+          </label>
+        </FormField>
+
         <FormField label="既往症・健康メモ">
           <textarea
             value={form.healthNotes ?? ''}

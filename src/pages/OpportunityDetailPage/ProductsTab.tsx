@@ -97,7 +97,11 @@ export function ProductsTab({
                       )}
                     </div>
                     <div className="text-sm font-medium text-gray-700">
-                      {premiumLabel(pp)}
+                      {pp.isDraft === true ? (
+                        <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-xs">保険料未確定</span>
+                      ) : (
+                        premiumLabel(pp)
+                      )}
                       {pp.firstYearCommission != null && (
                         <span className="text-gray-500 font-normal" data-testid="pp-commission">
                           {" "}

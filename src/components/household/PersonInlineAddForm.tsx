@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { useAppStore } from '../../store';
 import type { PersonRelation } from '../../types';
+import { isPlaceholderHead } from '../../utils/householdPlaceholder';
 
 const RELATION_OPTIONS: { value: PersonRelation; label: string }[] = [
   { value: 'head', label: '世帯主' },
@@ -19,6 +20,7 @@ interface AddPersonForm {
   name: string;
   relation: PersonRelation;
   annualIncome: string; // 入力欄は文字列、保存時に数値変換
+  isContractor: boolean;
 }
 
 interface PersonInlineAddFormProps {
@@ -40,8 +42,8 @@ export function PersonInlineAddForm({
   onDone,
   onCancel,
 }: PersonInlineAddFormProps) {
-  const { addPerson, addToast } = useAppStore();
-  const defaultForm: AddPersonForm = { name: '', relation: defaultRelation, annualIncome: '' };
+  const { addPerson, updatePerson, persons, customers, addToast } = useAppStore();
+  const defaultForm: AddPersonForm = { name: '', relation: defaultRelation, annualIncome: '', isContractor: false };
   const [form, setForm] = useState<AddPersonForm>(defaultForm);
   const [submitting, setSubmitting] = useState(false);
 
@@ -54,10 +56,30 @@ export function PersonInlineAddForm({
     setSubmitting(true);
     try {
       const incomeNum = form.annualIncome ? Number(form.annualIncome) : undefined;
+      const annualIncome = incomeNum && !isNaN(incomeNum) ? incomeNum : undefined;
+      // G5: 世帯主を追加する時、既存が仮世帯主なら置換（id 維持）するか確認
+      if (form.relation === 'head') {
+        const household = customers.find(c => c.id === householdId);
+        const placeholder = household
+          ? persons.find(p => p.householdId === householdId && isPlaceholderHead(p, household))
+          : undefined;
+        if (placeholder && window.confirm('仮の世帯主を置き換えますか？（案件との紐づけは維持されます）')) {
+          updatePerson(placeholder.id, {
+            name: form.name.trim(),
+            annualIncome,
+            ...(form.isContractor ? { isContractor: true } : {}),
+          });
+          addToast({ type: 'success', message: `仮の世帯主を ${form.name.trim()} に更新しました` });
+          setForm(defaultForm);
+          onDone();
+          return;
+        }
+      }
       addPerson(householdId, {
         name: form.name.trim(),
         relation: form.relation,
-        annualIncome: incomeNum && !isNaN(incomeNum) ? incomeNum : undefined,
+        annualIncome,
+        ...(form.isContractor ? { isContractor: true } : {}),
         memo: '',
       });
       addToast({ type: 'success', message: `${form.name.trim()} を追加しました` });
@@ -119,6 +141,14 @@ export function PersonInlineAddForm({
             <span className="text-xs text-gray-500">万円</span>
           </div>
         </div>
+        <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={form.isContractor}
+            onChange={e => setForm(f => ({ ...f, isContractor: e.target.checked }))}
+          />
+          契約者
+        </label>
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"

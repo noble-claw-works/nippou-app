@@ -52,6 +52,7 @@ export function useOpportunitiesFilter({
       first_consult: 0,
       lifeplan: 0,
       proposed: 0,
+      revising: 0,
       contract_pending: 0,
       contract: 0,
       issued: 0,

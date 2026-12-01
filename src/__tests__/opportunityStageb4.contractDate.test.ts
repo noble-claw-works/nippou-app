@@ -234,8 +234,8 @@ describe("seed 実値 — ADR-B4 v2 タブ語彙確認", () => {
   });
 
   it("FUNNEL_ORDER の order は B1 以降 7段で固定", () => {
-    expect(FUNNEL_ORDER).toHaveLength(6);
+    expect(FUNNEL_ORDER).toHaveLength(7); // G2: revising 追加
     expect(FUNNEL_ORDER[0]).toBe("first_consult");
-    expect(FUNNEL_ORDER[5]).toBe("issued");
+    expect(FUNNEL_ORDER[6]).toBe("issued");
   });
 });

@@ -105,6 +105,7 @@ describe('getMilestoneOrderWarnings', () => {
       'firstConsultDate',
       'lifePlanDate',
       'proposalDate',
+      'revisionDate',
       'applicationDate',
       'contractDate',
       'establishedDate',

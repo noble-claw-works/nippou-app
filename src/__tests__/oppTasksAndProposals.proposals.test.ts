@@ -2,7 +2,7 @@
 // oppTasksAndProposals.proposals.test.ts — ADR-TASK-MASTER §5 準拠（第2パス）
 //
 // 要件8: 提案ラウンド → latestProposalDate → ステージ自動遷移
-// proposals 配列の roundNo 付番 / 修正日はステージ不変
+// proposals 配列の roundNo 付番 / 修正日はステージ「修正」へ（G2）
 // =====================================================
 import { describe, it, expect } from "vitest";
 import type { Opportunity } from "../types";
@@ -197,7 +197,7 @@ describe("提案ラウンド追加 → ステージ自動遷移（stageFromMiles
 });
 
 describe("修正日はステージ不変", () => {
-  it("revisedDate のみ追加してもステージは変わらない（revisedDate は milestones と無関係）", () => {
+  it("revisedDate を追加するとステージは revising になる（G2: 旧仕様「不変」を改訂）", () => {
     const oppBefore = mkOpp({
       id: "r1",
       householdId: "c1",
@@ -232,10 +232,10 @@ describe("修正日はステージ不変", () => {
     const stageAfter = stageFromMilestones(oppAfter, oppAfter.milestones);
 
     expect(stageBefore).toBe("proposed");
-    expect(stageAfter).toBe("proposed"); // 修正日を追加してもステージ変わらず
+    expect(stageAfter).toBe("revising"); // G2: 修正日が提案日以後 → 修正
   });
 
-  it("revisedDate を追加しても tabOf は変わらない", () => {
+  it("revisedDate を追加すると tabOf は revising", () => {
     const opp = mkOpp({
       id: "r2",
       householdId: "c1",
@@ -252,7 +252,7 @@ describe("修正日はステージ不変", () => {
         },
       ],
     });
-    expect(tabOf(opp)).toBe("proposed"); // proposed タブのまま
+    expect(tabOf(opp)).toBe("revising"); // G2
   });
 });
 

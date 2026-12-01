@@ -45,6 +45,7 @@ export interface Person {
   annualIncome?: number; // ★NEW 年収（万円）構成員ごとの収入（工程D）
   smoker?: boolean;
   healthNotes?: string;
+  isContractor?: boolean; // G6: 世帯の契約者（複数可）。商品の契約者の既定値に使う
   memo: string;
   createdAt: string;
   updatedAt: string;

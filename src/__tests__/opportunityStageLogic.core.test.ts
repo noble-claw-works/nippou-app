@@ -171,7 +171,7 @@ describe("effectiveStage", () => {
 
   it("FUNNEL_ORDER の順序が正しいこと（first_consult=0, issued=5）", () => {
     expect(FUNNEL_ORDER.indexOf("first_consult")).toBe(0);
-    expect(FUNNEL_ORDER.indexOf("issued")).toBe(5);
+    expect(FUNNEL_ORDER.indexOf("issued")).toBe(6); // G2: revising 追加で issued は 6
   });
 });
 

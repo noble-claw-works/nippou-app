@@ -16,6 +16,7 @@ export type OpportunityStage =
   | "first_consult" // 初回相談
   | "lifeplan" // LP提案
   | "proposed" // 提案
+  | "revising" // 修正（G2 / 2026-12-01）
   | "contract_pending" // 契約予定（申込）
   | "contract" // 契約（審査中）
   | "issued" // 成立 (won)
@@ -69,10 +70,13 @@ export interface ProposalProduct {
   insuredPersonId: string; // 被保険者
   contractorPersonId?: string; // 契約者 Person.id（被保険者と別。未設定=案件の契約者を継承）
   channelId?: string; // チャネル（紹介元・葉）SalesChannel.id（未設定=案件のチャネルを継承）
+  channelOtherText?: string; // G1: チャネル「その他」選択時の自由記述（G-B の ChannelSelect が使用）
   /** 払込方法（E2）。未設定=月払（後方互換）。月払のみ monthlyPremium 必須。 */
   paymentMode?: PaymentMode;
   annualPremium?: number; // 年払額（paymentMode==="annual" のとき）
   lumpSumPremium?: number; // 一時払額（paymentMode==="lump" のとき）
+  /** 保険料未確定の下書き（G4）。true の間は保険料系の必須を免除。保険料入力済みなら自動で false に戻す */
+  isDraft?: boolean;
   monthlyPremium: number; // 月払額（年払・一時払の商品は 0。月払合計は月払商品のみで集計）
   faceAmount?: number; // 保険金額
   firstYearCommission?: number; // ★NEW 初年度手数料（円）salesPerf first_year_commission と整合 (§3-4)
@@ -132,6 +136,7 @@ export interface ContractMilestones {
   firstConsultDate?: string; // 初回相談日 (YYYY-MM-DD)
   lifePlanDate?: string; // LP提案日（ライフプラン提案）
   proposalDate?: string; // 提案日（設計書提示）
+  revisionDate?: string; // 修正日（G2）。提案日以後なら stage=revising
   applicationDate?: string; // ★契約予定日（=申込予定日。ADR-B4 v2 語義確定）
   contractDate?: string; // ★NEW 契約日（元シート「契約日」列。契約予定日と別物。ADR-B4 v2）
   establishedDate?: string; // 成立日（成立=会計上の実績確定日）
@@ -248,6 +253,7 @@ export interface Opportunity {
   // ── NEW（契約パイプライン拡張。すべて任意で非破壊）── (§3-5)
   contractorPersonId?: string; // 契約者 Person.id（世帯主とは限らない）
   channelId?: string; // チャネル（葉）SalesChannel.id
+  channelOtherText?: string; // G1: チャネル「その他」選択時の自由記述（G-B の ChannelSelect が使用）
   confidence?: ConfidenceUnified; // 見込確度（★統一ラダー・案件単位1値・主上確定）
   milestones?: ContractMilestones; // ステージ日付（8種・ADR-B4 v2 contractDate 追加）
   tasks?: Task[]; // ★NEW 案件・商品スコープの汎用タスク (ADR-TASK-MASTER)

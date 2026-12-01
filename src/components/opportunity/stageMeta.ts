@@ -28,6 +28,11 @@ export const STAGE_META: Record<OpportunityStage, StageMeta> = {
     emoji: "📄",
     color: "bg-purple-100 text-purple-700",
   },
+  revising: {
+    label: "修正",
+    emoji: "✏️",
+    color: "bg-amber-100 text-amber-800",
+  },
   contract_pending: {
     label: "契約予定",
     emoji: "✍️",

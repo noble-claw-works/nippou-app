@@ -164,6 +164,7 @@ export const MILESTONE_ORDER: Array<keyof ContractMilestones> = [
   "firstConsultDate",
   "lifePlanDate",
   "proposalDate",
+  "revisionDate",
   "applicationDate",
   "contractDate",
   "establishedDate",
@@ -173,6 +174,7 @@ export const MILESTONE_LABELS: Record<keyof ContractMilestones, string> = {
   firstConsultDate: "初回相談",
   lifePlanDate: "LP提案",
   proposalDate: "提案",
+  revisionDate: "修正",
   applicationDate: "契約予定(申込)",
   contractDate: "契約日", // ADR-B4 v2 追加
   establishedDate: "成立",

@@ -12,6 +12,7 @@ export const STAGE_TABS: StageTab[] = [
   { key: "first_consult", label: "初回相談" },
   { key: "lifeplan", label: "LP提案" },
   { key: "proposed", label: "提案" },
+  { key: "revising", label: "修正" },
   { key: "contract_pending", label: "契約予定" },
   { key: "contract", label: "契約" },
   { key: "issued", label: "成立" },

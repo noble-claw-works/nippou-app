@@ -139,6 +139,27 @@ const directVisit: SalesChannel = {
 };
 
 // ───────────────────────────────────────────
+// 2026-12-01 テスター第3回報告 G3: 既存顧客／その他（親自身が葉・自由入力併用）
+// ───────────────────────────────────────────
+const parentExisting: SalesChannel = {
+  id: 'ch_existing',
+  name: '既存顧客',
+  parentId: null,
+  isActive: true,
+  order: 6,
+  memo: '既契約者本人との追加・見直し商談（紹介＞既契約者紹介は別の見込客の紹介）',
+};
+
+const parentOther: SalesChannel = {
+  id: 'ch_other',
+  name: 'その他',
+  parentId: null,
+  isActive: true,
+  order: 99,
+  memo: '自由入力併用（集計は「その他」1行）',
+};
+
+// ───────────────────────────────────────────
 // 住宅（2026-11-20 テスター第2回報告で追加）
 // ───────────────────────────────────────────
 const parentHousing: SalesChannel = {
@@ -186,6 +207,8 @@ export const SALES_CHANNELS: SalesChannel[] = [
   // 住宅配下
   parentHousing,
   housingIedate,
+  parentExisting,
+  parentOther,
 ];
 
 /** 親チャネル一覧（parentId=null） */

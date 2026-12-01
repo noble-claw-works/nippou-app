@@ -22,4 +22,7 @@ export const INITIAL_INSURANCE_COMPANIES: InsuranceCompany[] = [
   { id: "ic_13", name: "東京海上日動あんしん生命保険", isActive: true, order: 13, kind: "life", aliases: ["あんしん生命", "東京海上日動あんしん生命"] },
   { id: "ic_14", name: "ネオファースト生命保険", isActive: true, order: 14, kind: "life", aliases: ["ネオファースト生命", "ネオファースト"] },
   { id: "ic_15", name: "メットライフ生命保険", isActive: true, order: 15, kind: "life", aliases: ["メットライフ生命", "メットライフ"] },
+  // 2026-12-01 テスター第3回報告 G1
+  { id: "ic_16", name: "FWD生命", isActive: true, order: 16, kind: "life", aliases: ["FWD生命保険", "エフ・ダブリュー・ディー生命", "FWD富士生命"] },
+  { id: "ic_17", name: "チューリッヒ生命", isActive: true, order: 17, kind: "life", aliases: ["チューリッヒ・ライフ・インシュアランス", "Zurich生命"] },
 ];

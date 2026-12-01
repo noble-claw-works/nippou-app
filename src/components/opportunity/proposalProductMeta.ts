@@ -80,6 +80,24 @@ export function focusFirstProductError(errors: ProposalProductErrors, root: Pare
   return key;
 }
 
+/** G4: 保険料未確定の下書き商品か */
+export const isDraftProduct = (p: { isDraft?: boolean }): boolean => p.isDraft === true;
+
+/** G4: いずれかの保険料が入っているか */
+export function hasAnyPremium(p: {
+  monthlyPremium?: number;
+  annualPremium?: number;
+  lumpSumPremium?: number;
+}): boolean {
+  return (p.monthlyPremium ?? 0) > 0 || (p.annualPremium ?? 0) > 0 || (p.lumpSumPremium ?? 0) > 0;
+}
+
+/** G4: 保存時の整形。保険料が入っていれば isDraft を自動で false に戻す（下書きのまま保険料入力済みを作らない） */
+export function normalizeDraftFlag<T extends { isDraft?: boolean; monthlyPremium?: number; annualPremium?: number; lumpSumPremium?: number }>(p: T): T {
+  if (p.isDraft === true && hasAnyPremium(p)) return { ...p, isDraft: false };
+  return p;
+}
+
 /** 必須 3 項目の検証。エラーが無ければ空オブジェクトを返す */
 export function validateProposalProduct(form: ProposalProductDraft): ProposalProductErrors {
   const e: ProposalProductErrors = {};
@@ -88,13 +106,15 @@ export function validateProposalProduct(form: ProposalProductDraft): ProposalPro
   // D4: 契約者は必須（案件の契約者の継承はしない。欠落データは読み込み時に世帯主で補完済み）
   if (!form.contractorPersonId) e.contractorPersonId = "契約者は必須です";
   // E2: 払込方法ごとに必須の金額欄が変わる（月払のみ月払額必須）
+  // G4: 下書き（保険料未確定）は保険料系の必須のみ免除（商品名・保険会社・契約者は従来どおり）
   const mode = paymentModeOf(form);
   const bad = (n: number | undefined) => n === undefined || !(n > 0);
-  if (mode === 'monthly' && bad(form.monthlyPremium))
+  const skipPremium = isDraftProduct(form);
+  if (!skipPremium && mode === 'monthly' && bad(form.monthlyPremium))
     e.monthlyPremium = "0より大きい金額を入力してください";
-  if (mode === 'annual' && bad(form.annualPremium))
+  if (!skipPremium && mode === 'annual' && bad(form.annualPremium))
     e.annualPremium = "0より大きい金額を入力してください";
-  if (mode === 'lump' && bad(form.lumpSumPremium))
+  if (!skipPremium && mode === 'lump' && bad(form.lumpSumPremium))
     e.lumpSumPremium = "0より大きい金額を入力してください";
   const c = form.firstYearCommission;
   if (c !== undefined && (!Number.isInteger(c) || c < 0))
@@ -124,7 +144,9 @@ export function premiumLabel(p: {
   monthlyPremium: number;
   annualPremium?: number;
   lumpSumPremium?: number;
+  isDraft?: boolean;
 }): string {
+  if (p.isDraft === true) return '保険料未確定';
   const mode = paymentModeOf(p);
   const amount =
     mode === 'annual' ? p.annualPremium ?? 0 : mode === 'lump' ? p.lumpSumPremium ?? 0 : p.monthlyPremium ?? 0;

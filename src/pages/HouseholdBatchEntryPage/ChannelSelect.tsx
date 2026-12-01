@@ -8,13 +8,16 @@ import {
 
 interface ChannelSelectProps {
   channelId: string | undefined;
-  onChange: (channelId: string) => void;
+  /** G3: 「その他」選択時の自由入力（ch_other のときのみ有効。他を選ぶと undefined） */
+  otherText?: string;
+  onChange: (channelId: string, otherText?: string) => void;
   hasError?: boolean;
   className?: string;
 }
 
 export function ChannelSelect({
   channelId,
+  otherText,
   onChange,
   hasError,
   className = "",
@@ -34,8 +37,11 @@ export function ChannelSelect({
     [parentId, salesChannels],
   );
 
+  const isOther = parentId === "ch_other";
+
   return (
-    <div className={`flex gap-2 ${className}`}>
+    <div className={className}>
+    <div className="flex gap-2">
       {/* 親チャネル */}
       <select
         value={parentId}
@@ -46,7 +52,7 @@ export function ChannelSelect({
             return;
           }
           // D2: 詳細の 1 件目を勝手に選ばない。分類のみを保存値にする（詳細は任意）
-          onChange(newParent);
+          onChange(newParent, newParent === "ch_other" ? otherText ?? "" : undefined);
         }}
         className="flex-1 min-w-0 border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
       >
@@ -74,6 +80,17 @@ export function ChannelSelect({
           </option>
         ))}
       </select>
+    </div>
+    {isOther && (
+      <input
+        type="text"
+        aria-label="チャネル（自由入力）"
+        placeholder="チャネルを入力"
+        value={otherText ?? ""}
+        onChange={(e) => onChange("ch_other", e.target.value)}
+        className="mt-1 w-full border border-gray-300 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+    )}
     </div>
   );
 }

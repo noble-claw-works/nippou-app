@@ -4,10 +4,12 @@ import type { ProposalProduct } from '../../types';
 import {
   newProposalProductId,
   validateProposalProduct,
+  normalizeDraftFlag,
   focusFirstProductError,
   type ProposalProductErrors,
 } from './proposalProductMeta';
 import { ProposalProductFormFields } from './ProposalProductFormFields';
+import { useAppStore } from '../../store';
 
 // =====================================================
 // ProposalProductEditModal — 提案商品編集モーダル
@@ -22,13 +24,18 @@ interface Props {
 }
 
 export function ProposalProductEditModal({ product, householdId, onClose, onSave }: Props) {
+  const { getPersonsByHousehold } = useAppStore();
+  // G6: 新規商品の契約者は isContractor の先頭を既定に
+  const defaultContractor = product ? undefined : getPersonsByHousehold(householdId)
+    .find(p => (p as { isContractor?: boolean }).isContractor === true)?.id;
   const [form, setForm] = useState<Omit<ProposalProduct, 'id'>>({
     productCategory: product?.productCategory ?? 'life',
     productName: product?.productName ?? '',
     insurer: product?.insurer ?? '',
     insurerId: product?.insurerId,
     insuredPersonId: product?.insuredPersonId ?? '',
-    contractorPersonId: product?.contractorPersonId,
+    contractorPersonId: product?.contractorPersonId ?? defaultContractor,
+    isDraft: product?.isDraft,
     channelId: product?.channelId,
     firstYearCommission: product?.firstYearCommission,
     paymentMode: product?.paymentMode,
@@ -55,7 +62,7 @@ export function ProposalProductEditModal({ product, householdId, onClose, onSave
 
   const handleSave = () => {
     if (!validate()) return;
-    onSave({
+    onSave(normalizeDraftFlag({
       ...product, // stage / milestones / reflection 等、フォームに無い項目を保持
       ...form,
       // E2: 払込方法に無関係な金額欄は持ち越さない（月払合計は月払のみ）
@@ -63,7 +70,7 @@ export function ProposalProductEditModal({ product, householdId, onClose, onSave
       annualPremium: form.paymentMode === 'annual' ? form.annualPremium : undefined,
       lumpSumPremium: form.paymentMode === 'lump' ? form.lumpSumPremium : undefined,
       id: product?.id ?? newProposalProductId(),
-    });
+    }));
   };
 
   return (

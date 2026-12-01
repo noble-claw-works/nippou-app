@@ -456,7 +456,8 @@ export const createOpportunitySlice: StateCreator<
     const plan: { pp: ProposalProduct; item: PlanItem }[] = [];
     for (const pp of opp.proposalProducts ?? []) {
       const mode = pp.reflection?.mode ?? "new";
-      if (mode === "none") {
+      // G4: 保険料未確定の下書き商品は契約へ反映しない
+      if (mode === "none" || pp.isDraft === true) {
         plan.push({ pp, item: { kind: "skip" } });
         continue;
       }

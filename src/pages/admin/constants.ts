@@ -30,6 +30,7 @@ export const STAGE_OPTIONS: { value: OpportunityStage; label: string }[] = [
   { value: "first_consult", label: "初回相談" },
   { value: "lifeplan", label: "LP提案" },
   { value: "proposed", label: "提案" },
+  { value: "revising", label: "修正" },
   { value: "contract_pending", label: "契約予定" },
   { value: "contract", label: "契約" },
   { value: "issued", label: "成立" },

@@ -81,9 +81,10 @@ export function QuickHouseholdModal({ onCreated, onClose }: QuickHouseholdModalP
     });
 
     const incomeValue = parseAnnualIncome(income).value;
-    if (repName.trim() || incomeValue !== undefined) {
+    // G5: 代表者名が空なら人は作らない（世帯名での代用をやめた）
+    if (repName.trim()) {
       const head = addPerson(newCustomer.id, {
-        name: repName.trim() || name.trim(),
+        name: repName.trim(),
         relation: "head",
         memo: "",
         ...(incomeValue !== undefined ? { annualIncome: incomeValue } : {}),
@@ -221,6 +222,7 @@ export function QuickHouseholdModal({ onCreated, onClose }: QuickHouseholdModalP
               value={repName}
               onChange={e => setRepName(e.target.value)}
             />
+            <p className="text-xs text-gray-400 mt-1">代表者名を入れると世帯員（世帯主）として登録されます</p>
           </div>
 
           {/* 世帯主年収 — 任意 (B6) */}
