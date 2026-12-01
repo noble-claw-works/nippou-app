@@ -6,6 +6,8 @@ interface MilestoneDateFieldProps {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   today: string;
+  /** 空欄の下に「今日」ボタンを出すか（案件詳細では誤入力防止のため出さない） */
+  showToday?: boolean;
 }
 
 export function MilestoneDateField({
@@ -13,6 +15,7 @@ export function MilestoneDateField({
   value,
   onChange,
   today,
+  showToday = true,
 }: MilestoneDateFieldProps) {
   return (
     <div className="flex flex-col gap-0.5">
@@ -23,7 +26,7 @@ export function MilestoneDateField({
         className="w-full border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
         aria-label={label}
       />
-      {!value && (
+      {showToday && !value && (
         <button
           type="button"
           onClick={() => onChange(today)}

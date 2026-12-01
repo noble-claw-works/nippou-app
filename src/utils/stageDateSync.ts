@@ -1,0 +1,41 @@
+// stageDateSync.ts — 案件詳細で日付を手で直したとき、提案⇄修正のステージを日付に合わせる（GateA6 不具合1）
+// 規則（G2）: 修正日が提案日以後なら「修正」。修正日が無い／提案日より前なら「提案」。
+// 提案・修正以外の段（契約手続中・発行など）は、ここでは動かさない（ステージ変更で行う）。
+import type { Opportunity, OpportunityStage } from "../types";
+import { currentStage } from "./currentStage";
+import {
+  latestProposalDate,
+  latestRevisionDate,
+  stageFromMilestones,
+} from "./opportunityStage";
+import { useAppStore } from "../store";
+
+const SYNCABLE: OpportunityStage[] = ["proposed", "revising"];
+
+/** 日付から導いた段が現在段と食い違うときだけ、移すべき段と到達日を返す */
+export function revisingSyncTarget(
+  opp: Opportunity,
+): { to: OpportunityStage; date: string } | null {
+  const cur = currentStage(opp);
+  if (!SYNCABLE.includes(cur)) return null;
+  // 商品の律速を入れず、案件の日付（milestones・提案ラウンド）だけで判定する
+  const derived = stageFromMilestones(opp, opp.milestones);
+  if (!SYNCABLE.includes(derived) || derived === cur) return null;
+  const date =
+    derived === "revising" ? latestRevisionDate(opp) : latestProposalDate(opp);
+  if (!date) return null;
+  return { to: derived, date };
+}
+
+/** 保存直後に呼ぶ。食い違いがあれば履歴・活動付きでステージを移す（日付は消さない） */
+export function syncStageWithDates(oppId: string): void {
+  const st = useAppStore.getState();
+  const opp = st.opportunities.find((o) => o.id === oppId);
+  if (!opp) return;
+  const t = revisingSyncTarget(opp);
+  if (!t) return;
+  st.changeOpportunityStage(oppId, t.to, undefined, undefined, {
+    date: t.date,
+    clearLaterDates: false,
+  });
+}

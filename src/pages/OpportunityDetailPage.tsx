@@ -8,6 +8,7 @@ import { ChevronLeft, Trash2 } from "lucide-react";
 import { useAppStore } from "../store";
 import type { ProposalProduct, Task } from "../types";
 import { StageBadge } from "../components/opportunity/StageBadge";
+import { currentStage } from "../utils/currentStage";
 import { StageDatesPanel } from "../components/opportunity/StageDatesPanel";
 import { StageSelector } from "../components/opportunity/StageSelector";
 import { ProposalProductEditModal } from "../components/opportunity/ProposalProductEditModal";
@@ -198,7 +199,7 @@ export function OpportunityDetailPage() {
               </button>
             </div>
             <div className="mt-4 flex items-center gap-3 flex-wrap">
-              <StageBadge stage={opp.stage} size="lg" />
+              <StageBadge stage={currentStage(opp)} size="lg" />
               <button
                 onClick={() => setEditingStage((v) => !v)}
                 className="text-sm text-blue-600 hover:underline"

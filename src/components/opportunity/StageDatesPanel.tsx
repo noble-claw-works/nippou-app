@@ -1,5 +1,6 @@
 // StageDatesPanel.tsx — 案件詳細: 各段の進入日を表示・手修正（B1）
 // 段変更時に空欄の進入日は自動で今日が入る。ここでは誤りを手で直せる。
+// GateA6: 開いただけでは何も書かない（「今日」ボタンは出さない）。提案⇄修正は日付に追従。
 import { format } from "date-fns";
 import type { Opportunity, ContractMilestones } from "../../types";
 import { MilestoneDateField } from "../../pages/HouseholdBatchEntryPage/MilestoneDateField";
@@ -14,6 +15,7 @@ import {
   TAB_META,
   normalizeStage,
 } from "../../utils/opportunityStage";
+import { syncStageWithDates } from "../../utils/stageDateSync";
 
 interface Props {
   opp: Opportunity;
@@ -33,6 +35,7 @@ export function StageDatesPanel({ opp, onChange }: Props) {
     if (v) next[key] = v;
     else delete next[key];
     onChange(next);
+    syncStageWithDates(opp.id);
   };
 
   return (
@@ -49,6 +52,7 @@ export function StageDatesPanel({ opp, onChange }: Props) {
                 label={`${label}日`}
                 value={m[key]}
                 today={today}
+                showToday={false}
                 onChange={(v) => set(key, v)}
               />
             </div>

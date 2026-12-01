@@ -38,8 +38,9 @@ export function StageSelector({ opportunity, onClose, compact = false }: Props) 
   const [lostReason, setLostReason] = useState<LostReason>('other');
   const [lostReasonDetail, setLostReasonDetail] = useState('');
   const [saving, setSaving] = useState(false);
-  // 到達日（伝票の商談日）。既定=今日・過去日可。履歴・各段の日付・活動の日付に使う
-  const [stageDate, setStageDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
+  // 到達日（伝票の商談日）。過去日可。履歴・各段の日付・活動の日付に使う
+  // GateA6: 開いただけで今日を出さない。空欄のまま確定したときだけ今日で記録する
+  const [stageDate, setStageDate] = useState('');
 
   const isTerminal = selectedStage === 'issued' || selectedStage === 'lost';
 
@@ -111,7 +112,7 @@ export function StageSelector({ opportunity, onClose, compact = false }: Props) 
           max={format(new Date(), 'yyyy-MM-dd')}
           onChange={e => setStageDate(e.target.value)}
         />
-        <p className="mt-1 text-[11px] text-gray-400">伝票の商談日を入れてください（各段の日付・履歴に使います）</p>
+        <p className="mt-1 text-[11px] text-gray-400">伝票の商談日を入れてください（空欄で確定すると今日で記録します）</p>
       </div>
 
       {selectedStage === 'lost' && (

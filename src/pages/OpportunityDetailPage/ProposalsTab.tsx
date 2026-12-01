@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Plus, Edit2, Trash2, Check, X } from "lucide-react";
 import type { Opportunity, ProposalRound } from "../../types";
 import { DateInput } from "../../components/common/DateInput";
+import { getMilestoneOrderHints } from "../../utils/milestoneOrderHint";
+import { syncStageWithDates } from "../../utils/stageDateSync";
 
 interface ProposalsTabProps {
   opp: Opportunity;
@@ -64,12 +66,14 @@ export function ProposalsTab({
     };
     if (editingRound === null) onAdd(payload);
     else if (editingRound) onUpdate(editingRound.id, payload);
+    syncStageWithDates(opp.id); // GateA6: 修正日が提案日以後なら「修正」へ
     setEditingRound(undefined);
   };
 
   const handleDelete = (roundId: string) => {
     if (!confirm("この提案ラウンドを削除しますか？")) return;
     onDelete(roundId);
+    syncStageWithDates(opp.id);
   };
 
   return (
@@ -106,7 +110,7 @@ export function ProposalsTab({
             </div>
             <div>
               <label className="block text-xs text-gray-600 mb-1">
-                修正日（ステージ不変）
+                修正日（提案日以後ならステージ「修正」）
               </label>
               <DateInput
                 className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm"
@@ -115,6 +119,22 @@ export function ProposalsTab({
                   setRoundDraft((d) => ({ ...d, revisedDate: e.target.value }))
                 }
               />
+              {/* D-3 と同じ順序警告（修正日が提案日より前） */}
+              {getMilestoneOrderHints(
+                {
+                  proposalDate: roundDraft.proposalDate || undefined,
+                  revisionDate: roundDraft.revisedDate || undefined,
+                },
+                "9999-12-31",
+              ).map((w) => (
+                <p
+                  key={w.later}
+                  className="mt-1 text-xs text-amber-600"
+                  data-testid="round-order-warning"
+                >
+                  ⚠ {w.message}
+                </p>
+              ))}
             </div>
           </div>
           <div className="mb-3">
