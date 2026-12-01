@@ -54,6 +54,16 @@ export function emptyProposalProduct(): Omit<ProposalProduct, 'id'> {
 }
 
 export type ProposalProductDraft = Omit<ProposalProduct, 'id'>;
+
+/** r3 ⑤: 初期値から入力が変わったか（空文字・undefined の差は無視） */
+export function isProductDraftDirty(a: ProposalProductDraft, b: ProposalProductDraft): boolean {
+  const norm = (v: unknown) => (v === '' || v === null ? undefined : v);
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof ProposalProductDraft>;
+  for (const k of keys) {
+    if (JSON.stringify(norm(a[k])) !== JSON.stringify(norm(b[k]))) return true;
+  }
+  return false;
+}
 export type ProposalProductErrors = Partial<
   Record<
     | 'productName' | 'insurer' | 'contractorPersonId' | 'monthlyPremium'

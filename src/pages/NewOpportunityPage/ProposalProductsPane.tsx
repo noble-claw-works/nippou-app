@@ -9,6 +9,7 @@ import { ProposalProductInlineForm } from '../../components/opportunity/Proposal
 import { PRODUCT_CATEGORY_LABELS, premiumLabel } from '../../components/opportunity/proposalProductMeta';
 import { mergePendingProduct } from './newOpportunityDraft';
 import { formatPremiumTotal } from '../../utils/premiumTotal';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 
 interface Props {
   householdId: string;
@@ -25,6 +26,16 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
   const { persons } = useAppStore();
   const [editing, setEditing] = useState<Editing>(null);
   const formSaveRef = useRef<(() => ProposalProduct | null) | null>(null);
+  const formDirtyRef = useRef(false);
+  // r3 ⑤: 未保存の入力があるフォームを閉じる/切り替える時は「戻る」と同じ確認を出す
+  const [discardNext, setDiscardNext] = useState<{ next: Editing } | null>(null);
+  const requestEditing = (next: Editing) => {
+    if (editing !== null && next !== editing && formDirtyRef.current) {
+      setDiscardNext({ next });
+      return;
+    }
+    setEditing(next);
+  };
   useEffect(() => {
     if (!pendingSaveRef) return;
     pendingSaveRef.current =
@@ -59,7 +70,7 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
         <h3 className="text-sm font-semibold text-gray-700">提案商品</h3>
         <button
           type="button"
-          onClick={() => setEditing(v => (v === 'add' ? null : 'add'))}
+          onClick={() => requestEditing(editing === 'add' ? null : 'add')}
           className="flex items-center gap-1 px-2 py-1 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
           <ShieldPlus className="w-3 h-3" />
@@ -72,8 +83,9 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
           mode="add"
           householdId={householdId}
           onSave={handleAdd}
-          onCancel={() => setEditing(null)}
+          onCancel={() => requestEditing(null)}
           saveRef={formSaveRef}
+          dirtyRef={formDirtyRef}
         />
       )}
 
@@ -81,7 +93,7 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
         editing !== 'add' && (
           <div className="flex flex-col items-center gap-2 text-gray-400 py-8">
             <p className="text-sm">提案商品が登録されていません</p>
-            <button type="button" onClick={() => setEditing('add')} className="text-xs text-blue-600 hover:underline">
+            <button type="button" onClick={() => requestEditing('add')} className="text-xs text-blue-600 hover:underline">
               + 提案商品を追加
             </button>
           </div>
@@ -96,8 +108,9 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
                   initial={p}
                   householdId={householdId}
                   onSave={handleUpdate}
-                  onCancel={() => setEditing(null)}
+                  onCancel={() => requestEditing(null)}
                   saveRef={formSaveRef}
+          dirtyRef={formDirtyRef}
                 />
               </li>
             ) : (
@@ -121,7 +134,7 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
                 <button
                   type="button"
                   aria-label={`${p.productName} を編集`}
-                  onClick={() => setEditing(p.id)}
+                  onClick={() => requestEditing(p.id)}
                   className="p-1 text-gray-400 hover:text-blue-600"
                 >
                   <Pencil className="w-3 h-3" />
@@ -146,6 +159,20 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
           <span className="font-medium text-gray-800">{formatPremiumTotal(products)}</span>
         </div>
       )}
+      <ConfirmDialog
+        open={discardNext !== null}
+        title="入力を破棄しますか？"
+        message="入力中の提案商品は保存されません"
+        confirmLabel="破棄して閉じる"
+        confirmVariant="danger"
+        onConfirm={() => {
+          const next = discardNext?.next ?? null;
+          setDiscardNext(null);
+          formDirtyRef.current = false;
+          setEditing(next);
+        }}
+        onClose={() => setDiscardNext(null)}
+      />
     </div>
   );
 }

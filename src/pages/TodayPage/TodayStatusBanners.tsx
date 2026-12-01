@@ -2,6 +2,7 @@ import type { DailyReport, Opportunity } from "../../types";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { searchOpportunities } from "../../utils/unreportedOpportunities";
+import { useAppStore } from "../../store";
 
 const VISIBLE_UNREPORTED = 3;
 
@@ -20,10 +21,13 @@ export function TodayStatusBanners({
 }: TodayStatusBannersProps) {
   const navigate = useNavigate();
   const [oppQuery, setOppQuery] = useState("");
-  const visibleOpps = unreportedOpps.slice(0, VISIBLE_UNREPORTED);
-  const hits = searchOpportunities(unreportedOpps, oppQuery).filter(
-    (o) => !visibleOpps.includes(o),
-  );
+  const customers = useAppStore((s) => s.customers);
+  const persons = useAppStore((s) => s.persons);
+  const searching = oppQuery.trim().length > 0;
+  // r3 ⑥: 検索中は先頭 N 件を残さず、全件から絞り込んだ結果だけを出す（入力中に反映）
+  const shownOpps = searching
+    ? searchOpportunities(unreportedOpps, oppQuery, { customers, persons })
+    : unreportedOpps.slice(0, VISIBLE_UNREPORTED);
 
   return (
     <>
@@ -79,7 +83,12 @@ export function TodayStatusBanners({
             📝 商談報告まだですか？
           </p>
           <div className="space-y-1">
-            {[...visibleOpps, ...hits].map((o) => (
+            {searching && shownOpps.length === 0 && (
+              <p className="px-3 py-2 text-xs text-gray-500" role="status">
+                該当なし
+              </p>
+            )}
+            {shownOpps.map((o) => (
               <button
                 key={o.id}
                 onClick={() => navigate(`/opportunities/${o.id}/report`)}
@@ -99,6 +108,9 @@ export function TodayStatusBanners({
               type="search"
               value={oppQuery}
               onChange={(e) => setOppQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.preventDefault();
+              }}
               placeholder={`ほかの担当案件を検索（全${unreportedOpps.length}件）`}
               aria-label="報告する案件を検索"
               className="mt-2 w-full px-3 py-1.5 text-sm border border-amber-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300"

@@ -9,6 +9,7 @@ import {
   newProposalProductId,
   validateProposalProduct,
   focusFirstProductError,
+  isProductDraftDirty,
   type ProposalProductDraft,
   type ProposalProductErrors,
 } from './proposalProductMeta';
@@ -21,15 +22,25 @@ interface Props {
   onCancel: () => void;
   /** D-2: 親から「未保存の入力を保存」を呼べるように、検証込みの保存関数を登録する（失敗時 null） */
   saveRef?: MutableRefObject<(() => ProposalProduct | null) | null>;
+  /** r3 ⑤: 未保存の入力があるか（初期値から変わったか）を親へ知らせる */
+  dirtyRef?: MutableRefObject<boolean>;
 }
 
-export function ProposalProductInlineForm({ mode, initial, householdId, onSave, onCancel, saveRef }: Props) {
-  const [form, setForm] = useState<ProposalProductDraft>(() => {
+export function ProposalProductInlineForm({ mode, initial, householdId, onSave, onCancel, saveRef, dirtyRef }: Props) {
+  const [baseline] = useState<ProposalProductDraft>(() => {
     if (!initial) return emptyProposalProduct();
     const { id: _id, ...rest } = initial;
     void _id;
     return rest;
   });
+  const [form, setForm] = useState<ProposalProductDraft>(baseline);
+  useEffect(() => {
+    if (!dirtyRef) return;
+    dirtyRef.current = isProductDraftDirty(baseline, form);
+    return () => {
+      dirtyRef.current = false;
+    };
+  }, [baseline, form, dirtyRef]);
   const [errors, setErrors] = useState<ProposalProductErrors>({});
 
   const set = (key: keyof ProposalProductDraft, value: unknown) => {
@@ -73,7 +84,16 @@ export function ProposalProductInlineForm({ mode, initial, householdId, onSave, 
   });
 
   return (
-    <div className="px-3 py-3 border-b border-blue-100 bg-blue-50 space-y-3">
+    <div
+      className="px-3 py-3 border-b border-blue-100 bg-blue-50 space-y-3"
+      onKeyDown={(e) => {
+        // r3 ⑤: Esc も「閉じる」経路として扱う（未保存なら親が確認を出す）
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          onCancel();
+        }
+      }}
+    >
       <p className="text-xs font-semibold text-blue-700">{mode === 'add' ? '提案商品を追加' : '提案商品を編集'}</p>
       <ProposalProductFormFields
         value={form}
