@@ -53,5 +53,7 @@ export function syncStageWithDates(oppId: string, prevStage?: OpportunityStage):
   st.changeOpportunityStage(oppId, t.to, undefined, undefined, {
     date: t.date,
     clearLaterDates: false,
+    // r7: 進捗記録の無い案件は保存後の currentStage が既に移った先になり「変化なし」と判定される。保存前の段から移す
+    fromStage: prevStage ?? currentStage(opp),
   });
 }

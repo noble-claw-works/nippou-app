@@ -43,6 +43,8 @@ export interface ProgressInput {
   targetStage?: OpportunityStage; // selector: 明示指定（戻し・失注含む）
   reachedMilestones?: ReachedMilestones; // report: チェックした局面（前進のみ）
   clearLaterDates?: boolean; // selector 既定 true / report は常に false 扱い
+  /** r7: 日付保存の直後に段を同期するとき、保存前の段を渡す（進捗記録の無い案件は保存後の currentStage が既に移った先になるため） */
+  fromStage?: OpportunityStage;
   note?: string;
   lostReason?: LostReason;
   lostReasonDetail?: string;
@@ -116,7 +118,7 @@ export function computeOpportunityProgress(
   opts: { isLatestReport?: boolean; now?: Date } = {},
 ): ProgressResult {
   const now = opts.now ?? new Date();
-  const from = currentStage(opp); // D-4: 詳細・一覧と同じ現在段から進める
+  const from = input.fromStage ?? currentStage(opp); // D-4: 詳細・一覧と同じ現在段から進める
   const isReport = input.source === "activity_report";
 
   // 1. 目標段

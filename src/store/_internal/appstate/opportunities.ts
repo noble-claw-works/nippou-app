@@ -71,6 +71,8 @@ export interface AppStateOpportunitiesSlice {
       lostReasonDetail?: string;
       /** 到達日（yyyy-MM-dd・既定=今日）。伝票の商談日を履歴・各段の日付・活動に使う */
       date?: string;
+      /** r7: 移す前の段（日付保存の直後の同期で、保存前の段を渡す） */
+      fromStage?: OpportunityStage;
     },
   ) => void;
   /** H: 案件の進捗（ステージ・日付・履歴・タスク・活動ブロック等）の唯一の更新口 */

@@ -201,6 +201,7 @@ export const createOpportunitySlice: StateCreator<
       targetStage: newStage,
       note,
       clearLaterDates: opts?.clearLaterDates ?? true,
+      fromStage: opts?.fromStage,
       lostReason: opts?.lostReason,
       lostReasonDetail: opts?.lostReasonDetail,
     });
