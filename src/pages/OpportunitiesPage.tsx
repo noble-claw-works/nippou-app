@@ -89,12 +89,13 @@ export function OpportunitiesPage() {
         <div>
           <h1 className="text-xl font-bold text-gray-900">🤝 商談案件</h1>
           <p className="text-sm text-gray-500 mt-0.5">
+            {STAGE_TABS.find((t) => t.key === activeTab)?.label}：
             {filtered.length} 件表示
             {isLostTab
               ? "（失注・全期間）"
               : openOnly
                 ? "（進行中のみ）"
-                : "（全件）"}
+                : "（終了した案件も含む）"}
           </p>
         </div>
         <div className="flex gap-2">

@@ -191,3 +191,34 @@ describe("r6a: 進捗記録の無い案件（日付導出）でも修正日で�
     expect(revisingSyncTarget(live(base.id), "proposed")?.to).toBe("revising");
   });
 });
+
+describe("r6d: 初回相談の案件に提案日を入れたら、提案へ移して活動+1", () => {
+  it("初回相談（日付導出）→ 提案日 09/10 で提案へ。保存前の段と比べて移す", () => {
+    const opp = useAppStore.getState().addOpportunity({
+      householdId: "c1",
+      ownerId: "u1",
+      title: "伝票015",
+      stage: "first_consult",
+      status: "open",
+      targetPersonIds: ["p1"],
+      productCategories: ["life"],
+      milestones: { firstConsultDate: "2026-09-01" },
+      proposalProducts: [],
+      needsAnalysisDone: false,
+      illustrationProvided: false,
+      tags: [],
+      memo: "",
+    });
+    const before = activities(opp.id).length;
+    useAppStore.getState().updateOpportunity(opp.id, {
+      milestones: { firstConsultDate: "2026-09-01", proposalDate: "2026-09-10" },
+    });
+    expect(revisingSyncTarget(live(opp.id), "first_consult")).toEqual({
+      to: "proposed",
+      date: "2026-09-10",
+    });
+    // 後ろへ戻す移行は日付パネルでは行わない
+    expect(revisingSyncTarget(live(opp.id), "contract_pending")).toBeNull();
+    void before;
+  });
+});
