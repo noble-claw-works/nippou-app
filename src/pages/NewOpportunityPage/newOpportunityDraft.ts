@@ -117,7 +117,8 @@ export function priorStageDate(
   key: keyof ContractMilestones,
 ): string {
   const v = d.milestones[key];
-  if (v) return v;
+  // '' は利用者が明示的にクリアした印（既定値を入れ直さない）
+  if (v !== undefined) return v;
   if (key === 'firstConsultDate' && normalizeStage(d.stage) !== 'first_consult') return d.consultDate ?? '';
   return '';
 }
@@ -125,9 +126,10 @@ export function priorStageDate(
 /** 前段の日付＋初期ステージの到達日（＝商談日）。前段で初期ステージ以降のキーは入れない */
 export function draftMilestones(d: Pick<OpportunityDraft, 'consultDate' | 'stage' | 'milestones'>): ContractMilestones {
   const key = STAGE_MILESTONE_KEY[normalizeStage(d.stage)];
-  if (!d.consultDate) return { ...d.milestones };
+  const filled = Object.fromEntries(Object.entries(d.milestones).filter(([, v]) => !!v)) as ContractMilestones;
+  if (!d.consultDate) return filled;
   const fc = priorStageDate(d, 'firstConsultDate');
-  return { ...d.milestones, ...(fc ? { firstConsultDate: fc } : {}), [key]: d.consultDate };
+  return { ...filled, ...(fc ? { firstConsultDate: fc } : {}), [key]: d.consultDate };
 }
 
 /** addOpportunity に渡す入力（3ペイン化前の旧フォームの作成処理と同じ組み立て） */

@@ -9,7 +9,11 @@ export function useNewOpportunityDraft(defaultOwnerId: string) {
   const [error, setError] = useState('');
 
   const update = useCallback((patch: Partial<OpportunityDraft>) => {
-    setDraft(prev => ({ ...prev, ...patch }));
+    // N-1: 値が変わらない patch（選択済みステージの再クリック等）では下書きを作り直さない＝無用な再描画をしない
+    setDraft(prev => {
+      const changed = (Object.keys(patch) as (keyof OpportunityDraft)[]).some(k => !Object.is(prev[k], patch[k]));
+      return changed ? { ...prev, ...patch } : prev;
+    });
     setError('');
   }, []);
 

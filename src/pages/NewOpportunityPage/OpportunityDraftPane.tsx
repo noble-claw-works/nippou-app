@@ -91,7 +91,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
               <button
                 key={s}
                 type="button"
-                onClick={() => onChange({ stage: s })}
+                onClick={() => { if (draft.stage !== s) onChange({ stage: s }); }}
                 className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm border transition-colors ${
                   draft.stage === s
                     ? 'border-blue-500 bg-blue-50 text-blue-700 font-medium'
@@ -139,6 +139,8 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
                   onChange={e => {
                     const next = { ...draft.milestones };
                     if (e.target.value) next[key] = e.target.value;
+                    // N-1: 初回相談日は空欄だと商談日が既定で入るため、手でクリアしたことを '' で覚える
+                    else if (key === 'firstConsultDate') next[key] = '';
                     else delete next[key];
                     onChange({ milestones: next });
                   }}

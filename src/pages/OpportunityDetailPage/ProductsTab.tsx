@@ -156,8 +156,8 @@ export function ProductsTab({
                               {task.title}
                             </span>
                             {task.dueDate && (
-                              <span className="text-xs text-gray-400">
-                                {task.dueDate}
+                              <span className="text-xs text-gray-400" title="タスクの期限（自動作成時は作成日からの既定日数）">
+                                期限 {task.dueDate}
                               </span>
                             )}
                           </div>
