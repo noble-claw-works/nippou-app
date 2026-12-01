@@ -1,6 +1,7 @@
 // B2追加: 新規案件作成 ②案件列のチャネル（世帯の channelId を既定値に・手動変更は上書きしない）
 import { describe, it, expect, beforeEach } from "vitest";
 import { createElement, useState } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { render, screen, fireEvent } from "@testing-library/react";
 import {
   makeInitialDraft,
@@ -70,7 +71,7 @@ describe("OpportunityDraftPane チャネル", () => {
     useAppStore.setState({
       customers: useAppStore.getState().customers.map((c) => (c.id === hid ? { ...c, channelId: leaf } : c)),
     });
-    render(createElement(Harness, { householdId: hid }));
+    render(createElement(MemoryRouter, null, createElement(Harness, { householdId: hid })));
     expect(screen.getByTestId("ch").textContent).toBe(leaf);
     expect(screen.getByText("チャネル (任意)")).toBeTruthy();
   });
@@ -78,11 +79,11 @@ describe("OpportunityDraftPane チャネル", () => {
     useAppStore.setState({
       customers: useAppStore.getState().customers.map((c) => (c.id === hid ? { ...c, channelId: leaf } : c)),
     });
-    render(createElement(Harness, { householdId: hid, initial: { channelId: "manual", channelTouched: true } }));
+    render(createElement(MemoryRouter, null, createElement(Harness, { householdId: hid, initial: { channelId: "manual", channelTouched: true } })));
     expect(screen.getByTestId("ch").textContent).toBe("manual");
   });
   it("ユーザーが選択すると touched になる", () => {
-    render(createElement(Harness, { householdId: "" }));
+    render(createElement(MemoryRouter, null, createElement(Harness, { householdId: "" })));
     const parent = screen.getAllByRole("combobox").find((s) => (s as HTMLSelectElement).textContent?.includes("分類を選択"))!;
     const parentOpt = (parent as HTMLSelectElement).querySelectorAll("option")[1];
     fireEvent.change(parent, { target: { value: parentOpt.getAttribute("value") } });

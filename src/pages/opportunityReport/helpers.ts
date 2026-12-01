@@ -26,25 +26,30 @@ const MILESTONE_DATE_KEY = {
   firstConsult: "firstConsultDate",
   lifePlan: "lifePlanDate",
   proposal: "proposalDate",
+  revision: "revisionDate",
+  application: "applicationDate",
   contract: "contractDate",
   established: "establishedDate",
 } as const;
 
-/** 局面の順序（0 始まり）。ステージ順: 初回相談→LP提案→提案→契約予定→契約→成立 */
+/** 局面の順序（0 始まり）。ステージ順: 初回相談→LP提案→提案→修正→契約予定→契約→成立 */
 const MILESTONE_RANK: Record<MilestoneKey, number> = {
   firstConsult: 0,
   lifePlan: 1,
   proposal: 2,
-  contract: 4,
-  established: 5,
+  revision: 3,
+  application: 4,
+  contract: 5,
+  established: 6,
 };
 const STAGE_RANK: Record<string, number> = {
   first_consult: 0,
   lifeplan: 1,
   proposed: 2,
-  contract_pending: 3,
-  contract: 4,
-  issued: 5,
+  revising: 3,
+  contract_pending: 4,
+  contract: 5,
+  issued: 6,
 };
 
 /**
@@ -62,7 +67,7 @@ export function milestoneCheckWarning(
   }
   const cur = STAGE_RANK[opp.stage];
   if (cur !== undefined && MILESTONE_RANK[key] > cur) {
-    return `「${label}」は現在のステージより先の局面です。ステージが自動で進みますが、よろしいですか？`;
+    return `「${label}」は現在のステージより先の局面です。チェックすると案件のステージが先へ進みますが、よろしいですか？`;
   }
   return null;
 }

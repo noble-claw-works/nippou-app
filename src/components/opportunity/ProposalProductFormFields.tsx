@@ -180,7 +180,8 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
       <label className="block text-sm font-medium text-gray-700 mb-1">チャネル（紹介元・任意）</label>
       <ChannelSelect
         channelId={form.channelId}
-        onChange={id => set('channelId', id || undefined)}
+        otherText={form.channelOtherText}
+        onChange={(id, otherText) => { set('channelId', id || undefined); set('channelOtherText', otherText || undefined); }}
       />
     </div>
 

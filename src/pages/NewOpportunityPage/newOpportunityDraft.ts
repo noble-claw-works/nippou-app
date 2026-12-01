@@ -18,6 +18,8 @@ export interface OpportunityDraft {
   confidence: ConfidenceUnified | '';
   /** チャネル（葉の SalesChannel.id）。世帯選択時に世帯の channelId が既定で入る */
   channelId: string;
+  /** G3: チャネル「その他」選択時の自由記述 */
+  channelOtherText?: string;
   /** ユーザーが手で変更したか。true の間は世帯切替で上書きしない */
   channelTouched: boolean;
   memo: string;
@@ -96,6 +98,7 @@ export function buildOpportunityInput(d: OpportunityDraft, householdId: string):
     proposalProducts: d.proposalProducts,
     ...(d.confidence ? { confidence: d.confidence } : {}),
     ...(d.channelId ? { channelId: d.channelId } : {}),
+    ...(d.channelId && d.channelOtherText?.trim() ? { channelOtherText: d.channelOtherText.trim() } : {}),
     needsAnalysisDone: false,
     illustrationProvided: false,
     tags: [],

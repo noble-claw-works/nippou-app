@@ -40,6 +40,6 @@ describe("InsurerSelect", () => {
     expect(calls[0]).toEqual({ insurer: "日本生命保険", insurerId: "ic_01" });
     unmount();
     render(createElement(InsurerSelect, { insurer: "謎保険", onChange: () => {} }));
-    expect((screen.getByLabelText("保険会社名（自由入力）") as HTMLInputElement).value).toBe("謎保険"); // G1: マスタ外は「その他」+入力欄
+    expect(screen.getByRole("option", { name: "マスタ外: 謎保険（選び直してください）" })).toBeTruthy();
   });
 });

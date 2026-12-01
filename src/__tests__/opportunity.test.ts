@@ -107,13 +107,13 @@ describe('Opportunity: changeOpportunityStage', () => {
 
   it('ステージが更新されて stageHistory に追記される', () => {
     const opp = createOpportunity();
-    useAppStore.getState().changeOpportunityStage(opp.id, 'proposal', 'テストメモ');
+    useAppStore.getState().changeOpportunityStage(opp.id, 'proposed', 'テストメモ');
     const updated = useAppStore.getState().getOpportunityById(opp.id)!;
 
-    expect(updated.stage).toBe('proposal');
+    expect(updated.stage).toBe('proposed');
     expect(updated.stageHistory).toHaveLength(2);
     const lastHistory = updated.stageHistory[1];
-    expect(lastHistory.stage).toBe('proposal');
+    expect(lastHistory.stage).toBe('proposed');
     expect(lastHistory.note).toBe('テストメモ');
     expect(lastHistory.changedByUserId).toBe('u1');
   });

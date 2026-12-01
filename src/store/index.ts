@@ -56,6 +56,7 @@ import { createTemplateSlice } from "./_slices/templateSlice";
 import { createSalesTargetSlice } from "./_slices/salesTargetSlice";
 import { createPolicySlice } from "./_slices/policySlice";
 import { createOpportunitySlice } from "./_slices/opportunitySlice";
+import { createOpportunityProgressSlice } from "./_slices/opportunityProgressSlice";
 import { createOppActivitySlice } from "./_slices/oppActivitySlice";
 import { createTaskTemplateSlice } from "./_slices/taskTemplateSlice";
 import { createNotificationTrackingSlice } from "./_slices/notificationTrackingSlice";
@@ -137,6 +138,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   ...createSalesTargetSlice(set, get, undefined as never),
   ...createPolicySlice(set, get, undefined as never),
   ...createOpportunitySlice(set, get, undefined as never),
+  ...createOpportunityProgressSlice(set, get, undefined as never),
   ...createOppActivitySlice(set, get, undefined as never),
   ...createTaskTemplateSlice(set, get, undefined as never),
   ...createNotificationGenSlice(set, get, undefined as never),

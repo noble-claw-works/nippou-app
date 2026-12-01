@@ -1,6 +1,7 @@
 // HouseholdDetailPage.tsx — 世帯詳細 (Phase 1: 世帯員セクション追加 / Phase 2: 商談タブ追加)
 
-import { useState, useEffect, useCallback } from "react";
+import { collectContractorIds } from "../utils/householdContractors";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useAppStore } from "../store";
@@ -68,6 +69,7 @@ export function HouseholdDetailPage() {
 
   const customer = customers.find((c) => c.id === customerId);
 
+  const contractorIds = useMemo(() => collectContractorIds(opportunities, customerId ?? ""), [opportunities, customerId]); // G6
   const primaryUser = users.find((u) => u.id === customer?.primaryUserId);
 
   const {
@@ -147,6 +149,7 @@ export function HouseholdDetailPage() {
           <PersonsSection
             persons={householdPersons}
             household={customer}
+            contractorIds={contractorIds}
             onRename={(id, name) => updatePerson(id, { name })}
             onAdd={() => setShowAddPerson(true)}
             onEdit={(id) => setEditPersonId(id)}

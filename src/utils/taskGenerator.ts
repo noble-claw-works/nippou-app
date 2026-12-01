@@ -6,6 +6,7 @@
  * 呼び出し側（store）が既存 tasks へマージする。
  */
 
+import { normalizeStage } from "./opportunityStage";
 import { format, addDays } from "date-fns";
 import { nanoid } from "nanoid";
 import type {
@@ -214,7 +215,7 @@ export function generateTasksOnStageReached(
 ): Task[] {
   const _today = todayStr(today);
   const relevant = activeMasters(masters, "stage_reached").filter(
-    (m) => m.triggerStage === newStage,
+    (m) => m.triggerStage != null && normalizeStage(m.triggerStage) === normalizeStage(newStage),
   );
   const existing = opp.tasks ?? [];
   const result: Task[] = [];

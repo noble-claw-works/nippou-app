@@ -4,7 +4,6 @@ import { STAGE_META } from "./StageBadge";
 import { useAppStore } from "../../store";
 import { STAGE_ORDER_7, normalizeStage, STAGE_MILESTONE_KEY } from "../../utils/opportunityStage";
 import { datesToClearOnMove } from "../../utils/stageMilestones";
-import { recordStageChangeActivity } from "../../utils/stageChangeActivity";
 
 // =====================================================
 // StageSelector — ステージ変更プルダウン
@@ -32,7 +31,7 @@ interface Props {
 }
 
 export function StageSelector({ opportunity, onClose, compact = false }: Props) {
-  const { changeOpportunityStage, updateOpportunity } = useAppStore();
+  const { changeOpportunityStage } = useAppStore();
   const [selectedStage, setSelectedStage] = useState<OpportunityStage>(normalizeStage(opportunity.stage));
   const [note, setNote] = useState('');
   const [lostReason, setLostReason] = useState<LostReason>('other');
@@ -64,26 +63,11 @@ export function StageSelector({ opportunity, onClose, compact = false }: Props) 
     }
     setSaving(true);
     const memo = note || undefined;
-    const prev = {
-      id: opportunity.id,
-      title: opportunity.title,
-      stage: opportunity.stage,
-    };
     changeOpportunityStage(opportunity.id, selectedStage, memo, undefined, {
       clearLaterDates: true,
+      lostReason: selectedStage === 'lost' ? lostReason : undefined,
+      lostReasonDetail: selectedStage === 'lost' ? lostReasonDetail || undefined : undefined,
     });
-    recordStageChangeActivity(
-      useAppStore.getState(),
-      prev,
-      selectedStage,
-      memo,
-    );
-    if (selectedStage === "lost") {
-      updateOpportunity(opportunity.id, {
-        lostReason,
-        lostReasonDetail: lostReasonDetail || undefined,
-      });
-    }
     setSaving(false);
     onClose?.();
   };

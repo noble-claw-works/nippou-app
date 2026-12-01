@@ -1,6 +1,7 @@
 // OpportunityDraftPane.tsx — 新規案件作成②ペイン: 案件の基本項目（11/08 指示書 design.md §1.5）
 // 3ペイン化前の旧フォームの入力欄から提案商品とボタンを除いたもの。値は下書き（useNewOpportunityDraft）に持つ。
 
+import { ActiveOpportunityNotice } from '../../components/opportunity/ActiveOpportunityNotice';
 import { useEffect } from 'react';
 import { ChannelSelect } from '../HouseholdBatchEntryPage/ChannelSelect';
 import type { ConfidenceUnified, ProductCategory } from '../../types';
@@ -46,6 +47,14 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
       <p className="text-sm text-gray-600">
         世帯: <span className="font-medium text-gray-800">{household?.name ?? '（未選択）'}</span>
       </p>
+
+      <ActiveOpportunityNotice
+        householdId={householdId}
+        draft={{
+          targetPersonIds: draft.targetPersonIds,
+          insurers: draft.proposalProducts.map(p => ({ insurerId: p.insurerId, insurer: p.insurer })),
+        }}
+      />
 
       <div>
         <label htmlFor="no-title" className={LABEL}>
@@ -181,7 +190,8 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
         <label className={LABEL}>チャネル (任意)</label>
         <ChannelSelect
           channelId={draft.channelId || undefined}
-          onChange={id => onChange({ channelId: id, channelTouched: true })}
+          otherText={draft.channelOtherText}
+          onChange={(id, otherText) => onChange({ channelId: id, channelOtherText: otherText || undefined, channelTouched: true })}
         />
       </div>
 

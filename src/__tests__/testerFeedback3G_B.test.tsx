@@ -25,19 +25,18 @@ describe("G1 保険会社マスタ", () => {
     expect(z?.kind).toBe("life");
     expect(new Set(INSURANCE_COMPANIES.map((c) => c.id)).size).toBe(INSURANCE_COMPANIES.length);
   });
-  it("InsurerSelect に「その他（自由入力）」があり、選ぶと入力欄が出て名前を返す", () => {
-    const onChange = vi.fn();
-    render(<InsurerSelect insurer="" onChange={onChange} />);
-    const sel = screen.getByRole("combobox");
-    expect(screen.getByRole("option", { name: "その他（自由入力）" })).toBeTruthy();
-    fireEvent.change(sel, { target: { value: "__other__" } });
-    const input = screen.getByLabelText("保険会社名（自由入力）");
-    fireEvent.change(input, { target: { value: "テスト共済" } });
-    expect(onChange).toHaveBeenLastCalledWith({ insurer: "テスト共済", insurerId: undefined });
+  it("InsurerSelect に「その他（自由入力）」が無く、自由入力欄も出ない", () => {
+    render(<InsurerSelect insurer="" onChange={vi.fn()} />);
+    expect(screen.queryByRole("option", { name: "その他（自由入力）" })).toBeNull();
+    expect(screen.queryByLabelText("保険会社名（自由入力）")).toBeNull();
   });
-  it("マスタ外の既存名は「その他」＋入力欄で保持される", () => {
-    render(<InsurerSelect insurer="謎の会社" onChange={() => {}} />);
-    expect((screen.getByLabelText("保険会社名（自由入力）") as HTMLInputElement).value).toBe("謎の会社");
+  it("マスタ外の既存値は消さず「マスタ外: ◯◯（選び直してください）」と表示される", () => {
+    const onChange = vi.fn();
+    render(<InsurerSelect insurer="謎の会社" onChange={onChange} />);
+    expect(screen.getByRole("option", { name: "マスタ外: 謎の会社（選び直してください）" })).toBeTruthy();
+    expect(screen.queryByLabelText("保険会社名（自由入力）")).toBeNull();
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "ic_16" } });
+    expect(onChange).toHaveBeenLastCalledWith({ insurer: "FWD生命", insurerId: "ic_16" });
   });
 });
 

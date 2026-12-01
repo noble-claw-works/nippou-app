@@ -1,3 +1,4 @@
+import { ActiveOpportunityNotice } from './ActiveOpportunityNotice';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import type { OpportunityStage, ProductCategory, ProposalProduct, ConfidenceUnified } from '../../types';
@@ -110,6 +111,15 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
           <div className="text-sm text-gray-500">
             世帯: <span className="font-medium text-gray-800">{householdName}</span>
           </div>
+
+          <ActiveOpportunityNotice
+            householdId={householdId}
+            draft={{
+              targetPersonIds,
+              insurers: proposalProducts.map(p => ({ insurerId: p.insurerId, insurer: p.insurer })),
+            }}
+            onNavigate={onClose}
+          />
 
           {/* Title */}
           <div>

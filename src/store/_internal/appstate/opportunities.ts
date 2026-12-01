@@ -4,6 +4,7 @@
 import type {
   Opportunity,
   OpportunityStage,
+  LostReason,
   SalesTarget,
   TargetScope,
   TargetPeriodType,
@@ -14,6 +15,7 @@ import type {
   Policy,
   ProposalReflection,
 } from "../../../types";
+import type { ProgressInput, ProgressResult } from "../../../utils/opportunityProgress";
 
 export interface AppStateOpportunitiesSlice {
   // Data: Opportunity
@@ -63,8 +65,18 @@ export interface AppStateOpportunitiesSlice {
     newStage: OpportunityStage,
     note?: string,
     userId?: string,
-    opts?: { clearLaterDates?: boolean },
+    opts?: {
+      clearLaterDates?: boolean;
+      lostReason?: LostReason;
+      lostReasonDetail?: string;
+    },
   ) => void;
+  /** H: 案件の進捗（ステージ・日付・履歴・タスク・活動ブロック等）の唯一の更新口 */
+  applyOpportunityProgress: (
+    oppId: string,
+    input: ProgressInput,
+    opts?: { isLatestReport?: boolean },
+  ) => ProgressResult | null;
   getOpportunitiesByHousehold: (
     householdId: string,
     options?: { openOnly?: boolean },
@@ -142,7 +154,7 @@ export interface AppStateOpportunitiesSlice {
    * - sourceReportId で既存ブロックを探し、あれば updateBlock、なければ addBlock
    * - 二重生成しない
    */
-  syncOppReportToNippou: (reportId: string) => void;
+  syncOppReportToNippou: (reportId: string) => ProgressResult | null;
 
   // ── Doc4 反映（§2.3 / §T4-03 / PC-6）──
   /**

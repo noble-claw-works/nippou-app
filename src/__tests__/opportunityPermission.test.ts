@@ -49,9 +49,9 @@ describe('Opportunity: ロール別 — general', () => {
 
   it('自分の案件のステージを変更できる', () => {
     const opp = addOpportunity('u1');
-    useAppStore.getState().changeOpportunityStage(opp.id, 'fact_finding');
+    useAppStore.getState().changeOpportunityStage(opp.id, 'lifeplan');
     const updated = useAppStore.getState().getOpportunityById(opp.id)!;
-    expect(updated.stage).toBe('fact_finding');
+    expect(updated.stage).toBe('lifeplan');
   });
 
   it('自分の案件を削除できる', () => {

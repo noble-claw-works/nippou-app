@@ -31,6 +31,8 @@ export const MILESTONE_ITEMS: Array<{
   { key: "firstConsult", label: "初回相談", desc: "初回面談を実施した" },
   { key: "lifePlan", label: "LP提案", desc: "ライフプラン提案を行った" },
   { key: "proposal", label: "提案", desc: "保険提案書を提出した" },
+  { key: "revision", label: "修正", desc: "提案内容の修正・再提案を行った" },
+  { key: "application", label: "契約予定", desc: "申込みの見込みが立った" },
   { key: "contract", label: "契約", desc: "契約手続きが完了した" },
   { key: "established", label: "成立", desc: "保険が成立・交付された" },
 ];

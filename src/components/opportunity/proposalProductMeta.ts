@@ -99,10 +99,14 @@ export function normalizeDraftFlag<T extends { isDraft?: boolean; monthlyPremium
 }
 
 /** 必須 3 項目の検証。エラーが無ければ空オブジェクトを返す */
-export function validateProposalProduct(form: ProposalProductDraft): ProposalProductErrors {
+export function validateProposalProduct(
+  form: ProposalProductDraft,
+  opts: { requireMasterInsurer?: boolean } = {},
+): ProposalProductErrors {
   const e: ProposalProductErrors = {};
   if (!form.productName.trim()) e.productName = "商品名は必須です";
   if (!form.insurer.trim()) e.insurer = "保険会社は必須です";
+  else if (opts.requireMasterInsurer && !form.insurerId) e.insurer = "保険会社はマスタから選び直してください";
   // D4: 契約者は必須（案件の契約者の継承はしない。欠落データは読み込み時に世帯主で補完済み）
   if (!form.contractorPersonId) e.contractorPersonId = "契約者は必須です";
   // E2: 払込方法ごとに必須の金額欄が変わる（月払のみ月払額必須）

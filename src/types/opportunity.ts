@@ -111,6 +111,8 @@ export interface OpportunityStageHistory {
   changedAt: string;
   changedByUserId: string;
   note?: string;
+  source?: "stage_selector" | "activity_report"; // 変更経路（H）
+  sourceReportId?: string; // 日報経由の場合の報告ID
 }
 
 // =====================================================
@@ -154,6 +156,7 @@ export interface DeficiencyItem {
   detail?: string; // 不備内容（転記）
   resolved: boolean; // 解消済み
   resolvedDate?: string;
+  sourceReportId?: string; // 日報の不備メモから転記した場合の報告ID（再保存で重複させないキー）
 }
 
 /**
@@ -197,7 +200,7 @@ export interface OpportunityActivityReport {
   // ── 局面到達（reachedMilestones の日付を milestones にセット） ──
   reachedMilestones?: Partial<
     Record<
-      "firstConsult" | "lifePlan" | "proposal" | "contract" | "established",
+      "firstConsult" | "lifePlan" | "proposal" | "revision" | "application" | "contract" | "established",
       boolean
     >
   >;

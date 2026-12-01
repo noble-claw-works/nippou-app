@@ -40,7 +40,7 @@ export function ProposalProductInlineForm({ mode, initial, householdId, onSave, 
   };
 
   const handleSave = () => {
-    const e = validateProposalProduct(form);
+    const e = validateProposalProduct(form, { requireMasterInsurer: true });
     setErrors(e);
     if (Object.keys(e).length > 0) {
       // D7: 最初のエラー欄へ移動

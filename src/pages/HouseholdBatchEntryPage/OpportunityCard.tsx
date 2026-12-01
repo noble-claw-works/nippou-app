@@ -229,7 +229,10 @@ export function OpportunityCard({
               </label>
               <ChannelSelect
                 channelId={draft.channelId}
-                onChange={(channelId) => onUpdate({ channelId })}
+                otherText={draft.channelOtherText}
+                onChange={(channelId, otherText) =>
+                  onUpdate({ channelId, channelOtherText: otherText || undefined })
+                }
                 hasError={validation.errors.noChannel}
               />
               {validation.errors.noChannel && (

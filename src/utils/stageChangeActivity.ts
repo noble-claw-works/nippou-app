@@ -41,10 +41,11 @@ export function recordStageChangeActivity(
   opp: Pick<Opportunity, "id" | "title" | "stage">,
   newStage: OpportunityStage,
   note: string | undefined,
-  now: Date = new Date(),
+  opts: { date?: string; userId?: string; now?: Date } = {},
 ): void {
-  const date = format(now, "yyyy-MM-dd");
-  const userId = store.currentUserId;
+  const now = opts.now ?? new Date();
+  const date = opts.date ?? format(now, "yyyy-MM-dd");
+  const userId = opts.userId ?? store.currentUserId;
   const report =
     store.reports.find((r) => r.userId === userId && r.date === date) ??
     store.createReport(userId, date);

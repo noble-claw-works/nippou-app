@@ -121,13 +121,15 @@ export function OverviewTab({
             {editingFields ? (
               <ChannelSelect
                 channelId={fieldDraft.channelId || undefined}
-                onChange={(channelId) =>
-                  onFieldDraftChange({ channelId })
+                otherText={fieldDraft.channelOtherText}
+                onChange={(channelId, otherText) =>
+                  onFieldDraftChange({ channelId, channelOtherText: otherText ?? '' })
                 }
               />
             ) : (
               <span data-testid="opp-channel">
                 {getChannelDisplayName(opp.channelId, salesChannels, "—")}
+                {opp.channelOtherText ? `（${opp.channelOtherText}）` : ""}
               </span>
             )}
           </div>

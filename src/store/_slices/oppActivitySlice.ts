@@ -83,7 +83,7 @@ export const createOppActivitySlice: StateCreator<
   syncOppReportToNippou: (reportId) => {
     const s = get();
     const oppReport = s.oppActivityReports.find((r) => r.id === reportId);
-    if (!oppReport) return;
+    if (!oppReport) return null;
 
     const {
       opportunityId,
@@ -152,40 +152,26 @@ export const createOppActivitySlice: StateCreator<
       });
     }
 
-    // reachedMilestones 処理: milestones 日付を更新
-    if (oppReport.reachedMilestones && opp) {
-      const milestoneKeyMap: Record<
-        string,
-        keyof import("../../types").ContractMilestones
-      > = {
-        firstConsult: "firstConsultDate",
-        lifePlan: "lifePlanDate",
-        proposal: "proposalDate",
-        contract: "contractDate",
-        established: "establishedDate",
-      };
-      const milestonePatch: Partial<import("../../types").ContractMilestones> =
-        {};
-      for (const [k, reached] of Object.entries(oppReport.reachedMilestones)) {
-        if (reached) {
-          const msKey = milestoneKeyMap[k];
-          if (msKey && !opp.milestones?.[msKey]) {
-            milestonePatch[msKey] = reportDate;
-          }
-        }
-      }
-      if (Object.keys(milestonePatch).length > 0) {
-        get().updateOpportunity(opportunityId, {
-          milestones: { ...opp.milestones, ...milestonePatch },
-        });
-      }
-    }
-
-    // confidence 更新
-    if (oppReport.confidence !== undefined && opp) {
-      get().updateOpportunity(opportunityId, {
+    // H1: 案件の進捗（ステージ・日付・履歴・タスク・活動ブロック・次アクション・不備）を共通関数で反映
+    if (!opp) return null;
+    const isLatestReport = !get().oppActivityReports.some(
+      (r) => r.opportunityId === opportunityId && r.id !== reportId && r.reportDate > reportDate,
+    );
+    return get().applyOpportunityProgress(
+      opportunityId,
+      {
+        source: "activity_report",
+        date: reportDate,
+        userId,
+        reachedMilestones: oppReport.reachedMilestones,
         confidence: oppReport.confidence,
-      });
-    }
+        nextAction: oppReport.nextAction,
+        nextActionDate: oppReport.nextActionDate,
+        deficiencyNote: oppReport.deficiencyNote,
+        sourceReportId: reportId,
+        note: summary.slice(0, 80),
+      },
+      { isLatestReport },
+    );
   },
 });

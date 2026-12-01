@@ -37,6 +37,7 @@ export function ProposalProductEditModal({ product, householdId, onClose, onSave
     contractorPersonId: product?.contractorPersonId ?? defaultContractor,
     isDraft: product?.isDraft,
     channelId: product?.channelId,
+    channelOtherText: product?.channelOtherText,
     firstYearCommission: product?.firstYearCommission,
     paymentMode: product?.paymentMode,
     annualPremium: product?.annualPremium,
@@ -53,7 +54,7 @@ export function ProposalProductEditModal({ product, householdId, onClose, onSave
   };
 
   const validate = () => {
-    const e = validateProposalProduct(form);
+    const e = validateProposalProduct(form, { requireMasterInsurer: true });
     setErrors(e);
     // D7: 最初のエラー欄へ移動（描画後にフォーカス）
     if (Object.keys(e).length > 0) setTimeout(() => focusFirstProductError(e), 0);

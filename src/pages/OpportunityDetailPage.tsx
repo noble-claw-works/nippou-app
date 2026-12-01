@@ -115,7 +115,7 @@ export function OpportunityDetailPage() {
       nextActionDate: opp.nextActionDate ?? "",
       expectedCloseDate: opp.expectedCloseDate ?? "",
       memo: opp.memo,
-      channelId: opp.channelId ?? "",
+      channelId: opp.channelId ?? "", channelOtherText: opp.channelOtherText ?? "",
     });
     setEditingFields(true);
   };
@@ -130,6 +130,7 @@ export function OpportunityDetailPage() {
         fieldDraft.channelId === undefined
           ? opp.channelId
           : fieldDraft.channelId || undefined,
+      channelOtherText: fieldDraft.channelId === undefined ? opp.channelOtherText : fieldDraft.channelOtherText?.trim() || undefined,
     });
     setEditingFields(false);
     setFieldDraft({});

@@ -217,7 +217,7 @@ export function effectiveStage(opp: Opportunity): OpportunityStage {
 
     // 商品個別 milestones がある場合、律速計算（milestones ベース）
     const productDateStages = opp.proposalProducts
-      .filter((p) => p.milestones != null)
+      .filter((p) => p.milestones != null && p.stage !== "lost") // H: 失注商品は律速に含めない
       .map((p) => stageFromMilestones(opp, p.milestones));
 
     if (productDateStages.length === 0) {

@@ -14,6 +14,7 @@ import { ReportForm } from "./opportunityReport/ReportForm";
 import { PastReportsList } from "./opportunityReport/PastReportsList";
 import { initForm, milestoneCheckWarning } from "./opportunityReport/helpers";
 import { MILESTONE_ITEMS } from "./opportunityReport/constants";
+import { STAGE_META } from "../components/opportunity/stageMeta";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import type { FormState } from "./opportunityReport/types";
 
@@ -128,13 +129,18 @@ export function OpportunityReportPage() {
       savedId = created.id;
     }
 
-    syncOppReportToNippou(savedId);
+    const result = syncOppReportToNippou(savedId);
     setSaving(false);
+    const stageLabel = result?.stageChange
+      ? STAGE_META[result.stageChange.to]?.label ?? result.stageChange.to
+      : null;
     addToast({
       type: "success",
-      message: "報告を保存しました。日報にも活動を反映しました",
+      message: stageLabel
+        ? `報告を保存し、案件を「${stageLabel}」に進めました。日報にも反映しました`
+        : "報告を保存しました。日報にも反映しました（ステージの変更はありません）",
     });
-    navigate("/opportunities");
+    navigate(`/opportunities/${opportunityId}`);
   };
 
   if (!opp || !opportunityId) {
@@ -203,7 +209,8 @@ export function OpportunityReportPage() {
         <p className="text-blue-600 text-xs leading-relaxed">
           保存すると「{form.reportDate}
           」の日報に活動ブロックが自動追加されます。
-          日報から重複入力する必要はありません。
+          あわせて、チェックした局面・確度・次アクション・次回アポ日・不備メモが案件に反映され、
+          ステージが先へ進んだ場合は案件のステージ履歴とタスクにも記録されます。
         </p>
       </div>
 
