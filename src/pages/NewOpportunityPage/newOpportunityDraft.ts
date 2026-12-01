@@ -3,6 +3,9 @@
 
 import type { ContractMilestones, OpportunityStage, ProductCategory, ProposalProduct, ConfidenceUnified } from '../../types';
 import type { AppState } from '../../store/_internal/types';
+import { format } from 'date-fns';
+import { normalizeStage, STAGE_MILESTONE_KEY } from '../../utils/opportunityStage';
+import { getMilestoneOrderWarnings } from '../../utils/householdBatchEntry';
 
 export const INITIAL_STAGES: OpportunityStage[] = [
   'first_consult', 'lifeplan', 'proposed',
@@ -25,6 +28,8 @@ export interface OpportunityDraft {
   memo: string;
   /** D3: 前段の日付の手入力（現ステージの進入日は作成時に自動記録） */
   milestones: ContractMilestones;
+  /** ゲートA D-1: 商談日（伝票の日付・既定=今日・過去日可）。初期ステージの到達日・履歴・初回活動に使う */
+  consultDate: string;
 }
 
 export type AddOpportunityInput = Parameters<AppState['addOpportunity']>[0];
@@ -42,6 +47,7 @@ export function makeInitialDraft(ownerId: string): OpportunityDraft {
     channelTouched: false,
     memo: '',
     milestones: {},
+    consultDate: format(new Date(), 'yyyy-MM-dd'),
   };
 }
 
@@ -79,7 +85,30 @@ export function validateDraft(d: OpportunityDraft, householdId: string): string 
   if (!householdId) return '世帯を選択してください';
   if (!d.title.trim()) return '案件名は必須です';
   if (!d.ownerId) return '担当者は必須です';
+  return validateConsultDate(d);
+}
+
+/** D-2: 未保存フォームの商品を一覧へ反映（'add' は末尾追加、それ以外は同 id を置換） */
+export function mergePendingProduct(products: ProposalProduct[], editing: string, p: ProposalProduct): ProposalProduct[] {
+  return editing === 'add' ? [...products, p] : products.map(x => (x.id === p.id ? p : x));
+}
+
+/** 商談日の検証: 必須・未来日不可・前段の日付 ≤ 商談日（MILESTONE_ORDER の順序検証に合わせる） */
+export function validateConsultDate(d: Pick<OpportunityDraft, 'consultDate' | 'stage' | 'milestones'>, today: string = format(new Date(), 'yyyy-MM-dd')): string | null {
+  if (!d.consultDate) return '商談日を入力してください';
+  if (d.consultDate > today) return '商談日に未来の日付は入れられません';
+  const warnings = getMilestoneOrderWarnings(draftMilestones(d));
+  if (warnings.length > 0) {
+    const w = warnings[0];
+    return `${w.earlierLabel}は${w.laterLabel}より前の日付にしてください`;
+  }
   return null;
+}
+
+/** 前段の日付＋初期ステージの到達日（＝商談日）。前段で初期ステージ以降のキーは入れない */
+export function draftMilestones(d: Pick<OpportunityDraft, 'consultDate' | 'stage' | 'milestones'>): ContractMilestones {
+  const key = STAGE_MILESTONE_KEY[normalizeStage(d.stage)];
+  return d.consultDate ? { ...d.milestones, [key]: d.consultDate } : { ...d.milestones };
 }
 
 /** addOpportunity に渡す入力（3ペイン化前の旧フォームの作成処理と同じ組み立て） */
@@ -103,7 +132,7 @@ export function buildOpportunityInput(d: OpportunityDraft, householdId: string):
     illustrationProvided: false,
     tags: [],
     memo: d.memo.trim(),
-    ...(Object.keys(d.milestones).length ? { milestones: d.milestones } : {}),
+    ...(Object.keys(draftMilestones(d)).length ? { milestones: draftMilestones(d) } : {}),
   };
 }
 

@@ -20,6 +20,8 @@ export interface TimeBlock {
   type: BlockType;
   startTime: string; // HH:MM
   endTime: string; // HH:MM
+  /** 時刻未入力の活動（ステージ変更・案件の商談報告など）。活動履歴では時刻を出さず日付のみ表示（S4） */
+  timeUnspecified?: boolean;
   customerId?: string;
   opportunityId?: string; // 紐付け案件 (Phase 2)
   title: string;

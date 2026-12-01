@@ -82,7 +82,7 @@ function fillReachedDates(
   return out;
 }
 
-function toChangedAt(date: string, now: Date): string {
+export function toChangedAt(date: string, now: Date): string {
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   return date === today ? now.toISOString() : new Date(`${date}T12:00:00+09:00`).toISOString();
 }

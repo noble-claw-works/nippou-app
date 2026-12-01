@@ -1,26 +1,42 @@
 // ProposalProductsPane.tsx — 新規案件作成③ペイン: 提案商品のインライン追加・編集・削除（11/08 指示書 design.md §1.6）
 // 保存は案件作成時にまとめて行う（下書きの proposalProducts を書き換えるだけ）。
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { ShieldPlus, Pencil, Trash2 } from 'lucide-react';
 import type { ProposalProduct } from '../../types';
 import { useAppStore } from '../../store';
 import { ProposalProductInlineForm } from '../../components/opportunity/ProposalProductInlineForm';
 import { PRODUCT_CATEGORY_LABELS, premiumLabel } from '../../components/opportunity/proposalProductMeta';
-import { formatMonthlyTotal, sumMonthlyPremium } from './newOpportunityDraft';
+import { formatMonthlyTotal, mergePendingProduct, sumMonthlyPremium } from './newOpportunityDraft';
 
 interface Props {
   householdId: string;
   products: ProposalProduct[];
   onChange: (products: ProposalProduct[]) => void;
+  /** D-2: 未保存の追加/編集フォームがあるとき、保存後の商品一覧を返す関数（検証 NG は null）。無ければ null */
+  pendingSaveRef?: MutableRefObject<(() => ProposalProduct[] | null) | null>;
 }
 
 /** 開いているフォーム: 追加 / 編集中の id / なし（同時に 1 つだけ） */
 type Editing = 'add' | string | null;
 
-export function ProposalProductsPane({ householdId, products, onChange }: Props) {
+export function ProposalProductsPane({ householdId, products, onChange, pendingSaveRef }: Props) {
   const { persons } = useAppStore();
   const [editing, setEditing] = useState<Editing>(null);
+  const formSaveRef = useRef<(() => ProposalProduct | null) | null>(null);
+  useEffect(() => {
+    if (!pendingSaveRef) return;
+    pendingSaveRef.current =
+      editing === null
+        ? null
+        : () => {
+            const p = formSaveRef.current?.();
+            return p ? mergePendingProduct(products, editing, p) : null;
+          };
+    return () => {
+      pendingSaveRef.current = null;
+    };
+  }, [editing, products, pendingSaveRef]);
   const personName = (id: string) => persons.find(p => p.id === id)?.name ?? '';
 
   const handleAdd = (p: ProposalProduct) => {
@@ -56,6 +72,7 @@ export function ProposalProductsPane({ householdId, products, onChange }: Props)
           householdId={householdId}
           onSave={handleAdd}
           onCancel={() => setEditing(null)}
+          saveRef={formSaveRef}
         />
       )}
 
@@ -79,6 +96,7 @@ export function ProposalProductsPane({ householdId, products, onChange }: Props)
                   householdId={householdId}
                   onSave={handleUpdate}
                   onCancel={() => setEditing(null)}
+                  saveRef={formSaveRef}
                 />
               </li>
             ) : (

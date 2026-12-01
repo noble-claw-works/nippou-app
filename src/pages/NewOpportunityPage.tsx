@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ProposalProduct } from '../types';
+import { UnsavedProductDialog } from './NewOpportunityPage/UnsavedProductDialog';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useAppStore } from '../store';
@@ -71,14 +73,33 @@ export function NewOpportunityPage() {
   };
 
   const canSubmit = !!householdId && draft.title.trim() !== '' && !!draft.ownerId;
+  // D-2: 提案商品フォームが開いたまま（未保存）なら確認してから作成する
+  const pendingSaveRef = useRef<(() => ProposalProduct[] | null) | null>(null);
+  const [unsavedOpen, setUnsavedOpen] = useState(false);
+  const create = (products: ProposalProduct[]) => {
+    const opp = addOpportunity(buildOpportunityInput({ ...draft, proposalProducts: products }, householdId));
+    navigate(`/opportunities/${opp.id}`);
+  };
   const handleSubmit = () => {
     const err = validateDraft(draft, householdId);
     if (err) {
       setError(err);
       return;
     }
-    const opp = addOpportunity(buildOpportunityInput(draft, householdId));
-    navigate(`/opportunities/${opp.id}`);
+    if (pendingSaveRef.current) {
+      setUnsavedOpen(true);
+      return;
+    }
+    create(draft.proposalProducts);
+  };
+  const handleSaveAndCreate = () => {
+    setUnsavedOpen(false);
+    const next = pendingSaveRef.current?.();
+    if (!next) {
+      setError('提案商品の入力に不足があります。赤い欄を直してください');
+      return;
+    }
+    create(next);
   };
 
   return (
@@ -122,6 +143,7 @@ export function NewOpportunityPage() {
             householdId={householdId}
             products={draft.proposalProducts}
             onChange={products => update({ proposalProducts: products })}
+            pendingSaveRef={pendingSaveRef}
           />
         </PaneShell>
       </div>
@@ -145,6 +167,13 @@ export function NewOpportunityPage() {
           </button>
         </div>
       </div>
+
+      <UnsavedProductDialog
+        open={unsavedOpen}
+        onSaveAndCreate={handleSaveAndCreate}
+        onDiscardAndCreate={() => { setUnsavedOpen(false); create(draft.proposalProducts); }}
+        onBack={() => setUnsavedOpen(false)}
+      />
 
       <ConfirmDialog
         open={leaveConfirmOpen}

@@ -1,5 +1,9 @@
 import type { DailyReport, Opportunity } from "../../types";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { searchOpportunities } from "../../utils/unreportedOpportunities";
+
+const VISIBLE_UNREPORTED = 3;
 
 interface TodayStatusBannersProps {
   report: DailyReport | null;
@@ -15,6 +19,11 @@ export function TodayStatusBanners({
   onWithdraw,
 }: TodayStatusBannersProps) {
   const navigate = useNavigate();
+  const [oppQuery, setOppQuery] = useState("");
+  const visibleOpps = unreportedOpps.slice(0, VISIBLE_UNREPORTED);
+  const hits = searchOpportunities(unreportedOpps, oppQuery).filter(
+    (o) => !visibleOpps.includes(o),
+  );
 
   return (
     <>
@@ -70,7 +79,7 @@ export function TodayStatusBanners({
             📝 商談報告まだですか？
           </p>
           <div className="space-y-1">
-            {unreportedOpps.map((o) => (
+            {[...visibleOpps, ...hits].map((o) => (
               <button
                 key={o.id}
                 onClick={() => navigate(`/opportunities/${o.id}/report`)}
@@ -85,6 +94,16 @@ export function TodayStatusBanners({
               </button>
             ))}
           </div>
+          {unreportedOpps.length > VISIBLE_UNREPORTED && (
+            <input
+              type="search"
+              value={oppQuery}
+              onChange={(e) => setOppQuery(e.target.value)}
+              placeholder={`ほかの担当案件を検索（全${unreportedOpps.length}件）`}
+              aria-label="報告する案件を検索"
+              className="mt-2 w-full px-3 py-1.5 text-sm border border-amber-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-300"
+            />
+          )}
         </div>
       )}
     </>

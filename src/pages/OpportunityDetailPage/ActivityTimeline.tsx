@@ -1,11 +1,16 @@
 // 活動履歴タイムライン（右サイドバー + モバイル縦積み共用）
 import type { BlockType } from "../../types";
+import { formatActivityWhen } from "../../utils/opportunityActivities";
 
 interface ActivityBlock {
   id: string;
   type: BlockType;
   startTime: string;
   endTime: string;
+  /** 日報の日付（商談日・報告日・到達日） */
+  date?: string;
+  /** 時刻未入力（日付のみ表示） */
+  timeUnspecified?: boolean;
   title?: string;
   memo?: string;
   result?: string;
@@ -41,7 +46,7 @@ export function ActivityTimeline({ blocks, mobile }: ActivityTimelineProps) {
             <div className="border border-gray-200 border-l-4 border-l-blue-400 rounded-lg p-3 bg-blue-50/20">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-sm font-semibold text-gray-900 tabular-nums">
-                  {block.startTime}–{block.endTime}
+                  {formatActivityWhen({ ...block, date: block.date ?? "" })}
                 </span>
               </div>
               {block.title && (

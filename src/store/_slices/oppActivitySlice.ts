@@ -142,6 +142,7 @@ export const createOppActivitySlice: StateCreator<
         type: blockType,
         startTime: "09:00",
         endTime: "09:30",
+        timeUnspecified: true, // S4: 時刻は未入力。活動履歴では日付のみ表示
         title,
         memo,
         isPlanned: false,

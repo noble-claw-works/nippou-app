@@ -18,6 +18,7 @@ import { TasksTab } from "./OpportunityDetailPage/TasksTab";
 import { ProposalsTab } from "./OpportunityDetailPage/ProposalsTab";
 import { IssuedPoliciesTab } from "./OpportunityDetailPage/IssuedPoliciesTab";
 import { ActivityTimeline } from "./OpportunityDetailPage/ActivityTimeline";
+import { collectOpportunityActivities } from "../utils/opportunityActivities";
 import { isNextActionOverdue, OVERDUE_CLASS } from "../utils/nextActionOverdue";
 
 // ④: タスクタブを外したタブ定義
@@ -74,10 +75,7 @@ export function OpportunityDetailPage() {
   const issuedPolicies = policies.filter(
     (p) => p.sourceOpportunityId === opp.id,
   );
-  const relatedBlocks = reports
-    .flatMap((r) => r.blocks ?? [])
-    .filter((b) => b.opportunityId === id)
-    .sort((a, b) => b.startTime.localeCompare(a.startTime));
+  const relatedBlocks = collectOpportunityActivities(reports, id);
 
   const handleDeleteProduct = (productId: string) => {
     const products = opp.proposalProducts.filter((p) => p.id !== productId);

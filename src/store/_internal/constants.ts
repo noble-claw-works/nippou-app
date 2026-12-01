@@ -69,6 +69,7 @@ export const SEED_DATA_KEYS = [
   "nippou.deletedCustomerIds.v1",
   "nippou.renewalCases.v1",
   "nippou.customerInteractions.v1",
+  "nippou.reports.v1",
 ];
 
 // IIFE: seed バージンチェック（モジュールロード時に実行）

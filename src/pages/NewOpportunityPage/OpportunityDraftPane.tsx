@@ -106,7 +106,22 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
         </div>
       </div>
 
-      {/* D3: 前段の日付（縦並び）。選んだ初期ステージの進入日は作成日が自動で入る */}
+      {/* ゲートA D-1: 商談日（伝票の日付）。初期ステージの到達日・履歴・初回活動の日付になる */}
+      <div className="flex flex-col gap-0.5 max-w-xs">
+        <label htmlFor="no-consult-date" className={LABEL}>
+          商談日（{draft.stage === 'first_consult' ? '初回相談日' : `${TAB_META.find(t => t.key === draft.stage)?.label ?? ''}日`}）
+        </label>
+        <DateInput
+          id="no-consult-date"
+          data-testid="no-consult-date"
+          className={INPUT}
+          value={draft.consultDate}
+          onChange={e => onChange({ consultDate: e.target.value })}
+        />
+        <span className="text-[11px] text-gray-400">伝票の商談日（過去日可・既定は今日）</span>
+      </div>
+
+      {/* D3: 前段の日付（縦並び）。選んだ初期ステージの到達日は上の商談日 */}
       {STAGE_ORDER_7.indexOf(draft.stage as (typeof STAGE_ORDER_7)[number]) > 0 && (
         <div data-testid="no-prev-stage-dates" className="flex flex-col gap-2 max-w-xs">
           <span className={LABEL}>前段の日付（任意）</span>

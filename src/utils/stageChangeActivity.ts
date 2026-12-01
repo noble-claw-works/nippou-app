@@ -26,6 +26,7 @@ export function buildStageChangeBlock(
     type: "meeting",
     startTime: hhmm,
     endTime: hhmm,
+    timeUnspecified: true,
     title: `ステージ変更: ${from} → ${to}`,
     memo: trimmed ? `変更メモ: ${trimmed}` : "",
     isPlanned: false,

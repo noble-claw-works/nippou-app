@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { format } from "date-fns";
 import type { Opportunity, OpportunityStage, LostReason } from "../../types";
 import { STAGE_META } from "./StageBadge";
 import { useAppStore } from "../../store";
@@ -37,6 +38,8 @@ export function StageSelector({ opportunity, onClose, compact = false }: Props) 
   const [lostReason, setLostReason] = useState<LostReason>('other');
   const [lostReasonDetail, setLostReasonDetail] = useState('');
   const [saving, setSaving] = useState(false);
+  // 到達日（伝票の商談日）。既定=今日・過去日可。履歴・各段の日付・活動の日付に使う
+  const [stageDate, setStageDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
 
   const isTerminal = selectedStage === 'issued' || selectedStage === 'lost';
 
@@ -65,6 +68,7 @@ export function StageSelector({ opportunity, onClose, compact = false }: Props) 
     const memo = note || undefined;
     changeOpportunityStage(opportunity.id, selectedStage, memo, undefined, {
       clearLaterDates: true,
+      date: stageDate || undefined,
       lostReason: selectedStage === 'lost' ? lostReason : undefined,
       lostReasonDetail: selectedStage === 'lost' ? lostReasonDetail || undefined : undefined,
     });
@@ -93,6 +97,21 @@ export function StageSelector({ opportunity, onClose, compact = false }: Props) 
             );
           })}
         </select>
+      </div>
+
+      <div>
+        <label htmlFor="stage-change-date" className="block text-xs text-gray-500 mb-1">
+          到達日（商談日）
+        </label>
+        <input
+          id="stage-change-date"
+          type="date"
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          value={stageDate}
+          max={format(new Date(), 'yyyy-MM-dd')}
+          onChange={e => setStageDate(e.target.value)}
+        />
+        <p className="mt-1 text-[11px] text-gray-400">伝票の商談日を入れてください（各段の日付・履歴に使います）</p>
       </div>
 
       {selectedStage === 'lost' && (

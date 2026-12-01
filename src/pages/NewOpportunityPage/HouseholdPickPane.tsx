@@ -65,7 +65,12 @@ export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreated
         </div>
 
         {showNew && (
-          <QuickHouseholdInlineForm initialName={q} onCreated={handleCreated} onCancel={() => setShowNew(false)} />
+          <QuickHouseholdInlineForm
+            initialName={q}
+            onCreated={handleCreated}
+            onCancel={() => setShowNew(false)}
+            onUseExisting={id => { setShowNew(false); setSearch(''); onSelect(id); }}
+          />
         )}
 
         <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto max-h-[40vh] lg:max-h-none">

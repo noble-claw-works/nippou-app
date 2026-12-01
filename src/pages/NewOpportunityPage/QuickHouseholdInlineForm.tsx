@@ -7,11 +7,14 @@ import type { CustomerType } from "../../types/core";
 import { createHouseholdWithHead } from "../../utils/createHouseholdWithHead";
 import { parseAnnualIncome } from "../../utils/annualIncome";
 import { suggestHouseholdName } from "../../utils/householdPlaceholder";
+import { SameNameHouseholdNotice } from "./SameNameHouseholdNotice";
 
 interface Props {
   initialName: string;
   onCreated: (householdId: string) => void;
   onCancel: () => void;
+  /** 項目9: 同名の既存世帯へ切り替える（未指定なら onCreated を使う） */
+  onUseExisting?: (householdId: string) => void;
 }
 
 const TYPE_OPTIONS: { value: CustomerType; label: string }[] = [
@@ -19,7 +22,7 @@ const TYPE_OPTIONS: { value: CustomerType; label: string }[] = [
   { value: 'corporate', label: '法人' },
 ];
 
-export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel }: Props) {
+export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel, onUseExisting }: Props) {
   const { users, currentUserId, addCustomer, addPerson, updateCustomer, addToast } = useAppStore();
   const activeUsers = users.filter(u => u.status === 'active');
   // G5: 世帯主氏名（必須）と世帯名（任意・「姓+家」自動補完）を分離
@@ -84,6 +87,11 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel }: P
           className="w-full text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
         />
       </div>
+      <SameNameHouseholdNotice
+        name={name.trim() || autoName}
+        headName={headName}
+        onUseExisting={onUseExisting ?? onCreated}
+      />
       <fieldset>
         <legend className="block text-[10px] text-gray-500 mb-0.5">区分</legend>
         <div className="flex gap-3">

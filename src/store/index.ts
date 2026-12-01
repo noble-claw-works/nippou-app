@@ -33,6 +33,7 @@ import {
   PERSONS,
 } from "../data/seed";
 import { DEFAULT_DEMO_PASSWORD } from "./auth";
+import { loadPersistedReports, persistReports } from "./_internal/reportsPersist";
 import { CUSTOMERS } from "../data/seed";
 import {
   loadAddedHouseholds,
@@ -100,7 +101,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   teams: TEAMS,
   customers: mergeById(_initialCustomers, _added.customers),
   persons: mergeById(PERSONS, _added.persons),
-  reports: REPORTS,
+  reports: loadPersistedReports(REPORTS),
   templates: TEMPLATES,
   quickChips: DEFAULT_QUICK_CHIPS,
   notifications: NOTIFICATIONS,
@@ -150,6 +151,12 @@ export const useAppStore = create<AppState>((set, get) => ({
   ...createProductCategorySlice(set, get, undefined as never),
   ...createSalesChannelSlice(set, get, undefined as never),
 }));
+
+// ゲートA 指摘A: 日報（案件の活動履歴ブロック）を永続化（seed から変化した分のみ）
+useAppStore.subscribe((s, prev) => {
+  if (s.reports === prev.reports) return;
+  persistReports(s.reports, REPORTS);
+});
 
 // D1: 画面で追加した世帯・構成員を永続化（seed 分は保存しない）
 useAppStore.subscribe((s, prev) => {

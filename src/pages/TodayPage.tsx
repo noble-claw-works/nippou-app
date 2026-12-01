@@ -23,6 +23,7 @@ import { TrackingModal } from "./TodayPage/TrackingModal";
 import { SubmitModal } from "./TodayPage/SubmitModal";
 import { TodayStatusBanners } from "./TodayPage/TodayStatusBanners";
 import { TodayHeader } from "./TodayPage/TodayHeader";
+import { selectUnreportedOpportunities } from "../utils/unreportedOpportunities";
 
 export function TodayPage() {
   const navigate = useNavigate();
@@ -92,21 +93,10 @@ export function TodayPage() {
 
   // ADR-B4 v2 要件9: 今日の報告が未入力のアクティブ商談
   const unreportedOpps = useAppStore(
-    useShallow((s) => {
-      const todayReported = new Set(
-        s.oppActivityReports
-          .filter((r) => r.reportDate === today && r.userId === s.currentUserId)
-          .map((r) => r.opportunityId),
-      );
-      return s.opportunities
-        .filter(
-          (o) =>
-            o.ownerId === s.currentUserId &&
-            o.status === "open" &&
-            !todayReported.has(o.id),
-        )
-        .slice(0, 3);
-    }),
+    useShallow((s) =>
+      // F-4: 予定と紐づかない担当の進行中案件も全件（表示は先頭 3 件＋検索）
+      selectUnreportedOpportunities(s.opportunities, s.oppActivityReports, s.currentUserId, today),
+    ),
   );
 
   const [showStartModal, setShowStartModal] = useState(() => !getTodayReport());

@@ -18,6 +18,8 @@ import type {
   OpportunityStage,
 } from "../_internal/types";
 import { uid } from "../_internal/constants";
+import { toChangedAt } from "../../utils/opportunityProgress";
+import { recordCreatedActivity } from "../../utils/opportunityCreation";
 import { format } from "date-fns";
 import {
   generateTasksOnOpportunityCreated,
@@ -62,6 +64,8 @@ export const createOpportunitySlice: StateCreator<
     const stageKey = STAGE_MILESTONE_KEY[normalizeStage(partial.stage)];
     const milestones: ContractMilestones = { ...(partial.milestones ?? {}) };
     if (!milestones[stageKey]) milestones[stageKey] = today;
+    // ゲートA D-1: 到達ステージの日付＝伝票の商談日。履歴・初回活動もこの日付
+    const consultDate = milestones[stageKey] as string;
     const baseOpp: Opportunity = {
       ...partial,
       milestones,
@@ -72,7 +76,7 @@ export const createOpportunitySlice: StateCreator<
       stageHistory: [
         {
           stage: partial.stage,
-          changedAt: now,
+          changedAt: toChangedAt(consultDate, new Date()),
           changedByUserId: partial.ownerId,
         },
       ],
@@ -113,6 +117,7 @@ export const createOpportunitySlice: StateCreator<
       }
       return { opportunities: updated };
     });
+    recordCreatedActivity(get(), opp, consultDate);
     return opp;
   },
 
@@ -191,7 +196,7 @@ export const createOpportunitySlice: StateCreator<
     // H2: 日報経路と同じ共通関数 applyOpportunityProgress に委譲（ステージ変更の活動ブロックも記録される）
     get().applyOpportunityProgress(id, {
       source: "stage_selector",
-      date: format(new Date(), "yyyy-MM-dd"),
+      date: opts?.date || format(new Date(), "yyyy-MM-dd"),
       userId: userId ?? get().currentUserId,
       targetStage: newStage,
       note,

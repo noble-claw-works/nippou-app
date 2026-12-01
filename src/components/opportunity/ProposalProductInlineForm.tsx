@@ -1,7 +1,7 @@
 // ProposalProductInlineForm.tsx — 提案商品のインライン追加・編集フォーム（11/08 指示書 design.md §1.6）
 // 入力欄はモーダルと同じ ProposalProductFormFields。ペインの中に差し込んで使う。
 
-import { useState } from 'react';
+import { useEffect, useState, type MutableRefObject } from 'react';
 import type { ProposalProduct } from '../../types';
 import { ProposalProductFormFields } from './ProposalProductFormFields';
 import {
@@ -19,9 +19,11 @@ interface Props {
   householdId: string;
   onSave: (product: ProposalProduct) => void;
   onCancel: () => void;
+  /** D-2: 親から「未保存の入力を保存」を呼べるように、検証込みの保存関数を登録する（失敗時 null） */
+  saveRef?: MutableRefObject<(() => ProposalProduct | null) | null>;
 }
 
-export function ProposalProductInlineForm({ mode, initial, householdId, onSave, onCancel }: Props) {
+export function ProposalProductInlineForm({ mode, initial, householdId, onSave, onCancel, saveRef }: Props) {
   const [form, setForm] = useState<ProposalProductDraft>(() => {
     if (!initial) return emptyProposalProduct();
     const { id: _id, ...rest } = initial;
@@ -39,15 +41,15 @@ export function ProposalProductInlineForm({ mode, initial, householdId, onSave, 
     });
   };
 
-  const handleSave = () => {
+  const trySave = (): ProposalProduct | null => {
     const e = validateProposalProduct(form, { requireMasterInsurer: true });
     setErrors(e);
     if (Object.keys(e).length > 0) {
       // D7: 最初のエラー欄へ移動
       setTimeout(() => focusFirstProductError(e), 0);
-      return;
+      return null;
     }
-    onSave({
+    return {
       ...form,
       // E2: 払込方法に無関係な金額欄は持ち越さない（月払合計は月払のみ）
       monthlyPremium: (form.paymentMode ?? 'monthly') === 'monthly' ? form.monthlyPremium : 0,
@@ -56,8 +58,19 @@ export function ProposalProductInlineForm({ mode, initial, householdId, onSave, 
       id: mode === 'edit' && initial ? initial.id : newProposalProductId(),
       productName: form.productName.trim(),
       insurer: form.insurer.trim(),
-    });
+    };
   };
+  const handleSave = () => {
+    const p = trySave();
+    if (p) onSave(p);
+  };
+  useEffect(() => {
+    if (!saveRef) return;
+    saveRef.current = trySave;
+    return () => {
+      saveRef.current = null;
+    };
+  });
 
   return (
     <div className="px-3 py-3 border-b border-blue-100 bg-blue-50 space-y-3">

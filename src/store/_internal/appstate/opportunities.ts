@@ -69,6 +69,8 @@ export interface AppStateOpportunitiesSlice {
       clearLaterDates?: boolean;
       lostReason?: LostReason;
       lostReasonDetail?: string;
+      /** 到達日（yyyy-MM-dd・既定=今日）。伝票の商談日を履歴・各段の日付・活動に使う */
+      date?: string;
     },
   ) => void;
   /** H: 案件の進捗（ステージ・日付・履歴・タスク・活動ブロック等）の唯一の更新口 */
