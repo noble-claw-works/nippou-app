@@ -55,7 +55,7 @@ export function NippouListPage() {
         if (filterDateFrom && r.date < filterDateFrom) return false;
         if (filterDateTo && r.date > filterDateTo) return false;
         if (keyword.trim()) {
-          const kw = keyword.trim().toLowerCase();
+          const kw = keyword.trim().toLowerCase().replace(/\//g, '-'); // 2026/04/20 形式でも日付に一致させる
           const user = users.find((u) => u.id === r.userId);
           const haystack = [
             r.date,
