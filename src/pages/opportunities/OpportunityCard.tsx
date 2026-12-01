@@ -4,6 +4,7 @@ import type { Opportunity, User } from "../../types";
 import { tabOf, TAB_META, effectiveExpectedCloseDate } from "../../utils/opportunityStage";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { TaskListPreview } from "./TaskListPreview";
+import { opportunityContractorId } from "../../utils/opportunityContractor";
 import {
   isNextActionOverdue,
   OVERDUE_CLASS,
@@ -124,7 +125,7 @@ export function OpportunityCard({
           <div className="flex items-center gap-1 truncate">
             <span className="text-gray-400 shrink-0">契約者:</span>
             <span className="truncate text-gray-700">
-              {getContractorName(opp.contractorPersonId) || "—"}
+              {getContractorName(opportunityContractorId(opp)) || "—"}
             </span>
           </div>
           {/* 期日 */}

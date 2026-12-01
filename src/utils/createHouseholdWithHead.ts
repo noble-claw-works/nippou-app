@@ -55,6 +55,7 @@ export function createHouseholdWithHead(
       name: headName,
       relation: "head",
       memo: "",
+      ...(hasHeadField ? { nameConfirmed: true } : {}),
       ...(input.headKana ? { kana: input.headKana } : {}),
       ...(input.headBirthDate ? { birthDate: input.headBirthDate } : {}),
       ...(input.headGender ? { gender: input.headGender } : {}),

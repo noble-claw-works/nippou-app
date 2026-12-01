@@ -150,7 +150,7 @@ export function HouseholdDetailPage() {
             persons={householdPersons}
             household={customer}
             contractorIds={contractorIds}
-            onRename={(id, name) => updatePerson(id, { name })}
+            onRename={(id, name) => updatePerson(id, { name, nameConfirmed: true })}
             onAdd={() => setShowAddPerson(true)}
             onEdit={(id) => setEditPersonId(id)}
             onDelete={(id) => setDeletePersonId(id)}
@@ -359,7 +359,7 @@ export function HouseholdDetailPage() {
         onClose={() => setShowAddPerson(false)}
         title="世帯員を追加"
         onSave={(data) => {
-          addPerson(customerId!, data);
+          addPerson(customerId!, { ...data, nameConfirmed: true });
           addToast({ type: "success", message: "世帯員を追加しました" });
         }}
       />
@@ -371,7 +371,7 @@ export function HouseholdDetailPage() {
           title="世帯員を編集"
           initial={editingPerson}
           onSave={(data) => {
-            updatePerson(editingPerson.id, data);
+            updatePerson(editingPerson.id, { ...data, nameConfirmed: true });
             setEditPersonId(null);
             addToast({ type: "success", message: "世帯員を更新しました" });
           }}

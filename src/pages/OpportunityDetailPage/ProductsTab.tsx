@@ -83,8 +83,8 @@ export function ProductsTab({
                   </div>
                 </div>
 
-                {/* 2列レイアウト: 左=基本情報、右=付帯タスク */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* 縦積み: 上=基本情報、下=付帯タスク（3ペインの狭い列で2列にすると1文字ずつ折り返すため・KPT3 S3-2） */}
+                <div className="grid grid-cols-1 gap-3" data-testid="pp-body">
                   {/* 左列: 基本情報 + 反映方法 */}
                   <div className="space-y-1.5">
                     <div className="text-sm text-gray-500">
@@ -122,9 +122,9 @@ export function ProductsTab({
                     <ReflectionControl opp={opp} pp={pp} />
                   </div>
 
-                  {/* 右列: 商品付帯タスク */}
-                  {productTasks.length > 0 ? (
-                    <div>
+                  {/* 下段: 商品付帯タスク */}
+                  {productTasks.length > 0 && (
+                    <div className="border-t border-gray-100 pt-2" data-testid="pp-tasks">
                       <div className="text-xs font-medium text-gray-500 mb-1.5">
                         商品付帯タスク
                       </div>
@@ -147,7 +147,7 @@ export function ProductsTab({
                               )}
                             </button>
                             <span
-                              className={`flex-1 ${
+                              className={`flex-1 min-w-0 break-words ${
                                 task.done
                                   ? "line-through text-gray-400"
                                   : "text-gray-700"
@@ -156,7 +156,7 @@ export function ProductsTab({
                               {task.title}
                             </span>
                             {task.dueDate && (
-                              <span className="text-xs text-gray-400" title="タスクの期限（自動作成時は作成日からの既定日数）">
+                              <span className="shrink-0 whitespace-nowrap text-xs text-gray-400" title="タスクの期限（自動作成時は作成日からの既定日数）">
                                 期限 {task.dueDate}
                               </span>
                             )}
@@ -164,9 +164,6 @@ export function ProductsTab({
                         ))}
                       </div>
                     </div>
-                  ) : (
-                    /* タスクなし: 右列を空白にして右側を有効活用 */
-                    <div className="hidden md:block" />
                   )}
                 </div>
               </div>

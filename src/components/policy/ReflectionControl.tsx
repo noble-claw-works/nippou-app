@@ -103,7 +103,7 @@ export function ReflectionControl({ opp, pp }: ReflectionControlProps) {
                   : undefined,
             });
           }}
-          className="border border-gray-300 rounded px-1.5 py-0.5 text-xs"
+          className="max-w-full min-w-0 border border-gray-300 rounded px-1.5 py-0.5 text-xs"
         >
           <option value="new">新規契約として追加</option>
           <option value="existing_change" disabled={!hasCandidate}>
@@ -122,7 +122,7 @@ export function ReflectionControl({ opp, pp }: ReflectionControlProps) {
                 targetPolicyId: e.target.value || undefined,
               })
             }
-            className={`border rounded px-1.5 py-0.5 text-xs ${
+            className={`max-w-full min-w-0 border rounded px-1.5 py-0.5 text-xs ${
               targetMissing ? "border-red-400" : "border-gray-300"
             }`}
           >

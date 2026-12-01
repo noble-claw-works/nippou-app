@@ -3,6 +3,7 @@ import { effectiveExpectedCloseDate } from "../../utils/opportunityStage";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { TaskProgressBadge } from "./TaskProgressBadge";
 import { TaskListPreview } from "./TaskListPreview";
+import { opportunityContractorId } from "../../utils/opportunityContractor";
 
 interface OpportunityTableRowProps {
   opp: Opportunity;
@@ -27,7 +28,7 @@ export function OpportunityTableRow({
         onClick={() => onNavigate(opp.id)}
       >
         <td className="px-4 py-3 text-gray-700 whitespace-nowrap pl-8">
-          {getContractorName(opp.contractorPersonId) || (
+          {getContractorName(opportunityContractorId(opp)) || (
             <span className="text-gray-300">契約者未設定</span>
           )}
         </td>

@@ -86,6 +86,7 @@ export function QuickHouseholdModal({ onCreated, onClose }: QuickHouseholdModalP
       const head = addPerson(newCustomer.id, {
         name: repName.trim(),
         relation: "head",
+        nameConfirmed: true,
         memo: "",
         ...(incomeValue !== undefined ? { annualIncome: incomeValue } : {}),
       });

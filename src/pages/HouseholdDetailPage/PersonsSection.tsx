@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Person } from "../../types";
-import { isPlaceholderHead } from "../../utils/householdPlaceholder";
+import { findPlaceholderHead } from "../../utils/householdPlaceholder";
 import { RELATION_LABELS, GENDER_LABELS, calcAge } from "./helpers";
 
 interface PersonsSectionProps {
@@ -26,7 +26,7 @@ export function PersonsSection({
 }: PersonsSectionProps) {
   const [renameValue, setRenameValue] = useState("");
   const placeholder = household && onRename
-    ? persons.find((p) => isPlaceholderHead(p, household))
+    ? findPlaceholderHead(persons, household)
     : undefined;
   return (
     <section className="bg-white rounded-xl border border-gray-200 p-4 mb-4">

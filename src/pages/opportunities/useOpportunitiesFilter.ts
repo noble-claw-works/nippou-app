@@ -9,6 +9,7 @@ import {
 import { groupByHousehold } from "../../utils/groupByHousehold";
 import { buildProductGroups } from "./productHelpers";
 import type { SortKey, StageTabKey } from "./constants";
+import { opportunityContractorId } from "../../utils/opportunityContractor";
 
 interface UseOpportunitiesFilterParams {
   opportunities: Opportunity[];
@@ -86,8 +87,8 @@ export function useOpportunitiesFilter({
       } else if (sortKey === "totalMonthlyPremium") {
         cmp = (b.totalMonthlyPremium ?? 0) - (a.totalMonthlyPremium ?? 0);
       } else if (sortKey === "contractor") {
-        const nameA = getContractorName(a.contractorPersonId);
-        const nameB = getContractorName(b.contractorPersonId);
+        const nameA = getContractorName(opportunityContractorId(a));
+        const nameB = getContractorName(opportunityContractorId(b));
         if (!nameA && !nameB) cmp = 0;
         else if (!nameA) cmp = 1;
         else if (!nameB) cmp = -1;

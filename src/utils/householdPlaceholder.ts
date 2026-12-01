@@ -13,16 +13,29 @@ export function suggestHouseholdName(headName: string): string {
 }
 
 /**
- * 仮世帯主か: relation=head・氏名が世帯名と同じ・生年月日もカナも未設定。
+ * 仮世帯主か: relation=head・氏名が世帯名と同じ・生年月日もカナも未設定・画面で氏名確認していない。
  */
 export function isPlaceholderHead(
-  person: Pick<Person, "relation" | "name" | "birthDate" | "kana">,
+  person: Pick<Person, "relation" | "name" | "birthDate" | "kana" | "nameConfirmed">,
   household: { name: string },
 ): boolean {
   return (
     person.relation === "head" &&
+    !person.nameConfirmed &&
     person.name.trim() === household.name.trim() &&
     !person.birthDate &&
     !person.kana
   );
+}
+
+/**
+ * 案内を出すべき仮世帯主を返す。仮世帯主以外の世帯主が既にいれば案内は不要（undefined）。
+ */
+export function findPlaceholderHead<
+  P extends Pick<Person, "relation" | "name" | "birthDate" | "kana" | "nameConfirmed">,
+>(persons: P[], household: { name: string }): P | undefined {
+  const placeholder = persons.find((p) => isPlaceholderHead(p, household));
+  if (!placeholder) return undefined;
+  const otherHead = persons.some((p) => p !== placeholder && p.relation === "head");
+  return otherHead ? undefined : placeholder;
 }

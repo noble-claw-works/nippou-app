@@ -66,6 +66,7 @@ export function PersonInlineAddForm({
         if (placeholder && window.confirm('仮の世帯主を置き換えますか？（案件との紐づけは維持されます）')) {
           updatePerson(placeholder.id, {
             name: form.name.trim(),
+            nameConfirmed: true,
             annualIncome,
             ...(form.isContractor ? { isContractor: true } : {}),
           });
@@ -78,6 +79,7 @@ export function PersonInlineAddForm({
       addPerson(householdId, {
         name: form.name.trim(),
         relation: form.relation,
+        nameConfirmed: true,
         annualIncome,
         ...(form.isContractor ? { isContractor: true } : {}),
         memo: '',

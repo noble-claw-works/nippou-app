@@ -46,6 +46,7 @@ export interface Person {
   smoker?: boolean;
   healthNotes?: string;
   isContractor?: boolean; // G6: 世帯の契約者（複数可）。商品の契約者の既定値に使う
+  nameConfirmed?: boolean; // 画面で氏名を入力・確認済み（仮世帯主の案内を出さない・KPT3 S3-1）
   memo: string;
   createdAt: string;
   updatedAt: string;
