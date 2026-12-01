@@ -26,6 +26,16 @@ export function MilestoneDateField({
         className="w-full border border-gray-300 rounded px-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
         aria-label={label}
       />
+      {!showToday && value && (
+        <button
+          type="button"
+          onClick={() => onChange(undefined)}
+          className="text-[10px] text-gray-500 hover:text-red-600 text-left px-0 py-0 leading-tight"
+          aria-label={`${label}を消す`}
+        >
+          日付を消す
+        </button>
+      )}
       {showToday && !value && (
         <button
           type="button"
