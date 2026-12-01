@@ -269,6 +269,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}
                 <button
                   onClick={() => {
+                    if (
+                      !window.confirm(
+                        "デモをリセットすると、追加・変更したデータ（世帯・案件・日報など）がすべて消えて初期状態に戻ります。よろしいですか？",
+                      )
+                    )
+                      return;
                     resetAll();
                     addToast({
                       type: "info",

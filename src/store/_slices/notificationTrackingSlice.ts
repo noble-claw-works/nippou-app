@@ -143,14 +143,15 @@ export const createNotificationTrackingSlice: StateCreator<
     persistRoleSwitch(null, null); // E-9: リセット時はロール切替記録もクリア
     // E-8 修正: リセット時は削除済み顧客 ID もクリア
     if (typeof window !== "undefined" && window.localStorage) {
-      window.localStorage.removeItem("nippou.deletedCustomerIds.v1");
-      window.localStorage.removeItem("nippou.opportunities.v1");
-      window.localStorage.removeItem("nippou.opportunities.v2");
-      window.localStorage.removeItem("nippou.policies.v1");
-      window.localStorage.removeItem("nippou.policyHistory.v1");
-      window.localStorage.removeItem("nippou.salesTargets.v1");
-      window.localStorage.removeItem("nippou.oppActivityReports.v1");
-      window.localStorage.removeItem("nippou.taskTemplates.v1");
+      // r6: 追加世帯・日報なども含め、デモの保存データ（nippou.*）を全部消す。
+      // 消し漏れがあると「世帯は残るのに商談が0件」になる。サイドバーの開閉だけは残す。
+      const ls = window.localStorage;
+      const keys: string[] = [];
+      for (let i = 0; i < ls.length; i++) {
+        const k = ls.key(i);
+        if (k && k.startsWith("nippou.") && k !== "nippou.sidebar.collapsed") keys.push(k);
+      }
+      keys.forEach((k) => ls.removeItem(k));
     }
     set({
       currentRole: "general",
