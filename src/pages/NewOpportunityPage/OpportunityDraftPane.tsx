@@ -10,7 +10,7 @@ import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS } from '../../utils/householdBatc
 import { PRODUCT_CATEGORY_LABELS } from '../../components/opportunity/proposalProductMeta';
 import { DateInput } from '../../components/common/DateInput';
 import { STAGE_MILESTONE_KEY, STAGE_ORDER_7, TAB_META } from '../../utils/opportunityStage';
-import { INITIAL_STAGES, toggleIn, applyHouseholdChannelDefault, type OpportunityDraft } from './newOpportunityDraft';
+import { INITIAL_STAGES, toggleIn, applyHouseholdChannelDefault, toggleTargetPerson, type OpportunityDraft } from './newOpportunityDraft';
 
 interface Props {
   householdId: string;
@@ -135,7 +135,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
                 key={p.id}
                 type="button"
                 aria-pressed={draft.targetPersonIds.includes(p.id)}
-                onClick={() => onChange({ targetPersonIds: toggleIn(draft.targetPersonIds, p.id) })}
+                onClick={() => onChange({ targetPersonIds: toggleTargetPerson(draft.targetPersonIds, p.id, persons, household?.name) })}
                 className={`px-2.5 py-1 rounded-full text-xs border transition-colors ${chipCls(draft.targetPersonIds.includes(p.id), 'blue')}`}
               >
                 {p.name}

@@ -86,9 +86,7 @@ export function OverviewTab({
                   className="border border-gray-300 rounded px-2 py-0.5 text-sm"
                   value={fieldDraft.expectedCloseDate}
                   onChange={(e) =>
-                    onFieldDraftChange({
-                      ...fieldDraft,
-                      expectedCloseDate: e.target.value,
+                    onFieldDraftChange({ expectedCloseDate: e.target.value,
                     })
                   }
                 />
@@ -124,7 +122,7 @@ export function OverviewTab({
               <ChannelSelect
                 channelId={fieldDraft.channelId || undefined}
                 onChange={(channelId) =>
-                  onFieldDraftChange({ ...fieldDraft, channelId })
+                  onFieldDraftChange({ channelId })
                 }
               />
             ) : (
@@ -145,9 +143,7 @@ export function OverviewTab({
                   placeholder="次アクション内容"
                   value={fieldDraft.nextAction}
                   onChange={(e) =>
-                    onFieldDraftChange({
-                      ...fieldDraft,
-                      nextAction: e.target.value,
+                    onFieldDraftChange({ nextAction: e.target.value,
                     })
                   }
                 />
@@ -155,9 +151,7 @@ export function OverviewTab({
                   className="w-full border border-gray-300 rounded px-2 py-1 text-sm"
                   value={fieldDraft.nextActionDate}
                   onChange={(e) =>
-                    onFieldDraftChange({
-                      ...fieldDraft,
-                      nextActionDate: e.target.value,
+                    onFieldDraftChange({ nextActionDate: e.target.value,
                     })
                   }
                 />
@@ -186,9 +180,9 @@ export function OverviewTab({
               <textarea
                 className="w-full border border-gray-300 rounded px-2 py-1 text-sm resize-none"
                 rows={3}
-                value={fieldDraft.memo}
+                value={fieldDraft.memo ?? ''}
                 onChange={(e) =>
-                  onFieldDraftChange({ ...fieldDraft, memo: e.target.value })
+                  onFieldDraftChange({ memo: e.target.value })
                 }
               />
             ) : (

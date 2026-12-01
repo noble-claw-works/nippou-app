@@ -26,7 +26,7 @@ export function IssuedPoliciesTab({
       {/* ヘッダー（世帯PoliciesSection準拠） */}
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-semibold text-gray-700">
-          📜 保険商品 有効{inforceCount}件
+          📜 成約契約 有効{inforceCount}件
           {pendingCount > 0 && (
             <span className="text-amber-600 ml-1">（＋申込中{pendingCount}件）</span>
           )}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useAppStore } from '../store';
@@ -63,6 +63,13 @@ export function NewOpportunityPage() {
     if (selection.confirmSwitch().switched) scrollToPane2();
   };
 
+  // F2: 入力がある状態で戻る/キャンセルを押したら確認する
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const requestLeave = () => {
+    if (isDirty) setLeaveConfirmOpen(true);
+    else navigate(-1);
+  };
+
   const canSubmit = !!householdId && draft.title.trim() !== '' && !!draft.ownerId;
   const handleSubmit = () => {
     const err = validateDraft(draft, householdId);
@@ -78,7 +85,7 @@ export function NewOpportunityPage() {
     <div className="p-4 pb-24 lg:pb-4 max-w-[1440px] mx-auto">
       <button
         type="button"
-        onClick={() => navigate(-1)}
+        onClick={requestLeave}
         className="flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-3"
       >
         <ArrowLeft className="w-4 h-4" /> 戻る
@@ -123,7 +130,7 @@ export function NewOpportunityPage() {
         <div className="flex gap-2 justify-end">
           <button
             type="button"
-            onClick={() => navigate(-1)}
+            onClick={requestLeave}
             className="px-5 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50"
           >
             キャンセル
@@ -138,6 +145,16 @@ export function NewOpportunityPage() {
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={leaveConfirmOpen}
+        title="入力を破棄しますか？"
+        message="入力中の内容は保存されません"
+        confirmLabel="破棄して戻る"
+        confirmVariant="danger"
+        onConfirm={() => { setLeaveConfirmOpen(false); navigate(-1); }}
+        onClose={() => setLeaveConfirmOpen(false)}
+      />
 
       <ConfirmDialog
         open={selection.pendingId !== null}

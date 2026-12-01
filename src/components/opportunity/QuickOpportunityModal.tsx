@@ -4,6 +4,7 @@ import type { OpportunityStage, ProductCategory, ProposalProduct, ConfidenceUnif
 import { useAppStore } from '../../store';
 import { STAGE_META } from './StageBadge';
 import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS } from '../../utils/householdBatchEntry';
+import { toggleTargetPerson } from '../../pages/NewOpportunityPage/newOpportunityDraft';
 import { ProposalProductListEditor } from './ProposalProductListEditor';
 
 // =====================================================
@@ -58,9 +59,7 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
   };
 
   const toggleTarget = (personId: string) => {
-    setTargetPersonIds(prev =>
-      prev.includes(personId) ? prev.filter(id => id !== personId) : [...prev, personId]
-    );
+    setTargetPersonIds(prev => toggleTargetPerson(prev, personId, persons, householdName));
   };
 
   const handleSubmit = () => {

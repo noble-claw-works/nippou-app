@@ -12,6 +12,7 @@ import {
   formatDate,
 } from "../utils";
 import type { ReportStatus } from "../types";
+import { SearchEntityResults } from "./SearchEntityResults";
 import { DateInput } from "../components/common/DateInput";
 
 const ALL_STATUSES: ReportStatus[] = ['planning', 'in_progress', 'submitted', 'confirmed'];
@@ -29,14 +30,17 @@ export function SearchPage() {
   const initialStatuses = parseStatusFilter(searchParams.get('status'));
   const autoSearch = searchParams.get('auto') === '1';
   const { reports, users, customers, currentRole, currentUserId } = useAppStore();
-  const [query, setQuery] = useState('');
+  const initialQuery = searchParams.get('q') ?? '';
+  const [query, setQuery] = useState(initialQuery);
+  // H4: ヘッダー検索から来た場合は入力値を引き継ぎ、日報/案件/顧客をタブで切替
+  const [tab, setTab] = useState<'reports' | 'opportunities' | 'customers'>('reports');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [selectedStatuses, setSelectedStatuses] = useState<ReportStatus[]>(initialStatuses);
   const [authorId, setAuthorId] = useState('');
   // MGR-2: URL クエリで ?status=submitted&auto=1 が渡されたら初期検索を実行して一覧を表示
   // autoSearch は初期レンダリング時にマウント旹式で設定されるため、初期値に直接使用する。
-  const [searched, setSearched] = useState(autoSearch);
+  const [searched, setSearched] = useState(autoSearch || initialQuery !== '');
 
   const toggleStatus = (s: ReportStatus) => {
     setSelectedStatuses(prev =>
@@ -78,7 +82,18 @@ export function SearchPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-4">
-      <h1 className="text-lg font-bold text-gray-900 mb-4">🔍 検索</h1>
+      <h1 className="text-lg font-bold text-gray-900 mb-3">🔍 検索</h1>
+      <div role="tablist" className="flex gap-2 mb-3">
+        {([['reports', '日報'], ['opportunities', '案件'], ['customers', '顧客（世帯）']] as const).map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={`px-3 py-1.5 text-sm rounded-full border ${tab === k ? 'bg-blue-600 border-blue-600 text-white' : 'border-gray-300 text-gray-600'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'reports' && (
+        <p className="text-xs text-gray-500 mb-3">日報を検索しています（案件・顧客は上のタブで切替）</p>
+      )}
       <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
         <div className="flex gap-2 mb-3">
           <div className="flex-1 relative">
@@ -140,7 +155,9 @@ export function SearchPage() {
         </div>
       </div>
 
-      {searched && (
+      {tab !== 'reports' && <SearchEntityResults kind={tab} keyword={query} />}
+
+      {tab === 'reports' && searched && (
         <>
           <p className="text-sm text-gray-500 mb-3">検索結果 ({filteredReports.length} 件)</p>
           {filteredReports.length === 0 ? (

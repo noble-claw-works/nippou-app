@@ -135,3 +135,22 @@ export function pruneDraftToHousehold(d: OpportunityDraft, memberIds: string[]):
   if (targets.length === d.targetPersonIds.length && !productsChanged) return d;
   return { ...d, targetPersonIds: targets, proposalProducts: products };
 }
+
+/**
+ * F1: 対象者チップのトグル。世帯名と同名の世帯主（世帯登録時の仮の世帯主＝プレースホルダー）は、
+ * 個別の世帯員を選んだ時点で自動的に選択解除する。プレースホルダー自身を選んだ場合は他を外す。
+ */
+export function toggleTargetPerson(
+  ids: string[],
+  personId: string,
+  persons: { id: string; name: string; relation?: string }[],
+  householdName: string | undefined,
+): string[] {
+  const isPlaceholder = (id: string) => {
+    const p = persons.find(x => x.id === id);
+    return !!p && !!householdName && p.relation === 'head' && p.name.trim() === householdName.trim() && persons.length > 1;
+  };
+  if (ids.includes(personId)) return ids.filter(id => id !== personId);
+  if (isPlaceholder(personId)) return [personId];
+  return [...ids.filter(id => !isPlaceholder(id)), personId];
+}

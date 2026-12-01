@@ -23,3 +23,10 @@ export const LOST_REASON_LABELS: Record<string, string> = {
   lost_contact: "連絡が取れなくなった",
   other: "その他",
 };
+
+/** F5: 「成約契約」タブの名称。発行済み契約の件数と、提案中の商品件数を併記して 0 表示の不安を防ぐ */
+export function issuedPoliciesTabLabel(issuedCount: number, proposedCount: number): string {
+  return proposedCount > 0
+    ? `📜 成約契約 (${issuedCount}) ／ 提案中 ${proposedCount}件`
+    : `📜 成約契約 (${issuedCount})`;
+}

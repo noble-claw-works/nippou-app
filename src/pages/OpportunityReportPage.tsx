@@ -12,7 +12,9 @@ import { useAppStore } from "../store";
 import type { OpportunityActivityReport } from "../types";
 import { ReportForm } from "./opportunityReport/ReportForm";
 import { PastReportsList } from "./opportunityReport/PastReportsList";
-import { initForm } from "./opportunityReport/helpers";
+import { initForm, milestoneCheckWarning } from "./opportunityReport/helpers";
+import { MILESTONE_ITEMS } from "./opportunityReport/constants";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import type { FormState } from "./opportunityReport/types";
 
 export function OpportunityReportPage() {
@@ -56,7 +58,12 @@ export function OpportunityReportPage() {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const toggleMilestone = (
+  const [pendingMilestone, setPendingMilestone] = useState<{
+    key: keyof NonNullable<OpportunityActivityReport["reachedMilestones"]>;
+    message: string;
+  } | null>(null);
+
+  const applyMilestone = (
     key: keyof NonNullable<OpportunityActivityReport["reachedMilestones"]>,
   ) => {
     setForm((prev) => ({
@@ -66,6 +73,21 @@ export function OpportunityReportPage() {
         [key]: !prev.reachedMilestones[key],
       },
     }));
+  };
+
+  // H3: 到達済み／現ステージより後ろの局面をチェックする時は確認を挟む（外す操作は即時）
+  const toggleMilestone = (
+    key: keyof NonNullable<OpportunityActivityReport["reachedMilestones"]>,
+  ) => {
+    if (!form.reachedMilestones[key] && opp) {
+      const label = MILESTONE_ITEMS.find((m) => m.key === key)?.label ?? key;
+      const message = milestoneCheckWarning(key, opp, label);
+      if (message) {
+        setPendingMilestone({ key, message });
+        return;
+      }
+    }
+    applyMilestone(key);
   };
 
   const handleSave = () => {
@@ -156,6 +178,19 @@ export function OpportunityReportPage() {
           </h1>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={!!pendingMilestone}
+        title="局面到達の確認"
+        message={pendingMilestone?.message ?? ""}
+        confirmLabel="チェックする"
+        confirmVariant="primary"
+        onConfirm={() => {
+          if (pendingMilestone) applyMilestone(pendingMilestone.key);
+          setPendingMilestone(null);
+        }}
+        onClose={() => setPendingMilestone(null)}
+      />
 
       <ReportForm
         form={form}

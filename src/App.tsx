@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { installNumberInputWheelGuard } from "./components/common/numberInputWheelGuard";
 import {
   BrowserRouter,
   Routes,
@@ -182,6 +183,8 @@ function AppLayout() {
 }
 
 export function App() {
+  // F4: 数値入力欄のホイール誤操作防止（全 number input 共通）
+  useEffect(() => installNumberInputWheelGuard(), []);
   return (
     <BrowserRouter>
       <SessionWatcher />

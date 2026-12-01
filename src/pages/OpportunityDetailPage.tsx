@@ -2,6 +2,7 @@
 // ① 3列構造化: 左本文(flex-1) + 中タスク(aside w-72) + 右活動履歴(aside w-80)
 // ④ 概要/提案商品を統合: タブは「概要」のみ（提案商品を概要タブ内に移動）、タスクタブ廃止
 import { useState } from "react";
+import { issuedPoliciesTabLabel } from "./OpportunityDetailPage/constants";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ChevronLeft, Trash2 } from "lucide-react";
 import { useAppStore } from "../store";
@@ -146,7 +147,10 @@ export function OpportunityDetailPage() {
     TABS.push({ key: "proposals", label: `📝 提案履歴 (${proposals.length})` });
   TABS.push({
     key: "issued_policies",
-    label: `📜 保険商品 (${issuedPolicies.length})`,
+    label: issuedPoliciesTabLabel(
+      issuedPolicies.length,
+      opp.proposalProducts.length,
+    ),
   });
   const activeTab: Tab = TABS.some((t) => t.key === tab) ? tab : "overview";
 
@@ -266,7 +270,9 @@ export function OpportunityDetailPage() {
                 fieldDraft={fieldDraft}
                 onToggleEdit={startEditFields}
                 onSaveFields={handleSaveFields}
-                onFieldDraftChange={setFieldDraft}
+                onFieldDraftChange={(patch) =>
+                  setFieldDraft((prev) => ({ ...prev, ...patch }))
+                }
                 onUpdateOpportunity={(oppId, patch) =>
                   updateOpportunity(oppId, patch)
                 }
