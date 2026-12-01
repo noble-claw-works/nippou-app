@@ -3,7 +3,7 @@
 // 作成は止めない（非ブロッキング）。同一対象者かつ同一保険会社の商品を持つ案件は highlight=true。
 // =====================================================
 import type { Opportunity, OpportunityStage } from "../types";
-import { effectiveStage } from "./opportunityStage";
+import { currentStage } from "./currentStage";
 
 export interface ActiveOppHint {
   opp: Opportunity;
@@ -19,7 +19,7 @@ export interface DraftHintInput {
 }
 
 function isOpen(opp: Opportunity): boolean {
-  const st = effectiveStage(opp);
+  const st = currentStage(opp);
   return opp.status !== "won" && opp.status !== "lost" && st !== "issued" && st !== "lost";
 }
 
@@ -43,7 +43,7 @@ export function findActiveOpportunityHints(
             targets.has(p.insuredPersonId) &&
             ((p.insurerId != null && ids.has(p.insurerId)) || names.has((p.insurer ?? "").trim())),
         );
-      return { opp, stage: effectiveStage(opp), highlight };
+      return { opp, stage: currentStage(opp), highlight };
     })
     .sort((a, b) => Number(b.highlight) - Number(a.highlight));
 }

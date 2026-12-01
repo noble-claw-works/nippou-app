@@ -3,7 +3,11 @@
 import { format } from "date-fns";
 import type { Opportunity, ContractMilestones } from "../../types";
 import { MilestoneDateField } from "../../pages/HouseholdBatchEntryPage/MilestoneDateField";
-import { getMilestoneOrderWarnings } from "../../utils/householdBatchEntry";
+import {
+  focusStageDateField,
+  getMilestoneOrderHints,
+  stageDateFieldId,
+} from "../../utils/milestoneOrderHint";
 import {
   STAGE_MILESTONE_KEY,
   STAGE_ORDER_7,
@@ -22,7 +26,7 @@ export function StageDatesPanel({ opp, onChange }: Props) {
   const stage = normalizeStage(opp.stage);
   const showLost = stage === "lost" || m.lostDate != null;
   const stages = showLost ? [...STAGE_ORDER_7, "lost" as const] : STAGE_ORDER_7;
-  const warnings = getMilestoneOrderWarnings(opp.milestones);
+  const warnings = getMilestoneOrderHints(opp.milestones, today);
 
   const set = (key: keyof ContractMilestones, v: string | undefined) => {
     const next: ContractMilestones = { ...m };
@@ -40,20 +44,40 @@ export function StageDatesPanel({ opp, onChange }: Props) {
           const label = TAB_META.find((t) => t.key === st)!.label;
           const key = STAGE_MILESTONE_KEY[st];
           return (
-            <MilestoneDateField
-              key={st}
-              label={`${label}日`}
-              value={m[key]}
-              today={today}
-              onChange={(v) => set(key, v)}
-            />
+            <div key={st} id={stageDateFieldId(key)}>
+              <MilestoneDateField
+                label={`${label}日`}
+                value={m[key]}
+                today={today}
+                onChange={(v) => set(key, v)}
+              />
+            </div>
           );
         })}
       </div>
       {warnings.length > 0 && (
-        <p className="text-xs text-amber-600 mt-1">
-          ⚠ 日付の順序が逆です: {warnings.map((w) => `${w.earlierLabel}→${w.laterLabel}`).join("、")}
-        </p>
+        <div className="text-xs text-amber-600 mt-1" data-testid="stage-dates-order-warning">
+          <p>⚠ 日付の順序が逆です</p>
+          <ul className="mt-0.5 flex flex-col gap-1">
+            {warnings.map((w) => (
+              <li key={`${w.earlier}-${w.later}`}>
+                <span>{w.message}</span>
+                <span className="ml-1 inline-flex gap-1">
+                  {w.fixOrder.map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      className="underline text-blue-600 hover:text-blue-800"
+                      onClick={() => focusStageDateField(k)}
+                    >
+                      {k === w.earlier ? w.earlierLabel : w.laterLabel}を直す
+                    </button>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

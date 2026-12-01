@@ -17,10 +17,10 @@ import type {
 import {
   FUNNEL_ORDER,
   STAGE_MILESTONE_KEY,
-  effectiveStage,
   normalizeStage,
 } from "./opportunityStage";
 import { applyStageMilestones } from "./stageMilestones";
+import { currentStage } from "./currentStage";
 import { generateTasksOnStageReached } from "./taskGenerator";
 
 export type ProgressSource = "stage_selector" | "activity_report";
@@ -116,7 +116,7 @@ export function computeOpportunityProgress(
   opts: { isLatestReport?: boolean; now?: Date } = {},
 ): ProgressResult {
   const now = opts.now ?? new Date();
-  const from = effectiveStage(opp);
+  const from = currentStage(opp); // D-4: 詳細・一覧と同じ現在段から進める
   const isReport = input.source === "activity_report";
 
   // 1. 目標段

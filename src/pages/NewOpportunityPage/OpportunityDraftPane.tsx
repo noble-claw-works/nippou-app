@@ -11,7 +11,7 @@ import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS } from '../../utils/householdBatc
 import { PRODUCT_CATEGORY_LABELS } from '../../components/opportunity/proposalProductMeta';
 import { DateInput } from '../../components/common/DateInput';
 import { STAGE_MILESTONE_KEY, STAGE_ORDER_7, TAB_META } from '../../utils/opportunityStage';
-import { INITIAL_STAGES, toggleIn, applyHouseholdChannelDefault, toggleTargetPerson, type OpportunityDraft } from './newOpportunityDraft';
+import { INITIAL_STAGES, SAME_DAY_STAGES_HINT, priorStageDate, toggleIn, applyHouseholdChannelDefault, toggleTargetPerson, type OpportunityDraft } from './newOpportunityDraft';
 
 interface Props {
   householdId: string;
@@ -125,6 +125,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
       {STAGE_ORDER_7.indexOf(draft.stage as (typeof STAGE_ORDER_7)[number]) > 0 && (
         <div data-testid="no-prev-stage-dates" className="flex flex-col gap-2 max-w-xs">
           <span className={LABEL}>前段の日付（任意）</span>
+          <span data-testid="no-same-day-hint" className="text-[11px] text-gray-500">{SAME_DAY_STAGES_HINT}</span>
           {STAGE_ORDER_7.slice(0, STAGE_ORDER_7.indexOf(draft.stage as (typeof STAGE_ORDER_7)[number])).map(st => {
             const key = STAGE_MILESTONE_KEY[st];
             const label = `${TAB_META.find(t => t.key === st)!.label}日`;
@@ -134,7 +135,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
                 <DateInput
                   aria-label={label}
                   className={INPUT}
-                  value={draft.milestones[key] ?? ''}
+                  value={priorStageDate(draft, key)}
                   onChange={e => {
                     const next = { ...draft.milestones };
                     if (e.target.value) next[key] = e.target.value;

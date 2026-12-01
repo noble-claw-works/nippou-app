@@ -7,7 +7,8 @@ import type { ProposalProduct } from '../../types';
 import { useAppStore } from '../../store';
 import { ProposalProductInlineForm } from '../../components/opportunity/ProposalProductInlineForm';
 import { PRODUCT_CATEGORY_LABELS, premiumLabel } from '../../components/opportunity/proposalProductMeta';
-import { formatMonthlyTotal, mergePendingProduct, sumMonthlyPremium } from './newOpportunityDraft';
+import { mergePendingProduct } from './newOpportunityDraft';
+import { formatPremiumTotal } from '../../utils/premiumTotal';
 
 interface Props {
   householdId: string;
@@ -142,7 +143,7 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
       {products.length > 0 && (
         <div className="px-3 py-2 border-t border-gray-200 bg-gray-50 text-xs flex justify-between text-gray-600">
           <span>{products.length}件</span>
-          <span className="font-medium text-gray-800">{formatMonthlyTotal(sumMonthlyPremium(products))}</span>
+          <span className="font-medium text-gray-800">{formatPremiumTotal(products)}</span>
         </div>
       )}
     </div>

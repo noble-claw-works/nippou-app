@@ -3,7 +3,7 @@ import type { Opportunity, Person, ProposalProduct } from "../../types";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { ReflectionControl } from "../../components/policy/ReflectionControl";
 import { premiumLabel, totalFirstYearCommission } from "../../components/opportunity/proposalProductMeta";
-import { formatMonthlyTotal } from "../NewOpportunityPage/newOpportunityDraft";
+import { formatPremiumTotal, sumLumpSumPremium } from "../../utils/premiumTotal";
 
 interface ProductsTabProps {
   opp: Opportunity;
@@ -172,9 +172,9 @@ export function ProductsTab({
               </div>
             );
           })}
-          {opp.totalMonthlyPremium && (
-            <div className="border-t pt-3 text-sm font-medium text-gray-700 text-right">
-              {formatMonthlyTotal(opp.totalMonthlyPremium)}
+          {(!!opp.totalMonthlyPremium || sumLumpSumPremium(opp.proposalProducts ?? []) > 0) && (
+            <div data-testid="products-premium-total" className="border-t pt-3 text-sm font-medium text-gray-700 text-right">
+              {formatPremiumTotal(opp.proposalProducts ?? [])}
             </div>
           )}
         </div>

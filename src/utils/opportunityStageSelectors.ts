@@ -4,12 +4,12 @@
  */
 import type { Opportunity } from "../types";
 import {
-  effectiveStage,
   FUNNEL_ORDER,
   latestProposalDate,
   type StageTabKey7,
 } from "./opportunityStage";
 import type { OpportunityStage } from "../types";
+import { currentStage } from "./currentStage";
 
 function funnelIndex(stage: OpportunityStage): number {
   return FUNNEL_ORDER.indexOf(stage);
@@ -24,7 +24,7 @@ export function isActiveOpp(opp: Opportunity): boolean {
   if (opp.status === "won" || opp.status === "lost") return false;
   if (opp.stage === "lost") return false;
   if (opp.milestones?.lostDate != null) return false;
-  if (effectiveStage(opp) === "issued") return false;
+  if (currentStage(opp) === "issued") return false;
   return true;
 }
 
@@ -52,8 +52,8 @@ export function representativeOpp(
   if (activeOpps.length === 0) return null;
 
   return activeOpps.reduce((best, opp) => {
-    const bestIdx = funnelIndex(effectiveStage(best));
-    const oppIdx = funnelIndex(effectiveStage(opp));
+    const bestIdx = funnelIndex(currentStage(best));
+    const oppIdx = funnelIndex(currentStage(opp));
     if (oppIdx > bestIdx) return opp;
     if (oppIdx < bestIdx) return best;
     // 同率 → updatedAt 最新
@@ -79,8 +79,8 @@ export function tabOf(opp: Opportunity): StageTabKey7 {
     return "lost";
   }
 
-  const effStage = effectiveStage(opp);
-  return effStage;
+  // D-4: 詳細ヘッダと同じ単一の真実（currentStage）でタブを決める
+  return currentStage(opp);
 }
 
 // ─── 後方互換: isVisited（廃止・stageFromMilestones に吸収） ─────────────────────

@@ -105,10 +105,29 @@ export function validateConsultDate(d: Pick<OpportunityDraft, 'consultDate' | 's
   return null;
 }
 
+/** F1: 同じ日に複数の段階を進めたときの案内（初期ステージが初回相談より後のとき表示） */
+export const SAME_DAY_STAGES_HINT = '同じ日に複数の段階を進めた場合は、最後の段階を選び、前段の日付に同じ日を入れてください';
+
+/**
+ * F1: 前段の日付欄に表示・保存する値。初回相談日が空欄なら商談日を既定値にする
+ * （新規案件は必ず初回相談を経ている。LP提案等は飛ばすことがあるので空欄のまま）。
+ */
+export function priorStageDate(
+  d: Pick<OpportunityDraft, 'consultDate' | 'stage' | 'milestones'>,
+  key: keyof ContractMilestones,
+): string {
+  const v = d.milestones[key];
+  if (v) return v;
+  if (key === 'firstConsultDate' && normalizeStage(d.stage) !== 'first_consult') return d.consultDate ?? '';
+  return '';
+}
+
 /** 前段の日付＋初期ステージの到達日（＝商談日）。前段で初期ステージ以降のキーは入れない */
 export function draftMilestones(d: Pick<OpportunityDraft, 'consultDate' | 'stage' | 'milestones'>): ContractMilestones {
   const key = STAGE_MILESTONE_KEY[normalizeStage(d.stage)];
-  return d.consultDate ? { ...d.milestones, [key]: d.consultDate } : { ...d.milestones };
+  if (!d.consultDate) return { ...d.milestones };
+  const fc = priorStageDate(d, 'firstConsultDate');
+  return { ...d.milestones, ...(fc ? { firstConsultDate: fc } : {}), [key]: d.consultDate };
 }
 
 /** addOpportunity に渡す入力（3ペイン化前の旧フォームの作成処理と同じ組み立て） */
