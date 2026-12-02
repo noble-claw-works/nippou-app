@@ -205,7 +205,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               const q = headerQuery.trim();
               if (q) {
                 // W6i (r11m d): 商談一覧から検索したときは「案件」タブで開く
-                const tabParam = location.pathname.startsWith("/opportunities") ? "&tab=opportunities" : "";
+                // W6j: 検索画面から再検索したときは、いまの URL のタブを引き継ぐ
+                const curTab = location.pathname.startsWith("/search") ? new URLSearchParams(location.search).get("tab") : null;
+                const tabParam = location.pathname.startsWith("/opportunities") ? "&tab=opportunities" : curTab ? `&tab=${curTab}` : "";
                 navigate(`/search?q=${encodeURIComponent(q)}${tabParam}`);
               } else {
                 navigate("/search");

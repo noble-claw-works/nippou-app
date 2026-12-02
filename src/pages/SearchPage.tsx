@@ -24,7 +24,14 @@ function parseStatusFilter(raw: string | null): ReportStatus[] {
   return parts.length > 0 ? parts : ALL_STATUSES;
 }
 
+// W6j (r11o): 検索画面のままヘッダーから再検索すると URL だけ変わり、入力欄・結果が前回のまま残っていた。
+// URL の q・tab が変わったら画面の状態を作り直す。
 export function SearchPage() {
+  const [searchParams] = useSearchParams();
+  return <SearchPageInner key={`${searchParams.get('q') ?? ''}|${searchParams.get('tab') ?? ''}`} />;
+}
+
+function SearchPageInner() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialStatuses = parseStatusFilter(searchParams.get('status'));
