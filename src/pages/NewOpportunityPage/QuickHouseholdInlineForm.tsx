@@ -32,6 +32,8 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel, onU
   const activeUsers = users.filter(u => u.status === 'active');
   // G5: 世帯主氏名（必須）と世帯名（任意・「姓+家」自動補完）を分離
   const [headName, setHeadName] = useState(initialName);
+  // S4 D-1: 開いた直後(未入力)は赤字を出さず、欄に触れて空のときだけ出す
+  const [headTouched, setHeadTouched] = useState(false);
   const [name, setName] = useState('');
   const autoName = suggestHouseholdName(headName);
   const [type, setType] = useState<CustomerType>('individual');
@@ -77,12 +79,16 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel, onU
           id="qh-head-name"
           type="text"
           value={headName}
-          onChange={e => setHeadName(e.target.value)}
+          onChange={e => {
+            setHeadName(e.target.value);
+            setHeadTouched(true);
+          }}
+          onBlur={() => setHeadTouched(true)}
           placeholder="例: 山田 太郎"
           className="w-full text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
           autoFocus
         />
-        {!headName.trim() && (
+        {!headName.trim() && headTouched && (
           <p data-testid="head-name-required" className="text-xs text-red-600 mt-0.5">
             {HEAD_NAME_REQUIRED_MESSAGE}
           </p>

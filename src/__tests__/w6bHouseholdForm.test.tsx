@@ -25,6 +25,9 @@ describe('W6b HouseholdForm（新規）', () => {
     const onSave = vi.fn();
     render(<HouseholdForm onSave={onSave} onCancel={() => {}} />);
     fill('世帯名', '佐藤家');
+    // S4 D-1: 開いた直後は赤字を出さない
+    expect(screen.queryByTestId('head-name-required')).toBeNull();
+    fireEvent.blur(screen.getByLabelText('世帯主の氏名'));
     expect(screen.getByTestId('head-name-required').textContent).toBe(HEAD_NAME_REQUIRED_MESSAGE);
     const save = screen.getByRole('button', { name: '保存' }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);

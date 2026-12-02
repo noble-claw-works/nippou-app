@@ -40,6 +40,7 @@ export function HouseholdForm({ initial, onSave, onCancel, onOpenExisting }: Pro
     ...initial,
   });
   const [headName, setHeadName] = useState('');
+  const [headTouched, setHeadTouched] = useState(false);
   const [tagInput, setTagInput] = useState('');
   const { users } = useAppStore();
   const openExisting = onOpenExisting ?? (() => onCancel());
@@ -47,6 +48,8 @@ export function HouseholdForm({ initial, onSave, onCancel, onOpenExisting }: Pro
 
   const headMissing = isNew && !headName.trim();
   const canSave = !!form.name?.trim() && !headMissing;
+  // 開いた直後(未入力)は赤字を出さず、欄に触れて空のままのときだけ出す
+  const showHeadError = headMissing && headTouched;
 
   const addTag = () => {
     if (tagInput.trim() && !(form.tags ?? []).includes(tagInput.trim())) {
@@ -82,11 +85,15 @@ export function HouseholdForm({ initial, onSave, onCancel, onOpenExisting }: Pro
               aria-label={headNameLabel(form.type)}
               data-testid="household-head-name"
               value={headName}
-              onChange={e => setHeadName(e.target.value)}
+              onChange={e => {
+                setHeadName(e.target.value);
+                setHeadTouched(true);
+              }}
+              onBlur={() => setHeadTouched(true)}
               placeholder={form.type === 'corporate' ? '例: 代表 山田 太郎' : '例: 田中 太郎'}
-              className={`${inputCls} ${headMissing ? 'border-red-300' : ''}`}
+              className={`${inputCls} ${showHeadError ? 'border-red-300' : ''}`}
             />
-            {headMissing ? (
+            {showHeadError ? (
               <p data-testid="head-name-required" className="text-xs text-red-600 mt-1">
                 {HEAD_NAME_REQUIRED_MESSAGE}
               </p>
