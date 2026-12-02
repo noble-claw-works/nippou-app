@@ -225,11 +225,19 @@ export function OpportunityReportPage() {
         </button>
         <div>
           <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
-            {editingReport ? "商談活動報告（編集）" : "活動を記録"}
+            {existingReport ? "商談活動報告（編集）" : "活動を記録"}
           </p>
           <h1 className="text-lg font-semibold text-gray-900 leading-tight">
             {opp.title}
           </h1>
+          {existingReport && !editingReport && (
+            <p
+              className="mt-1 text-xs text-amber-700"
+              data-testid="same-day-report-notice"
+            >
+              この日の記録がすでにあります。保存すると、この記録を書き直します（記録は増えません）
+            </p>
+          )}
         </div>
       </div>
 
