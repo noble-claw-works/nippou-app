@@ -104,6 +104,14 @@ export function BlockDetailModal({
               </a>
             </div>
           )}
+          {block.appendedAfterApproval && (
+            <div className="flex items-center gap-2 text-gray-700" data-testid="appended-after-approval-detail">
+              <span className="text-gray-400 text-xs w-16 flex-shrink-0">注記</span>
+              <span className="text-xs px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">
+                承認後に追記（{new Date(block.appendedAfterApproval).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}）
+              </span>
+            </div>
+          )}
           {block.sourceReportId && (
             <div className="flex items-center gap-2 text-gray-700">
               <span className="text-gray-400 text-xs w-16 flex-shrink-0">

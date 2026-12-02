@@ -168,6 +168,9 @@ export const createOppActivitySlice: StateCreator<
       if (oldNippou && oldBlock) get().deleteBlock(oldNippou.id, oldBlock.id);
     }
 
+    // D-4 案A: 承認済みの日報にも足すが、「承認後に追記」の印を付ける（承認状態は変えない）
+    const approvedAt = nippou.status === "confirmed" ? new Date().toISOString() : undefined;
+
     // sourceReportId で既存ブロックを検索（二重生成防止）
     const existingBlock = nippou.blocks.find(
       (b) => b.sourceReportId === reportId,
@@ -182,6 +185,7 @@ export const createOppActivitySlice: StateCreator<
         memo,
         opportunityId,
         type: blockType,
+        ...(approvedAt ? { appendedAfterApproval: approvedAt } : {}),
       });
     } else {
       // 新規追加（時間帯は 09:00-09:30 デフォルト）
@@ -198,6 +202,7 @@ export const createOppActivitySlice: StateCreator<
         attachments: [],
         opportunityId,
         sourceReportId: reportId,
+        ...(approvedAt ? { appendedAfterApproval: approvedAt } : {}),
       });
     }
 

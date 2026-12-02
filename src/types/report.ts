@@ -38,6 +38,8 @@ export interface TimeBlock {
   result?: string; // 対応結果メモ
   /** ★NEW この活動ブロックが OpportunityActivityReport から生成された場合その id（ADR-B4 v2） */
   sourceReportId?: string;
+  /** D-4 案A（主上裁定 2026-12-02）: 承認済みの日報に、あとから活動記録で足した・書き直した日時（ISO）。印「承認後に追記」を出す */
+  appendedAfterApproval?: string;
 }
 
 export interface Todo {

@@ -37,6 +37,9 @@ export function BlockBar({ block, customerName, onSelect }: BlockBarProps) {
         <span className="text-xs font-medium text-gray-800 truncate">
           {block.title || BLOCK_LABELS[block.type]}
         </span>
+        {block.appendedAfterApproval && (
+          <span data-testid="appended-after-approval" className="text-[10px] px-1 rounded bg-amber-100 text-amber-800 border border-amber-300 flex-shrink-0">承認後に追記</span>
+        )}
         <span className="ml-auto text-[10px] text-gray-500 tabular-nums flex-shrink-0">
           {block.startTime}–{block.endTime}
         </span>
