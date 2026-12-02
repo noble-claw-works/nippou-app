@@ -5,6 +5,13 @@ import { useAppStore } from "../../store";
 import { PREFECTURES } from "../../data/prefectures";
 import { parseAnnualIncome } from "../../utils/annualIncome";
 import { ChannelSelect } from "../../pages/HouseholdBatchEntryPage/ChannelSelect";
+import { SameNameHouseholdNotice } from "../../pages/NewOpportunityPage/SameNameHouseholdNotice";
+import {
+  createHouseholdWithHead,
+  HEAD_NAME_REQUIRED_MESSAGE,
+  headNameLabel,
+} from "../../utils/createHouseholdWithHead";
+import { useSameNameGuard } from "./useSameNameGuard";
 
 // =====================================================
 // QuickHouseholdModal — 日報から呼べる世帯クイック作成モーダル
@@ -49,11 +56,15 @@ export function QuickHouseholdModal({
   const [headNameError, setHeadNameError] = useState("");
 
   const activeUsers = users.filter((u) => u.status === "active");
+  // W6b 裁定⑤: 同名世帯があれば保存前に確認。「この世帯を開く」は既存世帯を選択して閉じる
+  const { guard, dialog } = useSameNameGuard((id) =>
+    onCreated(id, { continueToOpportunity: false }),
+  );
 
   const validate = (): boolean => {
     let ok = true;
     if (!headName.trim()) {
-      setHeadNameError("世帯主氏名は必須です");
+      setHeadNameError(HEAD_NAME_REQUIRED_MESSAGE);
       ok = false;
     }
     if (!name.trim()) {
@@ -77,33 +88,25 @@ export function QuickHouseholdModal({
   const handleSubmit = (continueToOpportunity: boolean) => {
     if (!validate()) return;
 
-    // area = 「都道府県 市区町村」スペース連結（後方互換）
-    const area = `${prefecture} ${city.trim()}`;
-
-    const newCustomer = addCustomer({
-      name: name.trim(),
-      type,
-      area,
-      primaryUserId: primaryUserId || currentUserId,
-      familyMemo: "",
-      tags: [],
-      memo: memo.trim(),
-      status: "active",
-      ...(channelId ? { channelId } : {}),
+    guard({ name, headName }, () => {
+      // area = 「都道府県 市区町村」スペース連結（後方互換）
+      const area = `${prefecture} ${city.trim()}`;
+      // D/E・W6b 裁定④: 世帯主（法人は代表者）を世帯員1人目として登録（顧客一覧と共通ヘルパー）
+      const id = createHouseholdWithHead(
+        { addCustomer, addPerson, updateCustomer },
+        {
+          name,
+          headName,
+          type,
+          primaryUserId: primaryUserId || currentUserId,
+          annualIncome: parseAnnualIncome(income).value,
+          area,
+          memo: memo.trim(),
+          channelId,
+        },
+      );
+      if (id) onCreated(id, { continueToOpportunity });
     });
-
-    const incomeValue = parseAnnualIncome(income).value;
-    // D/E: 世帯主は必須。世帯員1人目として登録する。
-    const head = addPerson(newCustomer.id, {
-      name: headName.trim(),
-      relation: "head",
-      nameConfirmed: true,
-      memo: "",
-      ...(incomeValue !== undefined ? { annualIncome: incomeValue } : {}),
-    });
-    updateCustomer(newCustomer.id, { headPersonId: head.id });
-
-    onCreated(newCustomer.id, { continueToOpportunity });
   };
 
   return (
@@ -144,6 +147,13 @@ export function QuickHouseholdModal({
             {nameError && (
               <p className="text-xs text-red-500 mt-1">{nameError}</p>
             )}
+            <SameNameHouseholdNotice
+              name={name}
+              headName={headName}
+              onUseExisting={(id) =>
+                onCreated(id, { continueToOpportunity: false })
+              }
+            />
           </div>
 
           {/* 区分 — 個人/法人の2値 */}
@@ -250,17 +260,18 @@ export function QuickHouseholdModal({
             />
           </div>
 
-          {/* 世帯主氏名 — 必須 (D/E) */}
+          {/* 世帯主氏名 — 必須 (D/E)。法人は「代表者/世帯主」(W6b) */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              世帯主氏名 <span className="text-red-500">*</span>
+              {headNameLabel(type)} <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                 headNameError ? "border-red-400 bg-red-50" : "border-gray-300"
               }`}
-              placeholder="例: 田中 太郎"
+              aria-label={headNameLabel(type)}
+              placeholder={type === "corporate" ? "例: 代表 山田 太郎" : "例: 田中 太郎"}
               value={headName}
               onChange={(e) => {
                 setHeadName(e.target.value);
@@ -338,6 +349,7 @@ export function QuickHouseholdModal({
           </button>
         </div>
       </div>
+      {dialog}
     </div>
   );
 }

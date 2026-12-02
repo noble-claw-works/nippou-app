@@ -28,6 +28,20 @@ export interface CreateHouseholdInput {
   primaryUserId: string;
   /** 世帯主年収(万円)。任意 (B6) */
   annualIncome?: number;
+  /** W6b: 世帯側の任意項目（顧客一覧・日報モーダルの入力をそのまま渡す） */
+  area?: string;
+  memo?: string;
+  familyMemo?: string;
+  tags?: string[];
+  channelId?: string;
+}
+
+/** W6b 裁定④: 新規世帯で世帯主（法人は代表者）が空のときの文言（全経路共通） */
+export const HEAD_NAME_REQUIRED_MESSAGE = "世帯主の氏名を入れてください";
+
+/** W6b: 区分に応じた世帯主欄の呼び名。法人は「代表者/世帯主」（relation は同じ head） */
+export function headNameLabel(type: CustomerType | string | undefined): string {
+  return type === "corporate" ? "代表者/世帯主の氏名" : "世帯主の氏名";
 }
 
 /** 世帯→世帯主の順に登録し、世帯主 id を世帯に書き戻す。名前が空なら何もせず null */
@@ -43,12 +57,13 @@ export function createHouseholdWithHead(
     const household = deps.addCustomer({
       name,
       type: input.type,
-      area: "",
+      area: input.area ?? "",
       primaryUserId: input.primaryUserId,
-      familyMemo: "",
-      tags: [],
-      memo: "",
+      familyMemo: input.familyMemo ?? "",
+      tags: input.tags ?? [],
+      memo: input.memo ?? "",
       status: "active",
+      ...(input.channelId ? { channelId: input.channelId } : {}),
     });
     if (!headName) return household.id; // 世帯主氏名が空: 人は作らない
     const head = deps.addPerson(household.id, {

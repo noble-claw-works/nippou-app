@@ -4,7 +4,12 @@
 import { useState } from "react";
 import { useAppStore } from "../../store";
 import type { CustomerType } from "../../types/core";
-import { createHouseholdWithHead } from "../../utils/createHouseholdWithHead";
+import {
+  createHouseholdWithHead,
+  HEAD_NAME_REQUIRED_MESSAGE,
+  headNameLabel,
+} from "../../utils/createHouseholdWithHead";
+import { useSameNameGuard } from "../../components/household/useSameNameGuard";
 import { parseAnnualIncome } from "../../utils/annualIncome";
 import { suggestHouseholdName } from "../../utils/householdPlaceholder";
 import { SameNameHouseholdNotice } from "./SameNameHouseholdNotice";
@@ -34,6 +39,8 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel, onU
   const [submitting, setSubmitting] = useState(false);
   const [income, setIncome] = useState("");
   const [incomeError, setIncomeError] = useState("");
+  // W6b 裁定⑤: 同名世帯があれば保存前に確認
+  const { guard, dialog } = useSameNameGuard(onUseExisting ?? onCreated);
 
   const handleSubmit = () => {
     if (!headName.trim() || submitting) return;
@@ -43,18 +50,20 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel, onU
       return;
     }
     setIncomeError("");
-    setSubmitting(true);
-    const id = createHouseholdWithHead(
-      { addCustomer, addPerson, updateCustomer },
-      { name: name.trim() || autoName, headName, type, primaryUserId, annualIncome: parsed.value },
-    );
-    setSubmitting(false);
-    if (!id) {
-      addToast({ type: 'error', message: '世帯の登録に失敗しました' });
-      return;
-    }
-    addToast({ type: 'success', message: `${name.trim() || autoName} を登録しました（世帯主: ${headName.trim()}）` });
-    onCreated(id);
+    guard({ name: name.trim() || autoName, headName }, () => {
+      setSubmitting(true);
+      const id = createHouseholdWithHead(
+        { addCustomer, addPerson, updateCustomer },
+        { name: name.trim() || autoName, headName, type, primaryUserId, annualIncome: parsed.value },
+      );
+      setSubmitting(false);
+      if (!id) {
+        addToast({ type: 'error', message: '世帯の登録に失敗しました' });
+        return;
+      }
+      addToast({ type: 'success', message: `${name.trim() || autoName} を登録しました（世帯主: ${headName.trim()}）` });
+      onCreated(id);
+    });
   };
 
   return (
@@ -62,7 +71,7 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel, onU
       <p className="text-xs font-semibold text-blue-700">新規世帯を登録</p>
       <div>
         <label htmlFor="qh-head-name" className="block text-[10px] text-gray-500 mb-0.5">
-          世帯主氏名 <span className="text-red-500">*</span>
+          {headNameLabel(type)} <span className="text-red-500">*</span>
         </label>
         <input
           id="qh-head-name"
@@ -73,6 +82,11 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel, onU
           className="w-full text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
           autoFocus
         />
+        {!headName.trim() && (
+          <p data-testid="head-name-required" className="text-xs text-red-600 mt-0.5">
+            {HEAD_NAME_REQUIRED_MESSAGE}
+          </p>
+        )}
       </div>
       <div>
         <label htmlFor="qh-name" className="block text-[10px] text-gray-500 mb-0.5">
@@ -161,6 +175,7 @@ export function QuickHouseholdInlineForm({ initialName, onCreated, onCancel, onU
           登録して案件へ進む
         </button>
       </div>
+      {dialog}
     </div>
   );
 }

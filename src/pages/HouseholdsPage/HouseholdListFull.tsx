@@ -9,8 +9,10 @@ import { useAppStore } from '../../store';
 import { canDeleteCustomer } from '../../utils/customerAttachment';
 import { Modal } from '../../components/ui/Modal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { EmptyState, FormField } from '../../components/ui/EmptyState';
-import type { Customer, CustomerType } from '../../types';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { HouseholdForm } from '../../components/household/HouseholdForm';
+import { createHouseholdWithHead } from '../../utils/createHouseholdWithHead';
+import type { CustomerType } from '../../types';
 
 const TYPE_LABELS: Record<string, string> = {
   individual: '個人',
@@ -19,136 +21,6 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 type SortKey = 'name_asc' | 'name_desc' | 'lastContact_desc' | 'created_desc';
-
-// ── インライン HouseholdForm（HouseholdListPane と同一ロジック） ──────────────
-function HouseholdForm({
-  initial,
-  onSave,
-  onCancel,
-}: {
-  initial?: Partial<Customer>;
-  onSave: (data: Partial<Customer>) => void;
-  onCancel: () => void;
-}) {
-  const [form, setForm] = useState<Partial<Customer>>({
-    name: '',
-    type: 'individual',
-    area: '',
-    tags: [],
-    memo: '',
-    familyMemo: '',
-    ...initial,
-  });
-  const [tagInput, setTagInput] = useState('');
-  const { users } = useAppStore();
-
-  const addTag = () => {
-    if (tagInput.trim() && !(form.tags ?? []).includes(tagInput.trim())) {
-      setForm(f => ({ ...f, tags: [...(f.tags ?? []), tagInput.trim()] }));
-      setTagInput('');
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <FormField label="世帯名" required>
-        <input
-          value={form.name ?? ''}
-          onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </FormField>
-      <FormField label="区分">
-        <div className="flex gap-2 flex-wrap">
-          {(['individual', 'corporate'] as CustomerType[]).map(t => (
-            <button
-              key={t}
-              onClick={() => setForm(f => ({ ...f, type: t }))}
-              className={`px-3 py-1.5 text-xs rounded-lg border ${
-                form.type === t
-                  ? 'bg-blue-50 border-blue-400 text-blue-700'
-                  : 'border-gray-200 text-gray-600'
-              }`}
-            >
-              {TYPE_LABELS[t]}
-            </button>
-          ))}
-        </div>
-      </FormField>
-      <FormField label="エリア">
-        <input
-          value={form.area ?? ''}
-          onChange={e => setForm(f => ({ ...f, area: e.target.value }))}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </FormField>
-      <FormField label="主担当">
-        <select
-          value={form.primaryUserId ?? ''}
-          onChange={e => setForm(f => ({ ...f, primaryUserId: e.target.value }))}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none"
-        >
-          <option value="">選択なし</option>
-          {users.filter(u => u.status === 'active').map(u => (
-            <option key={u.id} value={u.id}>{u.name}</option>
-          ))}
-        </select>
-      </FormField>
-      <FormField label="家族構成メモ">
-        <textarea
-          value={form.familyMemo ?? ''}
-          onChange={e => setForm(f => ({ ...f, familyMemo: e.target.value }))}
-          rows={2}
-          placeholder="例: 配偶者・子2名あり"
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none resize-none"
-        />
-      </FormField>
-      <FormField label="タグ">
-        <div className="flex gap-2 mb-2 flex-wrap">
-          {(form.tags ?? []).map(tag => (
-            <span key={tag} className="flex items-center gap-1 px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded-full">
-              {tag}
-              <button
-                onClick={() => setForm(f => ({ ...f, tags: f.tags?.filter(t => t !== tag) }))}
-                className="text-blue-400 hover:text-blue-700"
-              >×</button>
-            </span>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <input
-            value={tagInput}
-            onChange={e => setTagInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && addTag()}
-            placeholder="タグを入力してEnter"
-            className="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none"
-          />
-          <button onClick={addTag} className="px-3 py-1.5 text-xs bg-gray-100 rounded-lg hover:bg-gray-200">追加</button>
-        </div>
-      </FormField>
-      <FormField label="メモ">
-        <textarea
-          value={form.memo ?? ''}
-          onChange={e => setForm(f => ({ ...f, memo: e.target.value }))}
-          rows={2}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none resize-none"
-        />
-      </FormField>
-      <div className="flex justify-end gap-2 pt-2">
-        <button onClick={onCancel} className="px-4 py-2 text-sm text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-          キャンセル
-        </button>
-        <button
-          onClick={() => onSave(form)}
-          disabled={!form.name?.trim()}
-          className="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
-        >
-          保存
-        </button>
-      </div>
-    </div>
-  );
-}
 
 // ── ソートアイコン ──────────────────────────────────────────────────────────
 function SortIcon({ col, current }: { col: string; current: SortKey }) {
@@ -167,6 +39,7 @@ export function HouseholdListFull() {
     reports,
     opportunities,
     addCustomer,
+    addPerson,
     updateCustomer,
     deactivateCustomer,
     deleteCustomer,
@@ -526,19 +399,33 @@ export function HouseholdListFull() {
       {/* ── 世帯追加モーダル ── */}
       <Modal open={showNew} onClose={() => setShowNew(false)} title="新しい世帯を追加" size="md">
         <HouseholdForm
-          onSave={data => {
-            addCustomer({
-              ...data,
-              id: '',
-              status: 'active',
-              tags: data.tags ?? [],
-              memo: data.memo ?? '',
-              familyMemo: data.familyMemo ?? '',
-            } as Omit<Customer, 'id'>);
+          onSave={(data, headName) => {
+            // W6b 裁定④: 世帯主（法人は代表者）を世帯員1人目として同時に作る（QuickHouseholdModal と共通ヘルパー）
+            const id = createHouseholdWithHead(
+              { addCustomer, addPerson, updateCustomer },
+              {
+                name: data.name ?? '',
+                headName,
+                type: (data.type ?? 'individual') as CustomerType,
+                primaryUserId: data.primaryUserId ?? '',
+                area: data.area ?? '',
+                tags: data.tags ?? [],
+                memo: data.memo ?? '',
+                familyMemo: data.familyMemo ?? '',
+              },
+            );
             setShowNew(false);
+            if (!id) {
+              addToast({ type: 'error', message: '世帯の登録に失敗しました' });
+              return;
+            }
             addToast({ type: 'success', message: '世帯を追加しました' });
           }}
           onCancel={() => setShowNew(false)}
+          onOpenExisting={id => {
+            setShowNew(false);
+            navigate(`/households/${id}`);
+          }}
         />
       </Modal>
 
