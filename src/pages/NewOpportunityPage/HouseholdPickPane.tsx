@@ -1,11 +1,11 @@
 // HouseholdPickPane.tsx — 新規案件作成①ペイン: 世帯の検索・選択・新規登録＋世帯員（11/08 指示書 design.md §1.3）
 // 選んでも画面は切り替わらず、右の②③が入力可になる。上段=世帯リスト、下段=選択中世帯の世帯員。
 
-import { useEffect, useRef, useState } from 'react';
-import { useAppStore } from '../../store';
-import { HouseholdRow } from './HouseholdRow';
-import { QuickHouseholdInlineForm } from './QuickHouseholdInlineForm';
-import { HouseholdMembersBlock } from './HouseholdMembersBlock';
+import { useEffect, useRef, useState } from "react";
+import { useAppStore } from "../../store";
+import { HouseholdRow } from "./HouseholdRow";
+import { QuickHouseholdInlineForm } from "./QuickHouseholdInlineForm";
+import { HouseholdMembersBlock } from "./HouseholdMembersBlock";
 
 interface Props {
   selectedId: string;
@@ -16,28 +16,38 @@ interface Props {
   justCreatedId?: string | null;
 }
 
-export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreatedId = null }: Props) {
+export function HouseholdPickPane({
+  selectedId,
+  onSelect,
+  onCreated,
+  justCreatedId = null,
+}: Props) {
   const { customers, persons, users, currentRole } = useAppStore();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [showNew, setShowNew] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const q = search.trim();
-  const active = customers.filter(c => c.status === 'active');
-  const visible = active.filter(c => c.name.includes(q));
-  const userName = (id: string) => users.find(u => u.id === id)?.name ?? '';
-  const memberCount = (hid: string) => persons.filter(p => p.householdId === hid).length;
+  const active = customers.filter((c) => c.status === "active");
+  const visible = active.filter((c) => c.name.includes(q));
+  const userName = (id: string) => users.find((u) => u.id === id)?.name ?? "";
+  const memberCount = (hid: string) =>
+    persons.filter((p) => p.householdId === hid).length;
+  const headNameOf = (hid: string) =>
+    persons.find((p) => p.householdId === hid && p.relation === "head")?.name;
 
   // 選択中の行を見える位置へ（URL 初期選択・新規登録直後）
   useEffect(() => {
     if (!selectedId || !listRef.current) return;
-    const el = listRef.current.querySelector<HTMLElement>(`[data-household-id="${CSS.escape(selectedId)}"]`);
-    el?.scrollIntoView?.({ block: 'nearest' });
+    const el = listRef.current.querySelector<HTMLElement>(
+      `[data-household-id="${CSS.escape(selectedId)}"]`,
+    );
+    el?.scrollIntoView?.({ block: "nearest" });
   }, [selectedId]);
 
   const handleCreated = (id: string) => {
     setShowNew(false);
-    setSearch('');
+    setSearch("");
     onCreated(id);
   };
 
@@ -45,13 +55,13 @@ export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreated
     <div className="flex flex-col lg:h-full min-h-0">
       <div
         data-testid="household-upper-block"
-        className={`flex flex-col min-h-0 lg:flex-1 lg:basis-3/5 ${showNew ? 'lg:overflow-y-auto' : ''}`}
+        className={`flex flex-col min-h-0 lg:flex-1 lg:basis-3/5 ${showNew ? "lg:overflow-y-auto" : ""}`}
       >
         <div className="flex gap-2 px-3 py-2 border-b border-gray-200 shrink-0">
           <input
             type="search"
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={(e) => setSearch(e.target.value)}
             placeholder="世帯名で検索"
             aria-label="世帯名で検索"
             className="flex-1 min-w-0 text-sm border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-400"
@@ -59,10 +69,10 @@ export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreated
           {currentRole !== undefined && (
             <button
               type="button"
-              onClick={() => setShowNew(v => !v)}
+              onClick={() => setShowNew((v) => !v)}
               className="shrink-0 px-2 py-1 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             >
-              {showNew ? '閉じる' : '＋ 新規世帯'}
+              {showNew ? "閉じる" : "＋ 新規世帯"}
             </button>
           )}
         </div>
@@ -73,26 +83,39 @@ export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreated
               initialName={q}
               onCreated={handleCreated}
               onCancel={() => setShowNew(false)}
-              onUseExisting={id => { setShowNew(false); setSearch(''); onSelect(id); }}
+              onUseExisting={(id) => {
+                setShowNew(false);
+                setSearch("");
+                onSelect(id);
+              }}
             />
           </div>
         )}
 
-        <div ref={listRef} className={`min-h-0 max-h-[40vh] lg:max-h-none ${showNew ? 'lg:shrink-0 lg:overflow-visible' : 'flex-1 overflow-y-auto'}`}>
+        <div
+          ref={listRef}
+          className={`min-h-0 max-h-[40vh] lg:max-h-none ${showNew ? "lg:shrink-0 lg:overflow-visible" : "flex-1 overflow-y-auto"}`}
+        >
           {visible.length === 0 ? (
             <p className="px-3 py-6 text-sm text-gray-400 text-center">
-              {q ? '該当する世帯がありません。＋ 新規世帯 で登録できます' : '世帯が登録されていません'}
+              {q
+                ? "該当する世帯がありません。＋ 新規世帯 で登録できます"
+                : "世帯が登録されていません"}
             </p>
           ) : (
             <ul className="divide-y divide-gray-100">
-              {visible.map(h => (
+              {visible.map((h) => (
                 <li key={h.id}>
                   <HouseholdRow
                     household={h}
                     memberCount={memberCount(h.id)}
                     ownerName={userName(h.primaryUserId)}
                     selected={h.id === selectedId}
-                    onClick={() => { setShowNew(false); onSelect(h.id); }}
+                    onClick={() => {
+                      setShowNew(false);
+                      onSelect(h.id);
+                    }}
+                    headName={headNameOf(h.id)}
                   />
                 </li>
               ))}
@@ -103,7 +126,11 @@ export function HouseholdPickPane({ selectedId, onSelect, onCreated, justCreated
 
       {selectedId && (
         <div className="border-t border-gray-200 min-h-0 lg:basis-2/5 flex flex-col">
-          <HouseholdMembersBlock key={selectedId} householdId={selectedId} autoOpenAdd={justCreatedId === selectedId} />
+          <HouseholdMembersBlock
+            key={selectedId}
+            householdId={selectedId}
+            autoOpenAdd={justCreatedId === selectedId}
+          />
         </div>
       )}
     </div>

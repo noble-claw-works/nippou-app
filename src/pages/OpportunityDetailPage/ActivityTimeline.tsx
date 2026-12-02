@@ -1,4 +1,5 @@
 // 活動履歴タイムライン（右サイドバー + モバイル縦積み共用）
+import { Link } from "react-router-dom";
 import type { BlockType } from "../../types";
 import { formatActivityWhen } from "../../utils/opportunityActivities";
 
@@ -14,14 +15,22 @@ interface ActivityBlock {
   title?: string;
   memo?: string;
   result?: string;
+  /** W6: 商談活動報告由来なら報告 id（行から開いて直せる） */
+  sourceReportId?: string;
 }
 
 interface ActivityTimelineProps {
   blocks: ActivityBlock[];
   mobile?: boolean;
+  /** 指定時、活動報告由来の行に「開いて直す」リンクを出す */
+  opportunityId?: string;
 }
 
-export function ActivityTimeline({ blocks, mobile }: ActivityTimelineProps) {
+export function ActivityTimeline({
+  blocks,
+  mobile,
+  opportunityId,
+}: ActivityTimelineProps) {
   if (blocks.length === 0) {
     return (
       <p className="text-sm text-gray-400 py-6 text-center">
@@ -48,6 +57,16 @@ export function ActivityTimeline({ blocks, mobile }: ActivityTimelineProps) {
                 <span className="text-sm font-semibold text-gray-900 tabular-nums">
                   {formatActivityWhen({ ...block, date: block.date ?? "" })}
                 </span>
+                {opportunityId && block.sourceReportId && (
+                  <Link
+                    to={`/opportunities/${opportunityId}/reports/${block.sourceReportId}`}
+                    className="ml-auto inline-flex min-h-[32px] items-center rounded px-2 text-xs text-blue-600 hover:bg-blue-50 hover:underline"
+                    aria-label={`${formatActivityWhen({ ...block, date: block.date ?? "" })} の活動を開いて直す`}
+                    data-testid="activity-edit-link"
+                  >
+                    開いて直す
+                  </Link>
+                )}
               </div>
               {block.title && (
                 <p className="text-sm font-medium text-gray-900 mb-1">

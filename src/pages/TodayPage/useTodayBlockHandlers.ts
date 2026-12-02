@@ -2,6 +2,8 @@ import { useState, useCallback } from "react";
 import { BLOCK_LABELS, minutesToTime, timeToMinutes } from "../../utils";
 import type { BlockType, TimeBlock, DailyReport } from "../../types/index";
 import type { Toast } from "../../store";
+import { useAppStore } from "../../store";
+import { hasReachedMilestone } from "../../utils/reportMilestoneDates";
 import { DAY_END, SNAP } from "../../components/timeline/DragAndChip";
 import type { BlockModalState } from "../../components/today/BlockModal";
 import { canEditActual, canEditPlanned, isReadOnly } from "./reportHelpers";
@@ -190,13 +192,35 @@ export function useTodayBlockHandlers({
       addToast({ type: "warning", message: "提出済みの日報は変更できません" });
       return;
     }
-    const b = blockModal.block;
+    let b = blockModal.block;
     if (!b.startTime || !b.endTime || !b.type) {
       addToast({
         type: "error",
         message: "アクティビティ種別と時間は必須です",
       });
       return;
+    }
+    // W6 Q2: 案件付きの実績は活動として記録し、節目の日付・ステージへ反映する。
+    // ブロック⇔活動報告は sourceReportId で 1:1（再保存しても二重記録しない）
+    if (blockModal.col === "actual" && b.opportunityId) {
+      const store = useAppStore.getState();
+      const linked = b.sourceReportId
+        ? store.oppActivityReports.find((r) => r.id === b.sourceReportId)
+        : undefined;
+      const reached = blockModal.reachedMilestones ?? linked?.reachedMilestones;
+      if (linked || hasReachedMilestone(reached)) {
+        const { reportId } = store.recordActivityFromBlock({
+          opportunityId: b.opportunityId,
+          userId: report.userId,
+          reportDate: report.date,
+          blockType: b.type,
+          title: b.title,
+          memo: b.memo,
+          reachedMilestones: reached,
+          sourceReportId: linked?.id,
+        });
+        b = { ...b, sourceReportId: reportId };
+      }
     }
     if (blockModal.isNew) {
       addBlock(report.id, b as Omit<TimeBlock, "id">);

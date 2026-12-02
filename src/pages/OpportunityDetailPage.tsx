@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { issuedPoliciesTabLabel } from "./OpportunityDetailPage/constants";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ChevronLeft, Trash2 } from "lucide-react";
+import { ChevronLeft, PencilLine, Trash2 } from "lucide-react";
 import { useAppStore } from "../store";
 import type { ProposalProduct, Task } from "../types";
 import { StageBadge } from "../components/opportunity/StageBadge";
@@ -20,6 +20,7 @@ import { ProposalsTab } from "./OpportunityDetailPage/ProposalsTab";
 import { IssuedPoliciesTab } from "./OpportunityDetailPage/IssuedPoliciesTab";
 import { ActivityTimeline } from "./OpportunityDetailPage/ActivityTimeline";
 import { collectOpportunityActivities } from "../utils/opportunityActivities";
+import { canQuickIssue } from "./OpportunityDetailPage/canQuickIssue";
 import { isNextActionOverdue, OVERDUE_CLASS } from "../utils/nextActionOverdue";
 
 // ④: タスクタブを外したタブ定義
@@ -206,9 +207,7 @@ export function OpportunityDetailPage() {
               >
                 {editingStage ? "キャンセル" : "ステージを変更"}
               </button>
-              {opp.stage !== "issued" &&
-                opp.stage !== "lost" &&
-                opp.proposalProducts.length > 0 && (
+              {canQuickIssue(opp) && (
                   <button
                     onClick={() => setShowQuickIssue(true)}
                     className="flex items-center gap-1 px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700"
@@ -228,10 +227,7 @@ export function OpportunityDetailPage() {
                 </span>
               )}
             </div>
-            <StageDatesPanel
-              opp={opp}
-              onChange={(milestones) => updateOpportunity(opp.id, { milestones })}
-            />
+            <StageDatesPanel opp={opp} />
             {editingStage && (
               <div className="mt-3">
                 <StageSelector
@@ -344,15 +340,23 @@ export function OpportunityDetailPage() {
             />
           </div>
 
-          {/* モバイル: 活動履歴 (lg未満) */}
-          {relatedBlocks.length > 0 && (
-            <div className="bg-white rounded-xl border border-gray-200 p-4 mt-4 lg:hidden">
-              <h2 className="text-sm font-semibold text-gray-700 mb-3">
+          {/* モバイル: 活動履歴 (lg未満)。W6: 記録ボタンを出すため 0 件でも表示 */}
+          <div className="bg-white rounded-xl border border-gray-200 p-4 mt-4 lg:hidden">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-gray-700">
                 📅 活動履歴 ({relatedBlocks.length}件)
               </h2>
-              <ActivityTimeline blocks={relatedBlocks} mobile />
+              <Link
+                to={`/opportunities/${opp.id}/report`}
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
+                data-testid="record-activity-button-mobile"
+              >
+                <PencilLine className="h-4 w-4" aria-hidden="true" />
+                活動を記録
+              </Link>
             </div>
-          )}
+            <ActivityTimeline blocks={relatedBlocks} opportunityId={opp.id} mobile />
+          </div>
         </div>
       </div>
 
@@ -385,13 +389,21 @@ export function OpportunityDetailPage() {
         <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-gray-700">
             📅 活動履歴 ({relatedBlocks.length}件)
+            {relatedBlocks.length > 0 && (
+              <span className="ml-1 text-xs font-normal text-gray-400">新しい順</span>
+            )}
           </h2>
-          {relatedBlocks.length > 0 && (
-            <span className="text-xs text-gray-400">新しい順</span>
-          )}
+          <Link
+            to={`/opportunities/${opp.id}/report`}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
+            data-testid="record-activity-button"
+          >
+            <PencilLine className="h-4 w-4" aria-hidden="true" />
+            活動を記録
+          </Link>
         </div>
         <div className="flex-1 px-4 py-3">
-          <ActivityTimeline blocks={relatedBlocks} />
+          <ActivityTimeline blocks={relatedBlocks} opportunityId={opp.id} />
         </div>
       </aside>
     </div>

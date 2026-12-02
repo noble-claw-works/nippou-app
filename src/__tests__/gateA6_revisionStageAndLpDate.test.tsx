@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { useAppStore } from "../store";
 import { currentStage } from "../utils/currentStage";
-import { revisingSyncTarget } from "../utils/stageDateSync";
+import { revisingSyncTarget, syncStageWithDates } from "../utils/stageDateSync";
 import { collectOpportunityActivities } from "../utils/opportunityActivities";
 import { StageDatesPanel } from "../components/opportunity/StageDatesPanel";
 import { StageSelector } from "../components/opportunity/StageSelector";
@@ -49,24 +49,23 @@ const live = (id: string) =>
 const activities = (id: string) =>
   collectOpportunityActivities(useAppStore.getState().reports, id);
 
-function setDate(label: string, v: string) {
-  fireEvent.change(screen.getByLabelText(label), { target: { value: v } });
+// W6: 案件詳細の日付欄は表示のみ。日付→段の同期（stageDateSync）は残るので直接検証する
+function setDate(
+  id: string,
+  key: keyof NonNullable<Opportunity["milestones"]>,
+  v: string,
+) {
+  const o = live(id);
+  const prevStage = currentStage(o);
+  useAppStore.getState().updateOpportunity(id, { milestones: { ...o.milestones, [key]: v } });
+  syncStageWithDates(id, prevStage);
 }
 
 describe("GateA6 不具合1: 修正日でステージが「修正」になる", () => {
   it("各段の日付で修正日 05/20（提案日 05/11 以後）→ 詳細・一覧とも修正、活動+1", () => {
     const opp = make006();
     const before = activities(opp.id).length;
-    const { unmount } = render(
-      <StageDatesPanel
-        opp={opp}
-        onChange={(m) =>
-          useAppStore.getState().updateOpportunity(opp.id, { milestones: m })
-        }
-      />,
-    );
-    setDate("修正日", "2026-05-20");
-    unmount();
+    setDate(opp.id, "revisionDate", "2026-05-20");
     const o = live(opp.id);
     expect(o.milestones?.revisionDate).toBe("2026-05-20");
     expect(o.stage).toBe("revising"); // 詳細バッジ（currentStage）
@@ -81,17 +80,8 @@ describe("GateA6 不具合1: 修正日でステージが「修正」になる", 
     st.updateOpportunity(opp.id, {
       milestones: { ...opp.milestones, revisionDate: "2026-05-20" },
     });
-    const { unmount } = render(
-      <StageDatesPanel
-        opp={live(opp.id)}
-        onChange={(m) =>
-          useAppStore.getState().updateOpportunity(opp.id, { milestones: m })
-        }
-      />,
-    );
-    setDate("修正日", "2026-05-21");
+    setDate(opp.id, "revisionDate", "2026-05-21");
     expect(currentStage(live(opp.id))).toBe("revising");
-    unmount();
     expect(revisingSyncTarget(live(opp.id))).toBeNull();
     const o = live(opp.id);
     useAppStore.getState().updateOpportunity(opp.id, {
@@ -140,13 +130,13 @@ describe("GateA6 不具合1: 修正日でステージが「修正」になる", 
 });
 
 describe("GateA6 不具合2: 開いただけで LP提案日に今日が入らない", () => {
-  it("各段の日付パネルに「今日」ボタンが無く、描画しても onChange されない", () => {
+  it("各段の日付パネルに「今日」ボタンが無く、描画してもデータ不変（W6: 表示のみ）", () => {
     const opp = make006();
-    let called = 0;
-    render(<StageDatesPanel opp={opp} onChange={() => called++} />);
+    const snapshot = JSON.stringify(live(opp.id));
+    render(<StageDatesPanel opp={opp} />);
     expect(screen.queryByRole("button", { name: "今日" })).toBeNull();
-    expect((screen.getByLabelText("LP提案日") as HTMLInputElement).value).toBe("");
-    expect(called).toBe(0);
+    expect(screen.getByTestId("stage-date-lifePlanDate").textContent).toContain("—");
+    expect(JSON.stringify(live(opp.id))).toBe(snapshot);
     expect(live(opp.id).milestones?.lifePlanDate).toBeUndefined();
   });
 
@@ -167,16 +157,7 @@ describe("r6a: 進捗記録の無い案件（日付導出）でも修正日で�
     const opp = live(base.id);
     expect(currentStage(opp)).toBe("proposed");
     const before = activities(opp.id).length;
-    const { unmount } = render(
-      <StageDatesPanel
-        opp={opp}
-        onChange={(m) =>
-          useAppStore.getState().updateOpportunity(opp.id, { milestones: m })
-        }
-      />,
-    );
-    setDate("修正日", "2026-05-20");
-    unmount();
+    setDate(opp.id, "revisionDate", "2026-05-20");
     const o = live(opp.id);
     expect(currentStage(o)).toBe("revising");
     expect(activities(opp.id).length).toBe(before + 1);

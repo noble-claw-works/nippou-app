@@ -28,6 +28,7 @@ export interface Household {
   annualIncome?: number; // ★NEW 年収（万円）契約者=世帯に従属 (§3-6)
   tasks?: Task[]; // ★NEW 世帯スコープの汎用タスク (ADR-TASK-MASTER)
   channelId?: string; // 工程C: 登録チャネル（SalesChannel.id, 葉のみ）。任意
+  createdAt?: string; // G: 世帯登録日（ISO 文字列）。候補表示で「登録日」を並べる用途
 }
 
 // 互換エイリアス — 既存コードを壊さない (deprecated)

@@ -19,6 +19,18 @@ export function initForm(
   };
 }
 
+/**
+ * W6 ③: 報告日の既定。案件の次回アポ日（nextActionDate）が今日以前ならその日、なければ今日。
+ * 未来のアポ日は「まだ起きていない活動」なので既定にしない。
+ */
+export function defaultReportDate(
+  opp: { nextActionDate?: string } | undefined,
+  today: string,
+): string {
+  const d = opp?.nextActionDate;
+  return d && d <= today ? d : today;
+}
+
 // H3: 局面到達チェックの確認判定
 type MilestoneKey = keyof NonNullable<OpportunityActivityReport["reachedMilestones"]>;
 

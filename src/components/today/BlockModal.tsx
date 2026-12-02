@@ -1,7 +1,8 @@
 import { useRef, useEffect, useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { BLOCK_EMOJIS, BLOCK_LABELS } from '../../utils';
-import type { Customer, TimeBlock } from '../../types';
+import type { Customer, OpportunityActivityReport, TimeBlock } from '../../types';
+import { MILESTONE_ITEMS } from '../../pages/opportunityReport/constants';
 import { BLOCK_TYPES } from '../timeline/DragAndChip';
 import { ChevronDown } from 'lucide-react';
 import { CustomerCombobox } from '../ui/CustomerCombobox';
@@ -21,7 +22,11 @@ export interface BlockModalState {
   col: 'planned' | 'actual';
   /** when true, auto-focus customer field; when false, focus type chips */
   focusCustomer: boolean;
+  /** W6 Q2: この活動で到達した節目（案件付き実績のみ）。未指定なら紐づく活動報告の値 */
+  reachedMilestones?: ReachedMilestoneChecks;
 }
+
+export type ReachedMilestoneChecks = NonNullable<OpportunityActivityReport['reachedMilestones']>;
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 export interface BlockModalProps {
@@ -41,7 +46,7 @@ export function BlockModal({
   continueInput, setContinueInput,
   onSave, onDelete, onClose, onChange,
 }: BlockModalProps) {
-  const { getOpportunitiesByHousehold, getOpportunityById } = useAppStore();
+  const { getOpportunitiesByHousehold, getOpportunityById, oppActivityReports } = useAppStore();
   const customerComboboxRef = useRef<HTMLDivElement>(null);
   const typeChipRef = useRef<HTMLButtonElement>(null);
   const [visitResultOpen, setVisitResultOpen] = useState(true);
@@ -57,6 +62,13 @@ export function BlockModal({
   const selectedOpportunity = state.block.opportunityId
     ? getOpportunityById(state.block.opportunityId)
     : undefined;
+  // W6 Q2: 実績ブロック⇔活動報告は sourceReportId で 1:1
+  const linkedReport = state.block.sourceReportId
+    ? oppActivityReports.find(r => r.id === state.block.sourceReportId)
+    : undefined;
+  const reachedChecks: ReachedMilestoneChecks =
+    state.reachedMilestones ?? linkedReport?.reachedMilestones ?? {};
+  const showMilestoneChecks = state.col === 'actual' && !!state.block.opportunityId && !!selectedOpportunity;
 
   // Auto-focus after open
   useEffect(() => {
@@ -235,6 +247,28 @@ export function BlockModal({
                 </div>
               )}
             </div>
+          )}
+          {showMilestoneChecks && (
+            <fieldset className="mt-3 rounded-lg border border-gray-200 px-3 py-2" data-testid="block-milestone-checks">
+              <legend className="px-1 text-xs font-medium text-gray-600">この活動で到達した節目</legend>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                {MILESTONE_ITEMS.map(item => (
+                  <label key={item.key} className="flex min-h-[32px] items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!!reachedChecks[item.key]}
+                      onChange={() => onChange(s => ({
+                        ...s,
+                        reachedMilestones: { ...reachedChecks, [item.key]: !reachedChecks[item.key] },
+                      }))}
+                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                    />
+                    {item.label}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-gray-500">チェックした節目は日報の日付で案件に記録され、ステージが先へ進みます</p>
+            </fieldset>
           )}
         </div>
 

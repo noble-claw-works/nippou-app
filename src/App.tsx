@@ -168,6 +168,11 @@ function AppLayout() {
           path="/opportunities/:id/report"
           element={<OpportunityReportPage />}
         />
+        {/* W6: 既存の活動報告を開いて直す（活動履歴の行から） */}
+        <Route
+          path="/opportunities/:id/reports/:reportId"
+          element={<OpportunityReportPage />}
+        />
         <Route path="/report-admin" element={<ReportAdminPage />} />
         <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/admin" element={<AdminPage />} />

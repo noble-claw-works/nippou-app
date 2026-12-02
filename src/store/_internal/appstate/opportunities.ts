@@ -14,6 +14,7 @@ import type {
   TaskTemplate,
   Policy,
   ProposalReflection,
+  BlockType,
 } from "../../../types";
 import type { ProgressInput, ProgressResult } from "../../../utils/opportunityProgress";
 
@@ -158,7 +159,29 @@ export interface AppStateOpportunitiesSlice {
    * - sourceReportId で既存ブロックを探し、あれば updateBlock、なければ addBlock
    * - 二重生成しない
    */
-  syncOppReportToNippou: (reportId: string) => ProgressResult | null;
+  syncOppReportToNippou: (
+    reportId: string,
+    opts?: {
+      /** W6 Q1: 編集前の報告（日付・節目チェック）。由来日付の付け替え/消去に使う */
+      previous?: Pick<OpportunityActivityReport, "reportDate" | "reachedMilestones">;
+      /** W6 Q2: 実績ブロック起点。日報ブロックは呼び出し側が持つので作らない */
+      skipBlock?: boolean;
+    },
+  ) => ProgressResult | null;
+  /**
+   * W6 Q2: タイムラインの実績ブロック（案件付き）から商談活動報告を作成/更新し進捗を反映する。
+   * 戻り値の reportId をブロックの sourceReportId に入れて 1:1 に対応させる。
+   */
+  recordActivityFromBlock: (params: {
+    opportunityId: string;
+    userId: string;
+    reportDate: string;
+    blockType: BlockType;
+    title?: string;
+    memo?: string;
+    reachedMilestones?: OpportunityActivityReport["reachedMilestones"];
+    sourceReportId?: string;
+  }) => { reportId: string; result: ProgressResult | null };
 
   // ── Doc4 反映（§2.3 / §T4-03 / PC-6）──
   /**

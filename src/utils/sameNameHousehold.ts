@@ -6,7 +6,7 @@ import type { Customer } from "../types";
 import type { Person } from "../types/household";
 
 export interface SameNameHousehold {
-  household: Pick<Customer, "id" | "name">;
+  household: Pick<Customer, "id" | "name" | "createdAt">;
   headName?: string;
   matchedBy: "name" | "head";
 }
@@ -14,7 +14,7 @@ export interface SameNameHousehold {
 const norm = (s: string | undefined) => (s ?? "").replace(/[\s\u3000]+/g, "");
 
 export function findSameNameHouseholds(
-  customers: Pick<Customer, "id" | "name">[],
+  customers: Pick<Customer, "id" | "name" | "createdAt">[],
   persons: Pick<Person, "householdId" | "name" | "relation">[],
   input: { name: string; headName: string },
 ): SameNameHousehold[] {
@@ -22,12 +22,16 @@ export function findSameNameHouseholds(
   const head = norm(input.headName);
   if (!name && !head) return [];
   const heads = new Map<string, string>();
-  for (const p of persons) if (p.relation === "head" && !heads.has(p.householdId)) heads.set(p.householdId, p.name);
+  for (const p of persons)
+    if (p.relation === "head" && !heads.has(p.householdId))
+      heads.set(p.householdId, p.name);
   const out: SameNameHousehold[] = [];
   for (const c of customers) {
     const headName = heads.get(c.id);
-    if (name && norm(c.name) === name) out.push({ household: c, headName, matchedBy: "name" });
-    else if (head && headName && norm(headName) === head) out.push({ household: c, headName, matchedBy: "head" });
+    if (name && norm(c.name) === name)
+      out.push({ household: c, headName, matchedBy: "name" });
+    else if (head && headName && norm(headName) === head)
+      out.push({ household: c, headName, matchedBy: "head" });
   }
   return out;
 }

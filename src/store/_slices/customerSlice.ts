@@ -32,6 +32,7 @@ export const createCustomerSlice: StateCreator<
       ...customer,
       id: uid(),
       tasks: (customer as Household).tasks ?? [],
+      createdAt: (customer as Household).createdAt ?? new Date().toISOString(), // G: 登録日
     };
     // 世帯作成トリガー — 自動タスク生成
     const generatedTasks = generateTasksOnHouseholdCreated(

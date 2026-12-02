@@ -77,14 +77,15 @@ describe("§3. reachedMilestones → milestones 日付記録 → ステージ自
     expect(updated!.milestones?.proposalDate).toBe(reportDate);
   });
 
-  it("既に milestones.proposalDate が設定済みなら上書きしない", async () => {
+  // W6 Q1: 日付は「最も早い活動の日付」。既存日付より後の報告では動かない
+  it("既に milestones.proposalDate が設定済みなら、それより後の報告で上書きしない", async () => {
     const s = useAppStore.getState();
     // proposalDate が既にある案件
     const opp = s.opportunities.find((o) => o.milestones?.proposalDate != null);
     expect(opp).toBeDefined();
 
     const existingDate = opp!.milestones!.proposalDate!;
-    const reportDate = "2026-08-07";
+    const reportDate = "2099-08-07";
 
     const created = s.addOppActivityReport({
       opportunityId: opp!.id,

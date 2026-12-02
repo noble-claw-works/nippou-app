@@ -79,7 +79,7 @@ export function ReportForm({
       <div className="px-4 py-3">
         <label className="text-sm font-medium text-gray-600 block mb-2 flex items-center gap-1.5">
           <CheckSquare className="w-4 h-4" />
-          局面到達（今日達成した節目）
+          この活動で達成した節目
         </label>
         <div className="space-y-1.5">
           {MILESTONE_ITEMS.map((item) => (

@@ -1,9 +1,9 @@
 // =====================================================
 // OpportunityReportPage — 商談活動報告入力ページ
 // ADR-B4 v2 要件6 + 要件9
-// /opportunities/:id/report
+// /opportunities/:id/report（新規） /opportunities/:id/reports/:reportId（既存の報告を編集・W6）
 // =====================================================
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { format } from "date-fns";
 import { ArrowLeft, Save } from "lucide-react";
@@ -12,14 +12,22 @@ import { useAppStore } from "../store";
 import type { OpportunityActivityReport } from "../types";
 import { ReportForm } from "./opportunityReport/ReportForm";
 import { PastReportsList } from "./opportunityReport/PastReportsList";
-import { initForm, milestoneCheckWarning } from "./opportunityReport/helpers";
+import {
+  defaultReportDate,
+  initForm,
+  milestoneCheckWarning,
+} from "./opportunityReport/helpers";
+import { useLeaveGuard } from "./NewOpportunityPage/useLeaveGuard";
 import { MILESTONE_ITEMS } from "./opportunityReport/constants";
 import { STAGE_META } from "../components/opportunity/stageMeta";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import type { FormState } from "./opportunityReport/types";
 
 export function OpportunityReportPage() {
-  const { id: opportunityId } = useParams<{ id: string }>();
+  const { id: opportunityId, reportId } = useParams<{
+    id: string;
+    reportId?: string;
+  }>();
   const navigate = useNavigate();
   const today = format(new Date(), "yyyy-MM-dd");
 
@@ -46,14 +54,43 @@ export function OpportunityReportPage() {
   );
 
   const opp = opportunities.find((o) => o.id === opportunityId);
-  const existingReport = opportunityId
-    ? getOppActivityReport(opportunityId, today, currentUserId)
+  // W6 ③: 報告日の既定 = 次回アポ日が今日以前ならその日、なければ今日
+  const initialDate = defaultReportDate(opp, today);
+  // W6 A: reportId 指定時はその報告を編集。無ければ既定日の自分の報告（あれば上書き編集）
+  const editingReport = reportId
+    ? oppActivityReports.find(
+        (r) => r.id === reportId && r.opportunityId === opportunityId,
+      )
     : undefined;
+  const existingReport =
+    editingReport ??
+    (opportunityId && !reportId
+      ? getOppActivityReport(opportunityId, initialDate, currentUserId)
+      : undefined);
 
   const [form, setForm] = useState<FormState>(() =>
-    initForm(today, existingReport),
+    initForm(initialDate, existingReport),
   );
+  const initialFormRef = useRef(form);
+  const savedRef = useRef(false);
   const [saving, setSaving] = useState(false);
+
+  // W6 A: 離脱確認を他フォーム（新規案件）と揃える
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const [leaveTarget, setLeaveTarget] = useState<string | null>(null);
+  const hasUnsaved = () =>
+    !savedRef.current &&
+    JSON.stringify(form) !== JSON.stringify(initialFormRef.current);
+  const guard = useLeaveGuard(hasUnsaved, (to) => {
+    setLeaveTarget(to);
+    setLeaveConfirmOpen(true);
+  });
+  const requestLeave = () => {
+    if (hasUnsaved()) {
+      setLeaveTarget(null);
+      setLeaveConfirmOpen(true);
+    } else guard.goBack();
+  };
 
   const setField = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -115,21 +152,31 @@ export function OpportunityReportPage() {
         : undefined,
     };
 
-    const existing = getOppActivityReport(
-      opportunityId!,
-      form.reportDate,
-      currentUserId,
-    );
+    const existing =
+      editingReport ??
+      getOppActivityReport(opportunityId!, form.reportDate, currentUserId);
     let savedId: string;
+    // W6 Q1: 編集前の日付・節目。由来の日付を付け替え/消去するために渡す
+    const previous = existing
+      ? {
+          reportDate: existing.reportDate,
+          reachedMilestones: existing.reachedMilestones,
+        }
+      : undefined;
     if (existing) {
-      updateOppActivityReport(existing.id, reportData);
+      updateOppActivityReport(existing.id, {
+        ...reportData,
+        // 他の担当者の報告を直す時は担当者を書き換えない
+        userId: existing.userId,
+        reachedMilestones: reportData.reachedMilestones ?? {},
+      });
       savedId = existing.id;
     } else {
       const created = addOppActivityReport(reportData);
       savedId = created.id;
     }
 
-    const result = syncOppReportToNippou(savedId);
+    const result = syncOppReportToNippou(savedId, { previous });
     setSaving(false);
     const stageLabel = result?.stageChange
       ? STAGE_META[result.stageChange.to]?.label ?? result.stageChange.to
@@ -140,7 +187,8 @@ export function OpportunityReportPage() {
         ? `報告を保存し、案件を「${stageLabel}」に進めました。日報にも反映しました`
         : "報告を保存しました。日報にも反映しました（ステージの変更はありません）",
     });
-    navigate(`/opportunities/${opportunityId}`);
+    savedRef.current = true;
+    guard.leaveTo(() => navigate(`/opportunities/${opportunityId}`));
   };
 
   if (!opp || !opportunityId) {
@@ -169,7 +217,7 @@ export function OpportunityReportPage() {
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
       <div className="flex items-center gap-3">
         <button
-          onClick={() => navigate(-1)}
+          onClick={requestLeave}
           className="p-2 rounded-lg hover:bg-gray-100 text-gray-500"
           aria-label="戻る"
         >
@@ -177,13 +225,29 @@ export function OpportunityReportPage() {
         </button>
         <div>
           <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
-            商談活動報告
+            {editingReport ? "商談活動報告（編集）" : "活動を記録"}
           </p>
           <h1 className="text-lg font-semibold text-gray-900 leading-tight">
             {opp.title}
           </h1>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={leaveConfirmOpen}
+        title="入力を破棄しますか？"
+        message="入力中の内容は保存されません"
+        confirmLabel="破棄して戻る"
+        confirmVariant="danger"
+        onConfirm={() => {
+          setLeaveConfirmOpen(false);
+          if (leaveTarget) {
+            const to = leaveTarget;
+            guard.leaveTo(() => navigate(to));
+          } else guard.goBack();
+        }}
+        onClose={() => setLeaveConfirmOpen(false)}
+      />
 
       <ConfirmDialog
         open={!!pendingMilestone}
