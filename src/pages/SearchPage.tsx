@@ -24,16 +24,16 @@ function parseStatusFilter(raw: string | null): ReportStatus[] {
   return parts.length > 0 ? parts : ALL_STATUSES;
 }
 
-// W6j (r11o): 検索画面のままヘッダーから再検索すると URL だけ変わり、入力欄・結果が前回のまま残っていた。
-// URL の q・tab が変わったら画面の状態を作り直す。
-export function SearchPage() {
-  const [searchParams] = useSearchParams();
-  return <SearchPageInner key={`${searchParams.get('q') ?? ''}|${searchParams.get('tab') ?? ''}`} />;
-}
+type SearchTab = 'reports' | 'opportunities' | 'customers';
+const parseTab = (raw: string | null): SearchTab =>
+  raw === 'opportunities' || raw === 'customers' ? raw : 'reports';
 
-function SearchPageInner() {
+// W6j (r11o): 検索画面のままヘッダーから再検索すると URL だけ変わり、入力欄・結果が前回のまま残っていた。
+// W6k (r11q F-1/F-2): URL を正とする。ページ内の検索・タブ切替も URL の q・tab に書き戻し、
+// URL の q・tab が外から変わったら入力欄・タブを合わせる（期間・状態などの絞り込みは保持）。
+export function SearchPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const initialStatuses = parseStatusFilter(searchParams.get('status'));
   const autoSearch = searchParams.get('auto') === '1';
   const { reports, users, customers, currentRole, currentUserId } = useAppStore();
@@ -41,9 +41,7 @@ function SearchPageInner() {
   const [query, setQuery] = useState(initialQuery);
   // H4: ヘッダー検索から来た場合は入力値を引き継ぎ、日報/案件/顧客をタブで切替
   const tabParam = searchParams.get('tab');
-  const [tab, setTab] = useState<'reports' | 'opportunities' | 'customers'>(
-    tabParam === 'opportunities' || tabParam === 'customers' ? tabParam : 'reports',
-  );
+  const [tab, setTab] = useState<SearchTab>(parseTab(tabParam));
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [selectedStatuses, setSelectedStatuses] = useState<ReportStatus[]>(initialStatuses);
@@ -51,6 +49,29 @@ function SearchPageInner() {
   // MGR-2: URL クエリで ?status=submitted&auto=1 が渡されたら初期検索を実行して一覧を表示
   // autoSearch は初期レンダリング時にマウント旹式で設定されるため、初期値に直接使用する。
   const [searched, setSearched] = useState(autoSearch || initialQuery !== '');
+
+  // URL の q・tab が変わったら（ヘッダーからの再検索・戻る/進む）入力欄・タブ・結果を合わせる
+  // （React 推奨の「描画中に前回値と比べて state を合わせる」方式。effect は使わない）
+  const qParam = searchParams.get('q') ?? '';
+  const urlKey = `${qParam}|${tabParam ?? ''}`;
+  const [prevUrlKey, setPrevUrlKey] = useState(urlKey);
+  if (prevUrlKey !== urlKey) {
+    setPrevUrlKey(urlKey);
+    setQuery(qParam);
+    setTab(parseTab(tabParam));
+    if (qParam !== '') setSearched(true);
+  }
+
+  const updateUrl = (next: { q?: string; tab?: SearchTab }, replace: boolean) => {
+    setSearchParams(prev => {
+      const sp = new URLSearchParams(prev);
+      if (next.q !== undefined) { if (next.q) sp.set('q', next.q); else sp.delete('q'); }
+      if (next.tab !== undefined) { if (next.tab === 'reports') sp.delete('tab'); else sp.set('tab', next.tab); }
+      return sp;
+    }, { replace });
+  };
+  const runSearch = () => { setSearched(true); updateUrl({ q: query.trim() }, false); };
+  const changeTab = (k: SearchTab) => { setTab(k); updateUrl({ tab: k }, true); };
 
   const toggleStatus = (s: ReportStatus) => {
     setSelectedStatuses(prev =>
@@ -95,7 +116,7 @@ function SearchPageInner() {
       <h1 className="text-lg font-bold text-gray-900 mb-3">🔍 検索</h1>
       <div role="tablist" className="flex gap-2 mb-3">
         {([['reports', '日報'], ['opportunities', '案件'], ['customers', '顧客（世帯）']] as const).map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => changeTab(k)}
             className={`px-3 py-1.5 text-sm rounded-full border ${tab === k ? 'bg-blue-600 border-blue-600 text-white' : 'border-gray-300 text-gray-600'}`}>
             {label}
           </button>
@@ -110,12 +131,12 @@ function SearchPageInner() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text" value={query} onChange={e => setQuery(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && setSearched(true)}
+              onKeyDown={e => { if (e.key === 'Enter') runSearch(); }}
               placeholder="キーワードで検索..."
               className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
-          <button onClick={() => setSearched(true)}
+          <button onClick={runSearch}
             className="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700">
             検索
           </button>
@@ -158,7 +179,7 @@ function SearchPageInner() {
           </select>
         )}
         <div className="flex justify-end mt-2">
-          <button onClick={() => { setQuery(''); setDateFrom(''); setDateTo(''); setAuthorId(''); setSelectedStatuses(['planning','in_progress','submitted','confirmed']); setSearched(false); }}
+          <button onClick={() => { setQuery(''); setDateFrom(''); setDateTo(''); setAuthorId(''); setSelectedStatuses(['planning','in_progress','submitted','confirmed']); setSearched(false); updateUrl({ q: '' }, true); }}
             className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1">
             <X className="w-3 h-3" /> リセット
           </button>
