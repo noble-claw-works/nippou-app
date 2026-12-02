@@ -71,6 +71,12 @@ export function OpportunityReportPage() {
   const [form, setForm] = useState<FormState>(() =>
     initForm(initialDate, existingReport),
   );
+  // W6g: 見出しと「同じ日の記録」案内は、いま選んでいる報告日で判定する（保存先の判定と同じ）
+  const targetReport =
+    editingReport ??
+    (opportunityId && form.reportDate
+      ? getOppActivityReport(opportunityId, form.reportDate, currentUserId)
+      : undefined);
   const initialFormRef = useRef(form);
   const savedRef = useRef(false);
   const [saving, setSaving] = useState(false);
@@ -225,12 +231,12 @@ export function OpportunityReportPage() {
         </button>
         <div>
           <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">
-            {existingReport ? "商談活動報告（編集）" : "活動を記録"}
+            {targetReport ? "商談活動報告（編集）" : "活動を記録"}
           </p>
           <h1 className="text-lg font-semibold text-gray-900 leading-tight">
             {opp.title}
           </h1>
-          {existingReport && !editingReport && (
+          {targetReport && !editingReport && (
             <p
               className="mt-1 text-xs text-amber-700"
               data-testid="same-day-report-notice"
