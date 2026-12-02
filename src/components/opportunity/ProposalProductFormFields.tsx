@@ -8,6 +8,7 @@ import { insurerKindForCategory } from '../../utils/insurerMatch';
 import { InsurerSelect } from '../common/InsurerSelect';
 import { ChannelSelect } from '../../pages/HouseholdBatchEntryPage/ChannelSelect';
 import { ProposalPremiumFields } from './ProposalPremiumFields';
+import { collectContractorIds } from '../../utils/householdContractors';
 import {
   PAYMENT_MODE_LABELS,
   PRODUCT_CATEGORY_LABELS,
@@ -16,8 +17,6 @@ import {
   type ProposalProductErrors,
 } from './proposalProductMeta';
 
-const isContractorPerson = (p: Person): boolean =>
-  (p as Person & { isContractor?: boolean }).isContractor === true;
 
 interface Props {
   value: ProposalProductDraft;
@@ -30,11 +29,14 @@ interface Props {
 }
 
 export function ProposalProductFormFields({ value, onChange, errors, householdId }: Props) {
-  const { getPersonsByHousehold, customers } = useAppStore();
+  const { getPersonsByHousehold, customers, opportunities } = useAppStore();
   const persons: Person[] = getPersonsByHousehold(householdId);
   // W6g (r11j 016-d): 選択肢にも世帯主を示す（世帯員パネルの「世帯主」バッジと揃える）
   const headPersonId = customers.find(c => c.id === householdId)?.headPersonId;
   const headTag = (p: Person) => (p.id === headPersonId ? '（世帯主）' : '');
+  // W6i (r11m): 「（契約者）」は世帯員パネルの「契約者」バッジと同じ条件（フラグ or 商品・契約で契約者に指定済み）
+  const derivedContractorIds = collectContractorIds(opportunities, householdId);
+  const isContractorPerson = (p: Person): boolean => p.isContractor === true || derivedContractorIds.has(p.id);
   const form = value;
   const set = onChange;
 

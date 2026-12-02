@@ -33,7 +33,10 @@ export function SearchPage() {
   const initialQuery = searchParams.get('q') ?? '';
   const [query, setQuery] = useState(initialQuery);
   // H4: ヘッダー検索から来た場合は入力値を引き継ぎ、日報/案件/顧客をタブで切替
-  const [tab, setTab] = useState<'reports' | 'opportunities' | 'customers'>('reports');
+  const tabParam = searchParams.get('tab');
+  const [tab, setTab] = useState<'reports' | 'opportunities' | 'customers'>(
+    tabParam === 'opportunities' || tabParam === 'customers' ? tabParam : 'reports',
+  );
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [selectedStatuses, setSelectedStatuses] = useState<ReportStatus[]>(initialStatuses);

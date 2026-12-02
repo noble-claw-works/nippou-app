@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, type ReactNode } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Home,
   Search,
@@ -114,6 +114,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [headerQuery, setHeaderQuery] = useState("");
   const headerInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const user = useAppStore((s) =>
     s.users.find((u) => u.id === s.currentUserId),
   );
@@ -203,7 +204,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               e.preventDefault();
               const q = headerQuery.trim();
               if (q) {
-                navigate(`/search?q=${encodeURIComponent(q)}`);
+                // W6i (r11m d): 商談一覧から検索したときは「案件」タブで開く
+                const tabParam = location.pathname.startsWith("/opportunities") ? "&tab=opportunities" : "";
+                navigate(`/search?q=${encodeURIComponent(q)}${tabParam}`);
               } else {
                 navigate("/search");
               }
@@ -218,7 +221,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 type="search"
                 value={headerQuery}
                 onChange={(e) => setHeaderQuery(e.target.value)}
-                placeholder="検索..."
+                aria-label="日報・案件・顧客を検索"
+                placeholder="日報・案件・顧客を検索（Enter）"
                 className="w-full pl-8 pr-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-blue-400 placeholder:text-gray-400"
               />
             </div>
