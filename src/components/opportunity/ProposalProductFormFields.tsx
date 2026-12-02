@@ -30,8 +30,11 @@ interface Props {
 }
 
 export function ProposalProductFormFields({ value, onChange, errors, householdId }: Props) {
-  const { getPersonsByHousehold } = useAppStore();
+  const { getPersonsByHousehold, customers } = useAppStore();
   const persons: Person[] = getPersonsByHousehold(householdId);
+  // W6g (r11j 016-d): 選択肢にも世帯主を示す（世帯員パネルの「世帯主」バッジと揃える）
+  const headPersonId = customers.find(c => c.id === householdId)?.headPersonId;
+  const headTag = (p: Person) => (p.id === headPersonId ? '（世帯主）' : '');
   const form = value;
   const set = onChange;
 
@@ -97,7 +100,7 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
       >
         <option value="">（未選択）</option>
         {persons.map(p => (
-          <option key={p.id} value={p.id}>{p.name}</option>
+          <option key={p.id} value={p.id}>{p.name}{headTag(p)}</option>
         ))}
       </select>
     </div>
@@ -117,7 +120,7 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
         <option value="">（選択してください）</option>
         {/* G6: 契約者フラグの人を先頭に */}
         {[...persons].sort((x, y) => Number(isContractorPerson(y)) - Number(isContractorPerson(x))).map(p => (
-          <option key={p.id} value={p.id}>{p.name}{isContractorPerson(p) ? '（契約者）' : ''}</option>
+          <option key={p.id} value={p.id}>{p.name}{headTag(p)}{isContractorPerson(p) ? '（契約者）' : ''}</option>
         ))}
       </select>
       {errors.contractorPersonId && <p className="text-xs text-red-500 mt-1">{errors.contractorPersonId}</p>}
