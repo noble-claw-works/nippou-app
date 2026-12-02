@@ -219,7 +219,7 @@ export function OpportunityDetailPage() {
                     title={
                       canQuickIssue(opp) ? undefined : QUICK_ISSUE_NO_PRODUCT_HINT
                     }
-                    className="flex items-center gap-1 px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
+                    className="flex items-center gap-1 px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg cursor-pointer hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
                   >
                     🎉 契約発行（受注）
                   </button>
