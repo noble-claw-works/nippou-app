@@ -20,7 +20,11 @@ import { ProposalsTab } from "./OpportunityDetailPage/ProposalsTab";
 import { IssuedPoliciesTab } from "./OpportunityDetailPage/IssuedPoliciesTab";
 import { ActivityTimeline } from "./OpportunityDetailPage/ActivityTimeline";
 import { collectOpportunityActivities } from "../utils/opportunityActivities";
-import { canQuickIssue } from "./OpportunityDetailPage/canQuickIssue";
+import {
+  canQuickIssue,
+  showQuickIssue as isQuickIssueStage,
+  QUICK_ISSUE_NO_PRODUCT_HINT,
+} from "./OpportunityDetailPage/canQuickIssue";
 import { isNextActionOverdue, OVERDUE_CLASS } from "../utils/nextActionOverdue";
 
 // ④: タスクタブを外したタブ定義
@@ -207,14 +211,25 @@ export function OpportunityDetailPage() {
               >
                 {editingStage ? "キャンセル" : "ステージを変更"}
               </button>
-              {canQuickIssue(opp) && (
+              {isQuickIssueStage(opp) && (
+                <span className="flex items-center gap-2">
                   <button
                     onClick={() => setShowQuickIssue(true)}
-                    className="flex items-center gap-1 px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700"
+                    disabled={!canQuickIssue(opp)}
+                    title={
+                      canQuickIssue(opp) ? undefined : QUICK_ISSUE_NO_PRODUCT_HINT
+                    }
+                    className="flex items-center gap-1 px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
                   >
                     🎉 契約発行（受注）
                   </button>
-                )}
+                  {!canQuickIssue(opp) && (
+                    <span className="text-xs text-gray-600">
+                      {QUICK_ISSUE_NO_PRODUCT_HINT}
+                    </span>
+                  )}
+                </span>
+              )}
               {opp.nextAction && (
                 <span
                   className={`text-sm ${isNextActionOverdue(opp.nextActionDate) ? OVERDUE_CLASS : "text-gray-500"}`}

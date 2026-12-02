@@ -10,7 +10,7 @@ import { recomputeMilestonesFromReports } from "../utils/reportMilestoneDates";
 import { StageDatesPanel } from "../components/opportunity/StageDatesPanel";
 import { ActivityTimeline } from "../pages/OpportunityDetailPage/ActivityTimeline";
 import { BlockModal, type BlockModalState } from "../components/today/BlockModal";
-import { canQuickIssue } from "../pages/OpportunityDetailPage/canQuickIssue";
+import { canQuickIssue, showQuickIssue } from "../pages/OpportunityDetailPage/canQuickIssue";
 import { defaultReportDate } from "../pages/opportunityReport/helpers";
 import type { Opportunity, OpportunityActivityReport } from "../types";
 
@@ -203,6 +203,14 @@ describe("W6 ⑥: 契約発行ボタンは契約予定/契約のときだけ", (
     expect(canQuickIssue(with_("contract_pending"))).toBe(true);
     expect(canQuickIssue(with_("contract"))).toBe(true);
     expect(canQuickIssue(with_("contract", []))).toBe(false);
+  });
+  it("契約予定・契約では商品0件でもボタンは出る（押せない）（r11b B5）", () => {
+    expect(showQuickIssue(with_("contract_pending", []))).toBe(true);
+    expect(showQuickIssue(with_("contract", []))).toBe(true);
+    expect(canQuickIssue(with_("contract_pending", []))).toBe(false);
+    expect(showQuickIssue(with_("proposed", []))).toBe(false);
+    expect(showQuickIssue(with_("first_consult"))).toBe(false);
+    expect(showQuickIssue(with_("issued"))).toBe(false);
   });
   it("発行済・失注では出ない", () => {
     expect(canQuickIssue(with_("issued"))).toBe(false);
