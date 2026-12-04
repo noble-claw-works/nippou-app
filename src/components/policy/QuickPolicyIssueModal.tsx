@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { X, CheckCircle } from 'lucide-react';
 import { useAppStore } from '../../store';
 import type { Opportunity } from '../../types';
@@ -101,15 +101,36 @@ export function QuickPolicyIssueModal({ opportunity, onClose, onIssued }: Props)
     }
   };
 
+  // R4 / 朱雀 r12z S3: Esc で閉じる。onClose は参照が毎回変わるため ref 経由（Modal.tsx と同じ型）。
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current();
+    };
+    document.addEventListener('keydown', handler);
+    // 開いた時の入力位置はキャンセルへ（誤って Enter で発行しないため）
+    cancelRef.current?.focus();
+    return () => document.removeEventListener('keydown', handler);
+  }, []);
+
   return (
     <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl w-full max-w-md shadow-xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quick-policy-issue-title"
+        className="bg-white rounded-2xl w-full max-w-md shadow-xl"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-          <h2 className="text-base font-semibold text-gray-900">
+          <h2 id="quick-policy-issue-title" className="text-base font-semibold text-gray-900">
             🎉 契約発行（受注）
           </h2>
-          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded-lg">
+          <button onClick={onClose} aria-label="閉じる" className="p-1 text-gray-400 hover:text-gray-600 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -197,6 +218,7 @@ export function QuickPolicyIssueModal({ opportunity, onClose, onIssued }: Props)
             {/* Footer */}
             <div className="flex gap-2 px-5 pb-5 pt-3 border-t border-gray-100">
               <button
+                ref={cancelRef}
                 onClick={onClose}
                 className="flex-1 py-2 text-sm text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50"
               >
