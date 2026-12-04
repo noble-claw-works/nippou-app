@@ -13,6 +13,7 @@ export function InsuranceProductsTab({ canEdit }: { canEdit: boolean }) {
     addInsuranceProduct,
     updateInsuranceProduct,
     setInsuranceProductActive,
+    addToast,
   } = useAppStore();
   const companies = [...insuranceCompanies].sort((a, b) => a.order - b.order);
   const [insurerId, setInsurerId] = useState("");
@@ -54,6 +55,9 @@ export function InsuranceProductsTab({ canEdit }: { canEdit: boolean }) {
 
   return (
     <div className="space-y-4" data-testid="insurance-products-tab">
+      <p className="text-xs text-gray-500">
+        無効にした商品は候補に出ません。データは残り、いつでも有効に戻せます。
+      </p>
       <p className="text-xs text-gray-500">
         提案商品の「商品名」入力で、保険会社を選ぶと候補に出る商品です。現在は仮データです（正式リストは確定後に差し替え）。
       </p>
@@ -137,7 +141,11 @@ export function InsuranceProductsTab({ canEdit }: { canEdit: boolean }) {
         </thead>
         <tbody>
           {rows.map((p) => (
-            <tr key={p.id} className="border-b last:border-0">
+            <tr
+              key={p.id}
+              className={"border-b last:border-0" + (p.isActive ? "" : " bg-gray-50 text-gray-400")}
+              data-inactive={p.isActive ? undefined : "true"}
+            >
               <td className="p-2 whitespace-nowrap">{companyName(p.insurerId)}</td>
               <td className="p-2">
                 {canEdit ? (
@@ -185,8 +193,24 @@ export function InsuranceProductsTab({ canEdit }: { canEdit: boolean }) {
                   aria-label={`${p.name} 有効`}
                   checked={p.isActive}
                   disabled={!canEdit}
-                  onChange={(e) => setInsuranceProductActive(p.id, e.target.checked)}
+                  onChange={(e) => {
+                    setInsuranceProductActive(p.id, e.target.checked);
+                    addToast({
+                      type: "success",
+                      message: e.target.checked
+                        ? p.name + "を有効にしました。案件の商品名の候補に出るようになります"
+                        : p.name + "を無効にしました。案件の商品名の候補に出なくなります",
+                    });
+                  }}
                 />
+                {!p.isActive && (
+                  <span
+                    data-testid="inactive-badge"
+                    className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-gray-200 text-gray-600"
+                  >
+                    無効
+                  </span>
+                )}
               </td>
             </tr>
           ))}

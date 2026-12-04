@@ -192,6 +192,6 @@ describe('ページ結線（3ペイン）', () => {
     expect(screen.getByText('世帯を切り替えますか？')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '切り替える' }));
     expect(container.querySelector(`[data-household-id="${act2[1].id}"]`)!.getAttribute('aria-pressed')).toBe('true');
-    expect((screen.getByLabelText(/案件名/) as HTMLInputElement).value).toMatch(/保険見直し$/); // W7: 新世帯の自動案件名
+    expect((screen.getByLabelText(/案件名/) as HTMLInputElement).value).toBe('x'); // W10b: 手入力した案件名は世帯切替でも保持
   });
 });

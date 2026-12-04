@@ -256,7 +256,7 @@ export function PoliciesPane({ householdId, householdName, selectedPersonId = 'a
                 ? persons.find(p => p.id === opp.contractorPersonId) : undefined;
               const contractorName = contractorDisplayName(product, persons)
                 || (contractorPerson?.name
-                  ?? (opp?.contractorPersonId ? '未設定' : hPersons.find(p => p.relation === 'head')?.name ?? '未設定'));
+                  ?? '未設定');
               return (
                 <li key={product.id} className="px-3 py-2.5 hover:bg-gray-50">
                   {isEditing ? (

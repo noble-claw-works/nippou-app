@@ -205,6 +205,7 @@ export function OpportunitiesPage() {
                 key={opp.id}
                 opp={opp}
                 users={users}
+                persons={persons}
                 getContractorName={getContractorName}
                 onNavigate={(id) => navigate(`/opportunities/${id}`)}
                 onToggleTask={(oppId, taskId, done) =>

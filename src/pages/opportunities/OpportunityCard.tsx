@@ -4,7 +4,7 @@ import type { Opportunity, User } from "../../types";
 import { tabOf, TAB_META, effectiveExpectedCloseDate } from "../../utils/opportunityStage";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { TaskListPreview } from "./TaskListPreview";
-import { opportunityContractorId } from "../../utils/opportunityContractor";
+import { opportunityContractorId, opportunityPartySummary } from "../../utils/opportunityContractor";
 import {
   isNextActionOverdue,
   OVERDUE_CLASS,
@@ -13,6 +13,7 @@ import {
 interface OpportunityCardProps {
   opp: Opportunity;
   users?: User[];
+  persons?: ReadonlyArray<{ id: string; name: string }>;
   getContractorName: (id: string | undefined, opp?: Pick<Opportunity, "contractorPersonId" | "proposalProducts">) => string;
   onNavigate: (id: string) => void;
   onToggleTask?: (oppId: string, taskId: string, done: boolean) => void;
@@ -32,12 +33,14 @@ const STAGE_BADGE_COLORS: Record<string, string> = {
 export function OpportunityCard({
   opp,
   users,
+  persons = [],
   getContractorName,
   onNavigate,
   onToggleTask,
 }: OpportunityCardProps) {
   const [tasksOpen, setTasksOpen] = useState(false);
 
+  const party = opportunityPartySummary(opp, persons);
   const tasks = opp.tasks ?? [];
   const pendingCount = tasks.filter((t) => !t.done).length;
 
@@ -125,8 +128,16 @@ export function OpportunityCard({
           <div className="flex items-center gap-1 truncate">
             <span className="text-gray-400 shrink-0">契約者:</span>
             <span className="truncate text-gray-700">
-              {getContractorName(opportunityContractorId(opp), opp) || "—"}
+              {party.contractor || getContractorName(opportunityContractorId(opp), opp) || "—"}
             </span>
+          </div>
+          <div className="flex items-center gap-1 truncate" data-testid="opp-card-insured">
+            <span className="text-gray-400 shrink-0">被保険者:</span>
+            <span className="truncate text-gray-700">{party.insured || "—"}</span>
+          </div>
+          <div className="flex items-center gap-1 truncate" data-testid="opp-card-product">
+            <span className="text-gray-400 shrink-0">商品:</span>
+            <span className="truncate text-gray-700">{party.product || "—"}</span>
           </div>
           {/* 期日 */}
           <div className="flex items-center gap-1 truncate">

@@ -70,6 +70,12 @@ export function applyAutoTitle(d: OpportunityDraft, householdName: string | unde
   return d.title === next ? d : { ...d, title: next };
 }
 
+/** W10b: 世帯切替で下書きを初期化する時、手入力した案件名（titleTouched）は残す */
+export function resetDraftKeepingTitle(prev: OpportunityDraft, ownerId: string): OpportunityDraft {
+  const initial = makeInitialDraft(ownerId);
+  return prev.titleTouched ? { ...initial, title: prev.title, titleTouched: true } : initial;
+}
+
 /** 世帯の channelId を既定値として下書きに入れる（手動変更済みなら据え置き・同値なら同一参照） */
 export function applyHouseholdChannelDefault(
   d: OpportunityDraft,

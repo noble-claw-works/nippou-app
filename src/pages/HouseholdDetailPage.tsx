@@ -168,6 +168,7 @@ export function HouseholdDetailPage() {
 
           <PoliciesSection
             householdId={customerId!}
+            persons={householdPersons}
             activePolicies={activePolicies}
             closedPolicies={closedPolicies}
             onAddPolicy={() => setShowAddPolicy(true)}

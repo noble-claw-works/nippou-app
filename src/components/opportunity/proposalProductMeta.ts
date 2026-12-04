@@ -142,9 +142,11 @@ export function validateProposalProduct(
 
 /** 提案商品の契約者: 商品に無ければ案件の契約者を継承 */
 export function effectiveContractorId(
-  p: { contractorPersonId?: string },
+  p: { contractorPersonId?: string; contractorExternal?: unknown },
   opp: { contractorPersonId?: string },
 ): string | undefined {
+  // W10b: 世帯外の契約者は Person.id を持たない。案件の契約者へ継承しない
+  if (p.contractorExternal) return undefined;
   return p.contractorPersonId || opp.contractorPersonId || undefined;
 }
 

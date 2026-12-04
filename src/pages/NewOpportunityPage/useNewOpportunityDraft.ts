@@ -2,7 +2,7 @@
 // ② 案件ペインと ③ 提案商品ペインが同じ下書きを読み書きする。11/08 指示書 design.md §5。
 
 import { useCallback, useMemo, useState } from 'react';
-import { makeInitialDraft, isDraftDirty, type OpportunityDraft } from './newOpportunityDraft';
+import { makeInitialDraft, resetDraftKeepingTitle, isDraftDirty, type OpportunityDraft } from './newOpportunityDraft';
 
 export function useNewOpportunityDraft(defaultOwnerId: string) {
   const [draft, setDraft] = useState<OpportunityDraft>(() => makeInitialDraft(defaultOwnerId));
@@ -19,7 +19,8 @@ export function useNewOpportunityDraft(defaultOwnerId: string) {
 
   /** 全項目を初期値（担当者=既定担当）に戻す。提案商品も 0 件になる */
   const reset = useCallback(() => {
-    setDraft(makeInitialDraft(defaultOwnerId));
+    // W10b: 手入力した案件名は世帯切替でも消さない
+    setDraft(prev => resetDraftKeepingTitle(prev, defaultOwnerId));
     setError('');
   }, [defaultOwnerId]);
 

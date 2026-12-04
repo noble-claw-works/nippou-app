@@ -1,5 +1,5 @@
 import { ActiveOpportunityNotice } from './ActiveOpportunityNotice';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChannelSelect } from '../../pages/HouseholdBatchEntryPage/ChannelSelect';
 import { X } from 'lucide-react';
 import type { OpportunityStage, ProductCategory, ProposalProduct, ConfidenceUnified } from '../../types';
@@ -56,6 +56,10 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
   const [confidence, setConfidence] = useState<ConfidenceUnified | ''>('');
   const [memo, setMemo] = useState('');
   const [error, setError] = useState('');
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) errorSummaryRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [error]);
 
   // W7: 案件名の自動入力（手入力後は上書きしない）
   const title = titleTouched ? manualTitle : autoTitle(householdName, categories);
@@ -299,6 +303,17 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
               onChange={e => setMemo(e.target.value)}
             />
           </div>
+        </div>
+
+        {/* W10b: 作成ボタンの近くにエラー要約 */}
+        <div
+          ref={errorSummaryRef}
+          role="alert"
+          aria-live="assertive"
+          data-testid="quick-opp-error-summary"
+          className={error ? 'mx-5 mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700' : 'sr-only'}
+        >
+          {error ? '作成できません: ' + error : ''}
         </div>
 
         {/* Footer */}

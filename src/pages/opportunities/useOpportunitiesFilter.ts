@@ -41,10 +41,12 @@ export function useOpportunitiesFilter({
       contractorPersonId: string | undefined,
       opp?: Pick<Opportunity, "contractorPersonId" | "proposalProducts">,
     ): string => {
-      const hit = contractorPersonId ? persons.find((p) => p.id === contractorPersonId)?.name : undefined;
-      if (hit) return hit;
-      // W10: 世帯外の契約者（Person なし）は提案商品の External から引く
-      return opp ? opportunityContractorName(opp, persons) : "";
+      // W10b: 案件があれば提案商品の契約者（世帯外含む）を優先して共通関数で解決する
+      if (opp) {
+        const n = opportunityContractorName(opp, persons);
+        if (n) return n;
+      }
+      return contractorPersonId ? persons.find((p) => p.id === contractorPersonId)?.name ?? "" : "";
     };
   }, [persons]);
 

@@ -29,14 +29,14 @@ export function backfillProposalContractors(
   let changed = false;
   const out = opps.map((o) => {
     const products = o.proposalProducts;
-    if (!products || !products.some((p) => !p.contractorPersonId)) return o;
+    if (!products || !products.some((p) => !p.contractorPersonId && !p.contractorExternal)) return o;
     const fallback = defaultContractorId(o, customers, persons);
     if (!fallback) return o;
     changed = true;
     return {
       ...o,
       proposalProducts: products.map((p) =>
-        p.contractorPersonId ? p : { ...p, contractorPersonId: fallback },
+        p.contractorPersonId || p.contractorExternal ? p : { ...p, contractorPersonId: fallback },
       ),
     };
   });

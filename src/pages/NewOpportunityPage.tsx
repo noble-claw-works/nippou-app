@@ -79,6 +79,13 @@ export function NewOpportunityPage() {
   // r6-2: 左メニューなど画面外のリンク・再読込・タブ閉じでも同じ条件で確認する
   const guard = useLeaveGuard(hasUnsaved, to => { setLeaveTarget(to); setLeaveConfirmOpen(true); });
 
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!error) return;
+    errorSummaryRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    document.getElementById('no-title')?.focus?.({ preventScroll: true });
+  }, [error]);
+
   const canSubmit = !!householdId && draft.title.trim() !== '' && !!draft.ownerId;
   // D-2: 提案商品フォームが開いたまま（未保存）なら確認してから作成する
   const pendingSaveRef = useRef<(() => ProposalProduct[] | null) | null>(null);
@@ -156,6 +163,16 @@ export function NewOpportunityPage() {
       </div>
 
       <div className="fixed lg:sticky bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 px-4 py-3 lg:mt-3 lg:px-0">
+        {/* W10b: 作成ボタンの近くにエラー要約（読み上げ・スクロール・案件名へフォーカス） */}
+        <div
+          ref={errorSummaryRef}
+          role="alert"
+          aria-live="assertive"
+          data-testid="create-error-summary"
+          className={error ? 'mb-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700' : 'sr-only'}
+        >
+          {error ? '作成できません: ' + error : ''}
+        </div>
         <div className="flex gap-2 justify-end">
           <button
             type="button"
@@ -195,7 +212,7 @@ export function NewOpportunityPage() {
       <ConfirmDialog
         open={selection.pendingId !== null}
         title="世帯を切り替えますか？"
-        message="入力中の案件と提案商品は消えます"
+        message="入力中の対象者・提案商品は消えます（手で入力した案件名は残ります）"
         confirmLabel="切り替える"
         confirmVariant="danger"
         onConfirm={handleConfirmSwitch}

@@ -7,6 +7,7 @@ import type { PolicyStatus, ProductCategory, Policy } from '../types';
 import { PolicyStatusBadge } from '../components/policy/PolicyStatusBadge';
 import { HouseholdAccordion } from '../components/ui/HouseholdAccordion';
 import { groupByHousehold } from '../utils/groupByHousehold';
+import { contractorDisplayName } from '../utils/proposalPartyName';
 
 
 const PRODUCT_CATEGORY_LABELS: Record<ProductCategory, string> = {
@@ -42,10 +43,8 @@ export function PoliciesPage() {
 
   // 契約者名を取得するヘルパー（ソート・表示共用）
   const getContractorName = useMemo(() => {
-    return (contractorPersonId: string): string => {
-      if (!contractorPersonId) return '';
-      return persons.find(p => p.id === contractorPersonId)?.name ?? '';
-    };
+    // W10b: 世帯外の契約者も共通関数で表示（Person.id のみ参照しない）
+    return (policy: Policy): string => contractorDisplayName(policy, persons);
   }, [persons]);
 
   // 世帯名を取得するヘルパー
@@ -88,8 +87,8 @@ export function PoliciesPage() {
     list = [...list].sort((a, b) => {
       let cmp: number;
       if (sortKey === 'contractor') {
-        const nameA = getContractorName(a.contractorPersonId);
-        const nameB = getContractorName(b.contractorPersonId);
+        const nameA = getContractorName(a);
+        const nameB = getContractorName(b);
         // 未設定は末尾
         if (!nameA && !nameB) cmp = 0;
         else if (!nameA) cmp = 1;
@@ -171,7 +170,7 @@ export function PoliciesPage() {
     return (
       <tr key={policy.id} className="hover:bg-gray-50 transition-colors">
         <td className="px-4 py-3 text-gray-700 pl-8">
-          {getContractorName(policy.contractorPersonId) || <span className="text-gray-300">契約者未設定</span>}
+          {getContractorName(policy) || <span className="text-gray-300">契約者未設定</span>}
         </td>
         <td className="px-3 py-3">
           <Link

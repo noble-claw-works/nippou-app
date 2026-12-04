@@ -45,3 +45,16 @@ export function insuredDisplayName(
 ): string {
   return resolvePartyName(x.insuredPersonId, x.insuredExternal, persons);
 }
+
+/** W10b: 契約(Policy)の被保険者表示。insuredPersonIds（複数）+ 世帯外 insuredExternal。未設定は "" */
+export function policyInsuredDisplayName(
+  x: { insuredPersonIds?: string[]; insuredExternal?: ExternalParty },
+  persons: ReadonlyArray<{ id: string; name: string }>,
+): string {
+  const names = (x.insuredPersonIds ?? [])
+    .map((id) => persons.find((p) => p.id === id)?.name ?? "")
+    .filter(Boolean);
+  const ext = externalPartyLabel(x.insuredExternal);
+  if (ext) names.push(ext);
+  return names.join("、");
+}

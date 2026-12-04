@@ -4,7 +4,7 @@ import { useAppStore } from '../../store';
 import type { Opportunity } from '../../types';
 import { uid } from '../../store/_internal/constants';
 import { projectReflectedPolicies } from '../../utils/reflectionPolicyFactory';
-import { insuredDisplayName } from '../../utils/proposalPartyName';
+import { contractorDisplayName, insuredDisplayName } from '../../utils/proposalPartyName';
 import { ReflectionBeforeAfter } from './ReflectionBeforeAfter';
 
 const PRODUCT_CATEGORY_LABELS: Record<string, string> = {
@@ -88,7 +88,7 @@ export function QuickPolicyIssueModal({ opportunity, onClose, onIssued }: Props)
       onIssued?.(reflected.map((p) => p.id));
       addToast({
         type: 'success',
-        message: `${reflected.length}件の契約へ反映しました (ステータス: 申込中)`,
+        message: `${reflected.length}件の契約を「申込中」で登録し、案件を「成立」にしました`,
       });
       setStep('done');
     } catch (e) {
@@ -99,10 +99,6 @@ export function QuickPolicyIssueModal({ opportunity, onClose, onIssued }: Props)
           : '反映処理に失敗しました。内容を確認して再度お試しください。';
       addToast({ type: 'error', message: msg });
     }
-  };
-
-  const getPersonName = (personId: string) => {
-    return persons.find(p => p.id === personId)?.name ?? personId;
   };
 
   return (
@@ -145,11 +141,12 @@ export function QuickPolicyIssueModal({ opportunity, onClose, onIssued }: Props)
                           <p className="text-xs text-gray-500 mt-0.5">
                             {pp.insurer} / {PRODUCT_CATEGORY_LABELS[pp.productCategory] ?? pp.productCategory}
                           </p>
-                          {(pp.insuredPersonId || pp.insuredExternal?.name) && (
-                            <p className="text-xs text-gray-500">
-                              被保険者: {pp.insuredPersonId ? getPersonName(pp.insuredPersonId) : insuredDisplayName(pp, persons)}
-                            </p>
-                          )}
+                          <p className="text-xs text-gray-500" data-testid="issue-contractor">
+                            契約者: {contractorDisplayName(pp, persons) || '未設定'}
+                          </p>
+                          <p className="text-xs text-gray-500" data-testid="issue-insured">
+                            被保険者: {insuredDisplayName(pp, persons) || '未設定'}
+                          </p>
                         </div>
                         <div className="text-right">
                           <p className="text-sm font-semibold text-gray-900">
@@ -184,7 +181,11 @@ export function QuickPolicyIssueModal({ opportunity, onClose, onIssued }: Props)
                 </div>
               )}
 
-              <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-xl">
+              <p className="mt-4 text-xs text-gray-700" data-testid="issue-status-note">
+                発行すると、この案件は「成立」になり、契約は「申込中」で登録されます。
+              </p>
+
+              <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-xl">
                 <p className="text-xs text-yellow-800">
                   ⚠️ 反映後のステータスは <strong>申込中</strong> です。
                   確定集計（総月払/年換算）には算入されません。

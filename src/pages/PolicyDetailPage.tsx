@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { contractorDisplayName } from "../utils/proposalPartyName";
+import { contractorDisplayName, policyInsuredDisplayName } from "../utils/proposalPartyName";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ChevronLeft, Edit2, Trash2 } from "lucide-react";
 import { useAppStore } from "../store";
@@ -161,7 +161,7 @@ export function PolicyDetailPage() {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="text-center">
             <p className="text-xs text-gray-500">月払</p>
             <p className="text-base font-bold text-gray-900">
@@ -174,6 +174,12 @@ export function PolicyDetailPage() {
             <p className="text-xs text-gray-500">契約者</p>
             <p className="text-sm font-semibold text-gray-800">
               {contractorLabel || "—"}
+            </p>
+          </div>
+          <div className="text-center" data-testid="policy-detail-insured">
+            <p className="text-xs text-gray-500">被保険者</p>
+            <p className="text-sm font-semibold text-gray-800">
+              {policyInsuredDisplayName(policy, persons) || "—"}
             </p>
           </div>
           <div className="text-center">

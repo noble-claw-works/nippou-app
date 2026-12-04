@@ -1,11 +1,13 @@
 import { useState } from "react";
 import type { Policy } from "../../types";
+import { contractorDisplayName, policyInsuredDisplayName } from "../../utils/proposalPartyName";
 import { PolicyStatusBadge } from "../../components/policy/PolicyStatusBadge";
 import { CoverageMatrix } from "../../components/policy/CoverageMatrix";
 import { ReflectionSourceBadge } from "../../components/policy/ReflectionSourceBadge";
 
 interface PoliciesSectionProps {
   householdId: string;
+  persons?: ReadonlyArray<{ id: string; name: string }>;
   activePolicies: Policy[];
   closedPolicies: Policy[];
   onAddPolicy: () => void;
@@ -15,6 +17,7 @@ interface PoliciesSectionProps {
 
 export function PoliciesSection({
   householdId,
+  persons = [],
   activePolicies,
   closedPolicies,
   onAddPolicy,
@@ -87,6 +90,10 @@ export function PoliciesSection({
                     {policy.productName}
                   </p>
                   <p className="text-xs text-gray-500">{policy.insurer}</p>
+                  <p className="text-xs text-gray-500" data-testid="policy-row-parties">
+                    契約者: {contractorDisplayName(policy, persons) || "未設定"} ／ 被保険者:{" "}
+                    {policyInsuredDisplayName(policy, persons) || "未設定"}
+                  </p>
                   {/* §T4-07: 商談由来の追加/変更バッジ・元商談リンク・旧値打消線 */}
                   <ReflectionSourceBadge policy={policy} />
                 </a>
