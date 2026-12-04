@@ -13,7 +13,7 @@ export {
 } from "./DragAndChip/constants";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
-export { minuteToY, yToMinute } from "./DragAndChip/helpers";
+export { minuteToY, yToMinute, visualRange } from "./DragAndChip/helpers";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 export type {

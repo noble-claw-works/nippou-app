@@ -1,8 +1,20 @@
 import type { BlockType } from "../../../types";
-import { DAY_START, HOUR_PX, SNAP, STORAGE_KEY } from "./constants";
+import { DAY_END, DAY_START, HOUR_PX, SNAP, STORAGE_KEY } from "./constants";
 
 export function minuteToY(min: number): number {
   return ((min - DAY_START) / 60) * HOUR_PX;
+}
+
+/**
+ * 描画用の範囲。表示枠(DAY_START〜DAY_END)の外の時刻(例: 深夜 02:53 のステージ変更)は
+ * 枠の外(上の案内カードの下など)に描かれて隠れるため、枠の端に寄せて描く。
+ * 表示する時刻の文字は元の値のまま(朱雀 r12k2 S2)。
+ */
+export function visualRange(startMin: number, endMin: number): { start: number; end: number } {
+  const lastStart = DAY_END - 30;
+  const start = Math.min(Math.max(startMin, DAY_START), lastStart);
+  const end = Math.min(Math.max(endMin, start), DAY_END);
+  return { start, end };
 }
 
 export function yToMinute(y: number, containerTop: number): number {

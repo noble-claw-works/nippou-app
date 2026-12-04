@@ -1,5 +1,5 @@
 import { BLOCK_COLORS, BLOCK_EMOJIS, BLOCK_LABELS } from "../../../utils";
-import { HOUR_PX, minuteToY } from "../../timeline/DragAndChip";
+import { HOUR_PX, minuteToY, visualRange } from "../../timeline/DragAndChip";
 import type { TimeBlock } from "../../../types";
 import { timeToMin } from "./helpers";
 
@@ -10,8 +10,10 @@ interface BlockBarProps {
 }
 
 export function BlockBar({ block, customerName, onSelect }: BlockBarProps) {
-  const startMin = timeToMin(block.startTime);
-  const endMin = timeToMin(block.endTime);
+  const { start: startMin, end: endMin } = visualRange(
+    timeToMin(block.startTime),
+    timeToMin(block.endTime),
+  );
   const top = minuteToY(startMin) + 8;
   const height = Math.max(((endMin - startMin) / 60) * HOUR_PX - 4, 24);
   const color = BLOCK_COLORS[block.type] ?? "bg-gray-100 border-gray-200";

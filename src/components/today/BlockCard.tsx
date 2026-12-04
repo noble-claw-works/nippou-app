@@ -1,6 +1,6 @@
 import { BLOCK_COLORS, BLOCK_EMOJIS, BLOCK_LABELS, minutesToTime } from '../../utils';
 import type { TimeBlock } from '../../types';
-import { HOUR_PX, minuteToY } from '../timeline/DragAndChip';
+import { HOUR_PX, minuteToY, visualRange } from '../timeline/DragAndChip';
 
 // ─── BlockCard Props ─────────────────────────────────────────────────────────
 export interface BlockCardProps {
@@ -24,8 +24,10 @@ export function BlockCard({
   col, showActualizeBtn,
   onDragStart, onClick, onActualize,
 }: BlockCardProps) {
-  const top = minuteToY(startMin) + 8;
-  const height = Math.max(((endMin - startMin) / 60) * HOUR_PX - 4, 24);
+  // 表示枠外の時刻は枠の端に寄せて描く(朱雀 r12k2 S2)。ドラッグ計算は元の値のまま。
+  const vr = visualRange(startMin, endMin);
+  const top = minuteToY(vr.start) + 8;
+  const height = Math.max(((vr.end - vr.start) / 60) * HOUR_PX - 4, 24);
   const colorClass = BLOCK_COLORS[block.type];
   const borderStyle = col === 'planned' ? 'border-dashed' : 'border-solid';
 
