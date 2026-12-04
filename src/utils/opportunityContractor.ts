@@ -46,6 +46,6 @@ export function opportunityContractorId(
 ): string | undefined {
   return (
     opp.contractorPersonId ??
-    (opp.proposalProducts ?? []).find((p) => p.contractorPersonId)?.contractorPersonId
+    (opp.proposalProducts ?? []).find((p) => p.contractorPersonId && !p.contractorExternal?.name?.trim())?.contractorPersonId
   );
 }

@@ -77,7 +77,7 @@ export function milestoneCheckWarning(
 ): string | null {
   const reachedDate = opp.milestones?.[MILESTONE_DATE_KEY[key]];
   if (reachedDate) {
-    return `「${label}」は ${reachedDate} に到達済みです。このまま再度チェックしますか？`;
+    return `「${label}」はすでに ${reachedDate} に到達済みです。この報告でもチェックすると、この活動に「到達」として記録されますが、案件の到達日は ${reachedDate} のまま変わりません。チェックしますか？`;
   }
   const cur = STAGE_RANK[opp.stage];
   if (cur !== undefined && MILESTONE_RANK[key] > cur) {

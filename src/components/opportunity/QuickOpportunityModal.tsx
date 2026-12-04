@@ -76,20 +76,21 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
   };
 
   const handleSubmit = () => {
-    if (!title.trim()) {
-      setError('案件名は必須です');
-      return;
-    }
-    if (!ownerId) {
-      setError('担当者は必須です');
-      return;
-    }
-    if (!confidence) {
-      setError('確度を選んでください');
-      return;
-    }
+    // W10c: 不足を全部列挙し、先頭の欄へフォーカスする
+    const issues: { field: string; message: string }[] = [];
+    if (!title.trim()) issues.push({ field: 'quick-opp-title', message: '案件名は必須です' });
+    if (!ownerId) issues.push({ field: 'quick-opp-owner', message: '担当者は必須です' });
+    if (!confidence) issues.push({ field: 'quick-opp-confidence', message: '確度を選んでください' });
     if (!channelId || (channelId === 'ch_other' && !channelOtherText?.trim())) {
-      setError('チャネルを選んでください');
+      issues.push({ field: 'quick-opp-channel', message: 'チャネルを選んでください' });
+    }
+    if (issues.length > 0) {
+      setError(issues.map(i => i.message).join('／'));
+      const el = document.getElementById(issues[0].field);
+      const target = el && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName)
+        ? el
+        : (el?.querySelector('select,input,button,textarea') as HTMLElement | null);
+      target?.focus?.({ preventScroll: true });
       return;
     }
     // 提案商品の productCategory を検討カテゴリに併存（重複排除）
@@ -153,6 +154,7 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
               className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                 error ? 'border-red-400' : 'border-gray-300'
               }`}
+              id="quick-opp-title"
               placeholder="例: 田中家 生命保険 見直し"
               value={title}
               onChange={e => { setTitle(e.target.value); setTitleTouched(e.target.value !== ''); setError(''); }}
@@ -168,6 +170,7 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
             </label>
             <select
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              id="quick-opp-owner"
               value={ownerId}
               onChange={e => { setOwnerId(e.target.value); setError(''); }}
             >
@@ -244,6 +247,7 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
             <label className="block text-sm font-medium text-gray-700 mb-1">確度 <span className="text-red-500">*</span></label>
             <select
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              id="quick-opp-confidence"
               value={confidence}
               onChange={e => setConfidence(e.target.value as ConfidenceUnified | '')}
             >
@@ -255,7 +259,7 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
           </div>
 
           {/* Channel */}
-          <div>
+          <div id="quick-opp-channel">
             <label className="block text-sm font-medium text-gray-700 mb-1">チャネル <span className="text-red-500">*</span></label>
             <ChannelSelect
               channelId={channelId || undefined}

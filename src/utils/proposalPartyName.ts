@@ -19,12 +19,18 @@ export function hasExternalParty(ext: ExternalParty | undefined | null): boolean
   return !!ext?.name?.trim();
 }
 
-/** personId か External から表示名を引く。External 優先（personId が空のとき）。解決できなければ "" */
+/**
+ * personId か External から表示名を引く。解決できなければ ""。
+ * W10c(R1): 世帯外(External, 氏名あり)を常に優先する。入力欄(ProposalProductFormFields)と契約発行(policySlice)は
+ * External があれば世帯外として扱うため、旧データで personId(世帯主の補完)が残っていても表示を揃える。
+ */
 export function resolvePartyName(
   personId: string | undefined,
   external: ExternalParty | undefined | null,
   persons: ReadonlyArray<{ id: string; name: string }>,
 ): string {
+  const ext = externalPartyLabel(external);
+  if (ext) return ext;
   if (personId) {
     const hit = persons.find((p) => p.id === personId)?.name;
     if (hit) return hit;

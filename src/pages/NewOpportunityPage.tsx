@@ -12,7 +12,7 @@ import { ProposalProductsPane } from './NewOpportunityPage/ProposalProductsPane'
 import { useLeaveGuard } from './NewOpportunityPage/useLeaveGuard';
 import { useNewOpportunityDraft } from './NewOpportunityPage/useNewOpportunityDraft';
 import { useHouseholdSelection, resolveInitialHouseholdId } from './NewOpportunityPage/useHouseholdSelection';
-import { buildOpportunityInput, pruneDraftToHousehold, resolveDefaultOwnerId, validateDraft } from './NewOpportunityPage/newOpportunityDraft';
+import { buildOpportunityInput, pruneDraftToHousehold, resolveDefaultOwnerId, validateDraftAll, joinDraftIssues, focusDraftField, type DraftIssueField } from './NewOpportunityPage/newOpportunityDraft';
 
 // =====================================================
 // NewOpportunityPage — 新規案件(商談)作成の専用フルページ（3ペイン）
@@ -80,10 +80,11 @@ export function NewOpportunityPage() {
   const guard = useLeaveGuard(hasUnsaved, to => { setLeaveTarget(to); setLeaveConfirmOpen(true); });
 
   const errorSummaryRef = useRef<HTMLDivElement>(null);
+  const firstIssueFieldRef = useRef<DraftIssueField | undefined>(undefined);
   useEffect(() => {
     if (!error) return;
     errorSummaryRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
-    document.getElementById('no-title')?.focus?.({ preventScroll: true });
+    focusDraftField(firstIssueFieldRef.current ?? 'title');
   }, [error]);
 
   const canSubmit = !!householdId && draft.title.trim() !== '' && !!draft.ownerId;
@@ -95,9 +96,11 @@ export function NewOpportunityPage() {
     navigate(`/opportunities/${opp.id}`);
   };
   const handleSubmit = () => {
-    const err = validateDraft(draft, householdId);
-    if (err) {
-      setError(err);
+    const issues = validateDraftAll(draft, householdId);
+    if (issues.length > 0) {
+      firstIssueFieldRef.current = issues[0].field;
+      setError(joinDraftIssues(issues));
+      focusDraftField(issues[0].field);
       return;
     }
     if (pendingSaveRef.current) {

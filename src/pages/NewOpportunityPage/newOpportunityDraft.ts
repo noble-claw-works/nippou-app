@@ -107,12 +107,49 @@ export function isDraftDirty(d: OpportunityDraft): boolean {
 
 /** 作成前の検証。問題が無ければ null */
 export function validateDraft(d: OpportunityDraft, householdId: string): string | null {
-  if (!householdId) return '世帯を選択してください';
-  if (!d.title.trim()) return '案件名は必須です';
-  if (!d.ownerId) return '担当者は必須です';
-  if (!d.confidence) return '確度を選んでください';
-  if (!d.channelId || (d.channelId === 'ch_other' && !d.channelOtherText?.trim())) return 'チャネルを選んでください';
-  return validateConsultDate(d);
+  return validateDraftAll(d, householdId)[0]?.message ?? null;
+}
+
+/** W10c: 不足を全部返す（作成エラー欄で一度に列挙し、先頭の欄へフォーカスするため）。field は欄の DOM 識別 */
+export type DraftIssueField = 'household' | 'title' | 'owner' | 'confidence' | 'channel' | 'consult-date';
+export interface DraftIssue { field: DraftIssueField; message: string }
+export function validateDraftAll(d: OpportunityDraft, householdId: string): DraftIssue[] {
+  const out: DraftIssue[] = [];
+  if (!householdId) out.push({ field: 'household', message: '世帯を選択してください' });
+  if (!d.title.trim()) out.push({ field: 'title', message: '案件名は必須です' });
+  if (!d.ownerId) out.push({ field: 'owner', message: '担当者は必須です' });
+  if (!d.confidence) out.push({ field: 'confidence', message: '確度を選んでください' });
+  if (!d.channelId || (d.channelId === 'ch_other' && !d.channelOtherText?.trim())) {
+    out.push({ field: 'channel', message: 'チャネルを選んでください' });
+  }
+  const consult = validateConsultDate(d);
+  if (consult) out.push({ field: 'consult-date', message: consult });
+  return out;
+}
+
+/** W10c: 作成エラー欄の文言（複数は「／」でつなぐ） */
+export function joinDraftIssues(issues: DraftIssue[]): string {
+  return issues.map(i => i.message).join('／');
+}
+
+/** W10c: 不足欄の DOM id（先頭の欄へフォーカスする用）。チャネルは中の最初の操作要素へ */
+export const DRAFT_FIELD_DOM_ID: Record<DraftIssueField, string> = {
+  household: 'no-household',
+  title: 'no-title',
+  owner: 'no-owner',
+  confidence: 'no-confidence',
+  channel: 'no-channel',
+  'consult-date': 'no-consult-date',
+};
+export function focusDraftField(field: DraftIssueField | undefined, prefix = 'no'): void {
+  if (!field) return;
+  const base = DRAFT_FIELD_DOM_ID[field].replace(/^no-/, prefix + '-');
+  const el = document.getElementById(base);
+  if (!el) return;
+  const target = /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName)
+    ? el
+    : (el.querySelector('select,input,button,textarea') as HTMLElement | null);
+  target?.focus?.({ preventScroll: true });
 }
 
 /** D-2: 未保存フォームの商品を一覧へ反映（'add' は末尾追加、それ以外は同 id を置換） */

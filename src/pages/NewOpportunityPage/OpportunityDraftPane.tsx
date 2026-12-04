@@ -223,7 +223,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
         </select>
       </div>
 
-      <div>
+      <div id="no-channel">
         <label className={LABEL}>チャネル <span className="text-red-500">*</span></label>
         <ChannelSelect
           channelId={draft.channelId || undefined}

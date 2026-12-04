@@ -169,7 +169,8 @@ describe('ページ結線（3ペイン）', () => {
     const n0 = useAppStore.getState().opportunities.length;
     fireEvent.click(create);
     expect(useAppStore.getState().opportunities.length).toBe(n0);
-    expect(screen.getByText('確度を選んでください')).toBeTruthy();
+    // W10c: 不足は全件を「／」でつないで列挙する
+    expect(screen.getByTestId('create-error-summary').textContent).toContain('確度を選んでください／チャネルを選んでください');
     fireEvent.change(screen.getByLabelText(/案件名/), { target: { value: '結線テスト案件' } });
     fireEvent.change(screen.getByLabelText(/確度/), { target: { value: 'A' } });
     const parent = useAppStore.getState().salesChannels.find(c => c.isActive && !c.parentId && c.id !== 'ch_other')!;
