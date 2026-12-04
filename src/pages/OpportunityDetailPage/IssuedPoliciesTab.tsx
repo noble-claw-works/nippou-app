@@ -1,6 +1,8 @@
 // IssuedPoliciesTab — 商談から発行された保険商品（世帯PoliciesSection準拠の表示）
 import type { Policy, Opportunity } from "../../types";
 import { PolicyStatusBadge } from "../../components/policy/PolicyStatusBadge";
+import { useAppStore } from "../../store";
+import { contractorDisplayName, policyInsuredDisplayName } from "../../utils/proposalPartyName";
 import { QuickPolicyIssueModal } from "../../components/policy/QuickPolicyIssueModal";
 
 interface IssuedPoliciesTabProps {
@@ -18,6 +20,8 @@ export function IssuedPoliciesTab({
   onShowQuickIssue,
   onCloseQuickIssue,
 }: IssuedPoliciesTabProps) {
+  // R1: 契約詳細・世帯詳細と同じ共通関数で契約者・被保険者を出す（世帯外を含む）
+  const persons = useAppStore((s) => s.persons).filter((p) => p.householdId === opp.householdId);
   const inforceCount = issuedPolicies.filter((p) => p.status === "inforce").length;
   const pendingCount = issuedPolicies.filter((p) => p.status === "pending").length;
 
@@ -77,6 +81,9 @@ export function IssuedPoliciesTab({
                     {policy.productName}
                   </p>
                   <p className="text-xs text-gray-500">{policy.insurer}</p>
+                  <p className="text-xs text-gray-600">
+                    契約者: {contractorDisplayName(policy, persons) || "—"}／被保険者: {policyInsuredDisplayName(policy, persons) || "—"}
+                  </p>
                   {policy.policyNumber && (
                     <p className="text-xs text-gray-400 font-mono">
                       {policy.policyNumber}
