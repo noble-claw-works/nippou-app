@@ -145,7 +145,9 @@ export function TimelinePanel({
   const [showLegend, setShowLegend] = useState(false);
 
   // ── 列レンダー共通関数 ─────────────────────────────────────────
-  const renderColumn = (col: "planned" | "actual") => {
+  // 朱雀 r12k3 K2 S2: 列ヘッダー(と実績の未解禁バナー)を本体と別の行に分け、
+  // 時刻目盛りの列と各列の本体の上端をそろえる(ブロックが目盛りより下にずれていた)。
+  const renderColumn = (col: "planned" | "actual", part: "header" | "body") => {
     const isPlanned = col === "planned";
     const ref = isPlanned ? timelineRef : actualColRef;
     const dnC = isPlanned ? plannedDnC : actualDnC;
@@ -166,31 +168,36 @@ export function TimelinePanel({
     // F1: 既存実績ブロックD&D可否（提出前は可能）
     const actualDragDisabled = !isPlanned && !canDragActual;
 
-    return (
-      <div className="flex-1 min-w-0 flex flex-col">
-        {/* 列ヘッダー */}
-        <div
-          className={`px-3 py-2 flex items-center justify-between border-b border-gray-100 ${headerBg}`}
-        >
-          <span className={`text-xs font-bold ${textCol}`}>{label}</span>
-          <button
-            onClick={() => onOpenBlock(undefined, col)}
-            data-testid={testId}
-            disabled={actualDisabled}
-            className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg min-h-[36px] sm:min-h-[28px] ${actualDisabled ? "opacity-40 cursor-not-allowed" : btnCol}`}
-            aria-label={isPlanned ? "予定を追加" : "実績を追加"}
+    if (part === "header")
+      return (
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* 列ヘッダー */}
+          <div
+            className={`px-3 py-2 flex items-center justify-between border-b border-gray-100 ${headerBg}`}
           >
-            <Plus className="w-3.5 h-3.5" /> 追加
-          </button>
-        </div>
-
-        {/* 実績入力未解禁バナー（新規作成が無効の時のみ表示） */}
-        {actualDisabled && (
-          <div className="px-3 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-700">
-            手入力の実績は予定確定後に追加できます
+            <span className={`text-xs font-bold ${textCol}`}>{label}</span>
+            <button
+              onClick={() => onOpenBlock(undefined, col)}
+              data-testid={testId}
+              disabled={actualDisabled}
+              className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-lg min-h-[36px] sm:min-h-[28px] ${actualDisabled ? "opacity-40 cursor-not-allowed" : btnCol}`}
+              aria-label={isPlanned ? "予定を追加" : "実績を追加"}
+            >
+              <Plus className="w-3.5 h-3.5" /> 追加
+            </button>
           </div>
-        )}
 
+          {/* 実績入力未解禁バナー（新規作成が無効の時のみ表示） */}
+          {actualDisabled && (
+            <div className="px-3 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-700">
+              手入力の実績は予定確定後に追加できます
+            </div>
+          )}
+        </div>
+      );
+
+    return (
+      <div className="flex-1 min-w-0">
         {/* タイムライン本体: 新規作成用DnCは actualDisabled で指定。既存ブロックD&Dは actualDragDisabled で個別制御 */}
         {/* F1: 既存ブロックのD&Dを提出前まで有効にするため、コンテナに pointer-events-none は付けない。
             新規作成(空き領域からのドラッグ/クリック)のみ actualDisabled でゲートし、
@@ -339,29 +346,11 @@ export function TimelinePanel({
           <div className="flex flex-col">
             <div className="flex">
               <div
-                className="relative flex-shrink-0 bg-gray-50"
+                className="flex-shrink-0 bg-gray-50"
                 style={{ width: "36px" }}
-              >
-                {Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }).map(
-                  (_, i) => {
-                    const min = DAY_START + i * 60;
-                    const h = Math.floor(min / 60);
-                    return (
-                      <div
-                        key={i}
-                        style={{ top: `${minuteToY(min) + 8}px` }}
-                        className="absolute right-1 text-[9px] text-gray-400 leading-none pointer-events-none"
-                      >
-                        {h}:00
-                      </div>
-                    );
-                  },
-                )}
-                <div style={{ height: `${totalHeight}px` }} />
-              </div>
-              {renderColumn("planned")}
+              />
+              {renderColumn("planned", "header")}
             </div>
-            <div className="border-t-2 border-dashed border-gray-200 my-1 mx-3" />
             <div className="flex">
               <div
                 className="relative flex-shrink-0 bg-gray-50"
@@ -384,36 +373,79 @@ export function TimelinePanel({
                 )}
                 <div style={{ height: `${totalHeight}px` }} />
               </div>
-              {renderColumn("actual")}
+              {renderColumn("planned", "body")}
+            </div>
+            <div className="border-t-2 border-dashed border-gray-200 my-1 mx-3" />
+            <div className="flex">
+              <div
+                className="flex-shrink-0 bg-gray-50"
+                style={{ width: "36px" }}
+              />
+              {renderColumn("actual", "header")}
+            </div>
+            <div className="flex">
+              <div
+                className="relative flex-shrink-0 bg-gray-50"
+                style={{ width: "36px" }}
+              >
+                {Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }).map(
+                  (_, i) => {
+                    const min = DAY_START + i * 60;
+                    const h = Math.floor(min / 60);
+                    return (
+                      <div
+                        key={i}
+                        style={{ top: `${minuteToY(min) + 8}px` }}
+                        className="absolute right-1 text-[9px] text-gray-400 leading-none pointer-events-none"
+                      >
+                        {h}:00
+                      </div>
+                    );
+                  },
+                )}
+                <div style={{ height: `${totalHeight}px` }} />
+              </div>
+              {renderColumn("actual", "body")}
             </div>
           </div>
         ) : (
-          <div className="flex" style={{ height: `${totalHeight}px` }}>
-            <div
-              className="relative flex-shrink-0 bg-gray-50/50"
-              style={{ width: "40px" }}
-            >
-              {Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }).map(
-                (_, i) => {
-                  const min = DAY_START + i * 60;
-                  const h = Math.floor(min / 60);
-                  const m = min % 60;
-                  return (
-                    <div
-                      key={i}
-                      style={{ top: `${minuteToY(min) + 8}px` }}
-                      className="absolute right-1 text-[10px] text-gray-400 leading-none pointer-events-none"
-                    >
-                      {h}:{String(m).padStart(2, "0")}
-                    </div>
-                  );
-                },
-              )}
+          <>
+            <div className="flex">
+              <div
+                className="flex-shrink-0 bg-gray-50/50"
+                style={{ width: "40px" }}
+              />
+              {renderColumn("planned", "header")}
+              <div className="w-px bg-gray-200 flex-shrink-0" />
+              {renderColumn("actual", "header")}
             </div>
-            {renderColumn("planned")}
-            <div className="w-px bg-gray-200 flex-shrink-0" />
-            {renderColumn("actual")}
-          </div>
+            <div className="flex" style={{ height: `${totalHeight}px` }}>
+              <div
+                className="relative flex-shrink-0 bg-gray-50/50"
+                style={{ width: "40px" }}
+              >
+                {Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }).map(
+                  (_, i) => {
+                    const min = DAY_START + i * 60;
+                    const h = Math.floor(min / 60);
+                    const m = min % 60;
+                    return (
+                      <div
+                        key={i}
+                        style={{ top: `${minuteToY(min) + 8}px` }}
+                        className="absolute right-1 text-[10px] text-gray-400 leading-none pointer-events-none"
+                      >
+                        {h}:{String(m).padStart(2, "0")}
+                      </div>
+                    );
+                  },
+                )}
+              </div>
+              {renderColumn("planned", "body")}
+              <div className="w-px bg-gray-200 flex-shrink-0" />
+              {renderColumn("actual", "body")}
+            </div>
+          </>
         )}
       </div>
 
