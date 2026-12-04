@@ -276,3 +276,16 @@ window.localStorage.setItem('nippou.policyHistory.v1', JSON.stringify(updatedHis
 
 ---
 
+
+---
+
+## W10 追従（2026-12-04 / commit d2ad2e9・主上裁定 14:38 案A）: 世帯外の契約者・被保険者
+
+```typescript
+// Policy に任意項目を追加（src/types/policy.ts）
+contractorExternal?: { name: string; relation?: string };  // 世帯外の契約者（Person 未登録）
+insuredExternal?: { name: string; relation?: string };     // 世帯外の被保険者（Person 未登録）
+```
+- 提案商品の External を契約発行時に引き継ぐ（`utils/reflectionPolicyFactory.ts` / `store/_slices/policySlice.ts`）。世帯外の契約者は `contractorPersonId` が空のまま External を持つ。`insuredPersonIds` は世帯員のみ。
+- 表示名は `src/utils/proposalPartyName.ts` の共通関数で解決（`{氏名}（世帯外）` / `{氏名}（世帯外・{関係}）`）。
+- 世帯外の人は Person に登録しない。

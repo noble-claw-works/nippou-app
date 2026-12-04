@@ -157,7 +157,7 @@ interface Props {
 
 | フィールド | 入力形式 | 必須 |
 |---|---|---|
-| 案件名 | テキスト入力 | ✅ |
+| 案件名 | テキスト入力（未入力時は自動: 「{世帯名} {カテゴリ}見直し」。手入力後は上書きしない） | ✅ |
 | 初期ステージ | セレクトボックス | — (approach – negotiation の 4 ステージのみ) |
 | 検討カテゴリ | チェックボックス (10 種) | — |
 | メモ | テキストエリア | — |
@@ -202,9 +202,9 @@ interface Props {
 | フィールド | 入力形式 | 必須 | 備考 |
 |---|---|---|---|
 | 商品カテゴリ | セレクトボックス | ✅ | 10 カテゴリ |
-| 商品名 | テキスト | ✅ | |
-| 保険会社 | テキスト | ✅ | |
-| 被保険者 | セレクト（`persons` から） | ✅ | |
+| 保険会社 | セレクト（保険会社マスタ） | ✅ | 商品名の候補を絞る（W7） |
+| 商品名 | テキスト + 候補（保険商品マスタ・保険会社で絞込） | ✅ | 候補外の自由入力可（W7） |
+| 契約者 / 被保険者 | セレクト（世帯員）＋「世帯外」 | ✅ | 世帯外選択で氏名（必須）・関係（任意）を入力＝`contractorExternal` / `insuredExternal`（W10） |
 | 月払額 | 数値 | ✅ | 円 |
 | 保険金額 | 数値 | — | 円 |
 | メモ | テキスト | — | |
@@ -387,3 +387,41 @@ interface TasksTabProps {
 - `QuickOpportunityModal` は日報 BlockModal 用として残存（新規案件の導線では使わない）
 - `OpportunityDetailPage/ProductsTab`: 合計表示を `formatMonthlyTotal` に変更（「合計月払 ¥… / 月」）
 
+
+---
+
+## W7〜W10 追従（2026-12-04 / commit d2ad2e9）
+
+### 新規案件の即時登録モーダル（QuickOpportunityModal・W7）
+- 案件名: `autoTitle()`（`pages/NewOpportunityPage/newOpportunityDraft.ts`）で自動生成。`titleTouched` が真になったら自動更新を止める。
+- 対象者: 「全員を選ぶ / 全員を外す」ボタン（`data-testid="quick-target-all"`）。
+- 確度: 必須マーク付き・先頭は「（選択してください）」。未選択は保存不可（「確度を選んでください」）。
+- チャネル: `ChannelSelect`（`pages/HouseholdBatchEntryPage/ChannelSelect.tsx` を流用）で必須。`ch_other` は自由記述必須（「チャネルを選んでください」）。
+- 前段の日付（商談日）は商談日に追従。
+
+### 提案商品フォーム（ProposalProductFormFields・W7/W10）
+- 並び: 保険会社 → 商品名。
+- 保険会社は保険会社マスタの選択式。商品名は保険商品マスタ（`insuranceProductSlice`）から `insurerId` で絞った候補を datalist 表示（`productCandidates`）。候補外の入力は可。
+- **チャネル欄は削除**（案件側に一本化）。
+- 契約者・被保険者: 世帯員選択＋「世帯外」。世帯外時は氏名（必須）・関係（任意）を入力し `contractorExternal` / `insuredExternal` を保存（W10 案A）。世帯外の人は Person に登録しない。
+- 表示名は `utils/proposalPartyName.ts`（`{氏名}（世帯外）` / `{氏名}（世帯外・{関係}）`）。
+
+### 保険商品マスタ管理（AdminPage 📦 保険商品・W7）
+- `pages/admin/InsuranceProductsTab.tsx`。表示は /admin 内。編集可否は `AdminPage` が渡す `canEdit`（= `canEditAdmin`）で制御。
+- 保存先 localStorage `nippou.insuranceProducts.v1`。初期値 `data/insuranceProducts.ts`（仮データ・主上提供の正式リストに差し替え予定）。
+
+### 活動記録モーダル（OpportunityReportModal・W8）
+- `components/opportunityReport/OpportunityReportModal.tsx`: 案件詳細から `?record=new|<reportId>` で開く。Props `{ opportunityId; reportId?; onClose }`。過去報告一覧は出さない。
+- `components/opportunityReport/useOpportunityReportEditor.tsx`: 保存・離脱確認・同日報告の案内（`SAME_DAY_NOTICE`）・フォーム状態を集約。`OpportunityReportPage` も同フックを使用。
+- `components/opportunityReport/ReportAutoSyncNote.tsx`: 日報・案件への自動反映の注記。
+
+### 活動時刻欄（W9）
+- 開始・終了（任意・HH:mm）。開始のみ→終了は +30 分。終了≦開始はエラー。
+- 入力 UI: `pages/opportunityReport/ReportForm.tsx`（時刻欄・`validateActivityTimes` で検証）。モーダル版も同じ保存フック経由。
+- ロジック: `utils/activityTime.ts`（`resolveActivityTimes` / `validateActivityTimes` / `nextFreeSlot`）。時刻なし配置は「実績列の既存ブロックの最も遅い終了の直後30分」・ブロックなし 09:00–09:30・24:00 超は 23:30–24:00。保存時の配置は `store/_slices/oppActivitySlice.ts`。
+
+### 世帯外表示（W10）
+- `utils/proposalPartyName.ts`: `externalPartyLabel` / `resolvePartyName` / `contractorDisplayName` / `insuredDisplayName`。提案商品一覧・Policy 表示で共用。
+
+### 合計表示（据え置き）
+- `OpportunityDetailPage/ProductsTab` の合計は `formatMonthlyTotal`（「合計月払 ¥… / 月」）。

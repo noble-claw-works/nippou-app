@@ -591,8 +591,8 @@ const sorted = [...filtered].sort((a, b) => {
 | ペイン | コンポーネント | 内容 |
 |---|---|---|
 | ①世帯 | `HouseholdPickPane` / `HouseholdRow` / `QuickHouseholdInlineForm` / `HouseholdMembersBlock` | 上段(約3/5): 世帯名検索（placeholder「世帯名で検索」）＋世帯一覧（選択行は `bg-blue-50 border-l-2 border-blue-500`、区分・人数・エリア・担当を表示）＋「新規世帯を登録」インラインフォーム。下段(約2/5): 「👥 世帯員」一覧＋「+ 構成員を追加」（`PersonInlineAddForm` 共用、世帯主は 👑）。新規世帯登録直後は構成員追加フォームを自動で開く |
-| ②案件 | `OpportunityDraftPane` | 案件名*（placeholder「例: 田中家 生命保険 見直し」）／担当者*／初期ステージ（approach・fact_finding・needs_analysis・proposal）／対象者（世帯員・複数可）／検討カテゴリ（複数可）／確度（任意）／メモ（任意）。世帯未選択時は薄く表示し「← 世帯を選ぶか、新規世帯を登録してください」 |
-| ③提案商品 | `ProposalProductsPane` / `ProposalProductInlineForm` | 見出し「提案商品」＋追加ボタン。一覧は商品名・カテゴリ・保険会社・被保険者・「¥{月払} / 月」、行ごとに編集（インライン）・削除（確認なし、下書き内）。1 件以上でフッタに「{n}件」と「合計月払 ¥8,000 / 月」。世帯未選択時は「← 案件を入力すると、提案商品を追加できます」 |
+| ②案件 | `OpportunityDraftPane` | 案件名*（未入力なら「{世帯名} {カテゴリ}見直し」で自動入力・W7）／担当者*／初期ステージ（approach・fact_finding・needs_analysis・proposal）／対象者（世帯員・複数可・「全員を選ぶ」可）／検討カテゴリ（複数可）／確度*（W7 必須）／チャネル*（W7 必須）／メモ（任意）。世帯未選択時は薄く表示し「← 世帯を選ぶか、新規世帯を登録してください」 |
+| ③提案商品 | `ProposalProductsPane` / `ProposalProductInlineForm` | 見出し「提案商品」＋追加ボタン。入力順は保険会社 → 商品名（保険商品マスタの候補）。チャネル欄は無し（W7）。契約者・被保険者は世帯員または「世帯外」（氏名必須・関係任意・W10）。一覧は商品名・カテゴリ・保険会社・被保険者（世帯外は「{氏名}（世帯外）」）・「¥{月払} / 月」、行ごとに編集（インライン）・削除（確認なし、下書き内）。1 件以上でフッタに「{n}件」と「合計月払 ¥8,000 / 月」。世帯未選択時は「← 案件を入力すると、提案商品を追加できます」 |
 
 **新規世帯のその場登録**（`QuickHouseholdInlineForm`）: 入力は 氏名・区分(個人/法人)・主担当 の 3 項目。`createHouseholdWithHead`（`src/utils/createHouseholdWithHead.ts`）で 世帯 → 世帯主(relation: head, 名前＝世帯名) → `headPersonId` 書き戻し を行う。`area` は `''`（一覧では「エリア未設定」）。成功トースト「{名前} を登録しました（世帯主を自動登録）」、失敗は「世帯の登録に失敗しました」。登録後はその世帯を自動選択。押下中は `submitting` で二重作成防止。
 
@@ -601,4 +601,15 @@ const sorted = [...filtered].sort((a, b) => {
 **作成処理**: 「作成する」は 世帯選択済み・案件名が空白でない・担当者選択済み のときのみ有効。押下時に `validateDraft`（「世帯を選択してください」「案件名は必須です」「担当者は必須です」）→ `addOpportunity(buildOpportunityInput(...))`（status=open、`needsAnalysisDone=false`、`illustrationProvided=false`、`productCategories` は 検討カテゴリ ∪ 提案商品のカテゴリ、確度は選択時のみ付与）→ `/opportunities/:id` へ遷移。キャンセル／戻るは `navigate(-1)`。
 
 **関連の見た目統一**: `/opportunities/:id` の「提案商品」タブ合計も `formatMonthlyTotal` で「合計月払 ¥… / 月」表記に統一（ProductsTab）。世帯詳細・カルテ（PersonsPane）の見た目は共通部品の切り出し後も不変。
+
+---
+
+### W7〜W10 追従（2026-12-04 / commit d2ad2e9）
+
+- **新規案件モーダル（QuickOpportunityModal）**: 案件名は自動生成（手入力後は上書きしない）。対象者に「全員を選ぶ / 全員を外す」。確度・チャネルは必須マーク付き（未選択は保存不可）。前段の日付は商談日に追従。
+- **提案商品**: 保険会社 → 商品名の順。チャネル欄は削除。商品名は保険商品マスタから保険会社で絞った候補を datalist 表示（候補外入力可）。
+- **保険商品マスタ**: /admin「📦 保険商品」タブ（admin のみ編集）。
+- **活動を記録（W8）**: 案件詳細の「活動を記録」は右からのモーダル。過去報告一覧は出さない。URL `?record=new` / `?record=<reportId>`。
+- **活動の時刻（W9）**: 開始・終了（任意）。開始のみは終了 +30 分。終了≦開始は赤字エラー。時刻なしは日報の実績列の最遅終了直後に配置。
+- **世帯外（W10）**: 契約者・被保険者の「世帯外」選択時に氏名（必須）・関係（任意）入力欄を表示。
 

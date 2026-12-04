@@ -269,3 +269,66 @@ window.localStorage.setItem('nippou.opportunities.v1', JSON.stringify(updated));
 - `effectiveStage` の律速計算から失注商品を除外。旧ステージ名（seed の `proposal` 等）は `normalizeStage` で比較（`taskGenerator` の `triggerStage` 比較修正）。
 - `nippou.opportunities.v2` へ永続化。既存 localStorage / seed は読込時の冪等補完で保護（SEED_VERSION は据え置き）。
 
+
+---
+
+## W7〜W10 追従（2026-12-04 / commit d2ad2e9）
+
+### 保険商品マスタ `InsuranceProduct`（W7・主上裁定）
+```typescript
+// src/types/insurance.ts
+interface InsuranceProduct {
+  id: string;                 // ip_001 形式（仮データ）/ 追加分は uid()
+  insurerId: string;          // InsuranceCompany.id（保険会社マスタ）
+  name: string;               // 商品名
+  category?: ProductCategory; // 任意
+  isActive: boolean;
+  order: number;
+}
+```
+- 初期データ: `src/data/insuranceProducts.ts`（`INITIAL_INSURANCE_PRODUCTS`・ip_001〜ip_047・各保険会社 2〜4 件・**仮。正式リストは主上提供後に差し替え**）。
+- 永続化: localStorage `nippou.insuranceProducts.v1`（`insuranceProductSlice.ts`）。読込時は `mergeInsuranceProducts`（`utils/insurerMatch.ts`）で冪等補完。
+- 提案商品の**商品名は保険会社で候補を絞る入力アシスト**（datalist）。候補にない商品名の自由入力は可。
+- 管理: `/admin` の「📦 保険商品」タブ（`InsuranceProductsTab`・admin のみ編集）。
+
+### 提案商品（ProposalProduct）の変更（W7・W10）
+- フォーム順: **保険会社 → 商品名**（従来の逆順から変更）。
+- **チャネル欄は提案商品フォームから削除**（案件側の `channelId` / `channelOtherText` に一本化）。既存 `ProposalProduct.channelId` は互換のため型に残し、新規入力は行わない。
+- `contractorExternal?: { name: string; relation?: string }` / `insuredExternal?: { name: string; relation?: string }` を追加（W10・下記）。
+
+### 世帯外の契約者・被保険者（W10・主上裁定 2026-12-04 14:38 案A）
+```typescript
+// src/types/opportunity.ts（ProposalProduct）/ src/types/policy.ts（Policy）
+contractorExternal?: { name: string; relation?: string };
+insuredExternal?: { name: string; relation?: string };
+```
+- 世帯外を選ぶと `contractorPersonId` は `undefined`（被保険者は `insuredPersonId` が `''`）にし External を保存。世帯員に戻すと External を消す（`ProposalProductFormFields.tsx` の `pickContractor` / `pickInsured`）。
+- **世帯外の人は Person / 世帯員に一切登録しない**。
+- 氏名必須（空は保存不可:「契約者の氏名を入れてください」「被保険者の氏名を入れてください」）。関係は任意（自由記述）。
+- 表示は共通関数 `src/utils/proposalPartyName.ts`（`externalPartyLabel` / `resolvePartyName` / `contractorDisplayName` / `insuredDisplayName`）:
+  - `{氏名}（世帯外）` / `{氏名}（世帯外・{関係}）`
+- 契約発行（受注→Policy）で External を Policy に引き継ぐ（`reflectionPolicyFactory.ts` / `policySlice.ts`）。Policy 側も同表示関数。
+- 既存データ（External なし）は従来どおり。
+
+### 案件の登録項目（W7・QuickOpportunityModal）
+- **案件名は自動**: 「{世帯名} {カテゴリ}見直し」（カテゴリ複数は「・」区切り／カテゴリなしは「{世帯名} 保険見直し」）。`autoTitle()`（`newOpportunityDraft.ts`）。手入力後は上書きしない（`titleTouched`）。
+- 対象者（targetPersonIds）: 「全員を選ぶ / 全員を外す」ボタン。
+- **確度は必須**（「確度を選んでください」）。**チャネルは必須**（「チャネルを選んでください」・`ch_other` は自由記述必須）。
+- 前段の日付（商談日）は商談日に追従。
+
+### 活動の時刻（W9・案B）
+```typescript
+// src/types/opportunity.ts — OpportunityActivityReport
+startTime?: string;  // "HH:mm"（任意）
+endTime?: string;    // "HH:mm"（任意）
+```
+- 開始のみ入力 → 終了 = 開始 + 30 分。終了 ≦ 開始は「終了は開始より後にしてください」。
+- 時刻あり → 日報の実績ブロックをその時刻で作成（`timeUnspecified=false`）。
+- 時刻なし → 実績列の既存ブロックの**最も遅い終了の直後に 30 分**（ブロックなし 09:00–09:30／24:00 超は 23:30–24:00）。`src/utils/activityTime.ts`（`nextFreeSlot`）。
+- 書き直しで時刻を空にした場合は既存ブロックの時刻を**動かさない**。
+- 時刻なしの活動は日報ブロックで `timeUnspecified=true`（`oppActivitySlice.ts`）。
+
+### 活動記録モーダル（W8）
+- 案件詳細の「活動を記録」はモーダル（`OpportunityReportModal`）。URL クエリ `?record=new` / `?record=<reportId>` で開閉（戻る/リロード/共有で保持）。
+- 保存ロジックは `components/opportunityReport/useOpportunityReportEditor.tsx` に集約（モーダルとページで共用）。
+- `/opportunities/:id/report` `/opportunities/:id/reports/:reportId`（`OpportunityReportPage`）は通知・日報等からのリンク用に**残す**。モーダルでは過去報告一覧（PastReportsList）を出さない。

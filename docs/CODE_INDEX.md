@@ -32,11 +32,11 @@
 - `src/components/opportunity/ActiveOpportunityNotice.tsx` (48行) — exports: ActiveOpportunityNotice
 - `src/components/opportunity/OpportunityCombobox.tsx` (160行) — exports: OpportunityCombobox
 - `src/components/opportunity/ProposalPremiumFields.tsx` (92行) — exports: ProposalPremiumFields
-- `src/components/opportunity/ProposalProductEditModal.tsx` (113行) — exports: ProposalProductEditModal
+- `src/components/opportunity/ProposalProductEditModal.tsx` (149行) — exports: ProposalProductEditModal（W7: 保険会社→商品名・チャネル欄削除 / W10: 世帯外の契約者・被保険者）
 - `src/components/opportunity/ProposalProductFormFields.tsx` (202行) — exports: ProposalProductFormFields
 - `src/components/opportunity/ProposalProductInlineForm.tsx` (91行) — exports: ProposalProductInlineForm
 - `src/components/opportunity/ProposalProductListEditor.tsx` (117行) — exports: ProposalProductListEditor
-- `src/components/opportunity/QuickOpportunityModal.tsx` (285行) — exports: QuickOpportunityModal
+- `src/components/opportunity/QuickOpportunityModal.tsx` (324行) — exports: QuickOpportunityModal（W7: 案件名自動・対象者全員選択・確度/チャネル必須）
 - `src/components/opportunity/StageBadge.tsx` (31行) — exports: StageBadge
 - `src/components/opportunity/StageDatesPanel.tsx` (61行) — exports: StageDatesPanel
 - `src/components/opportunity/StageSelector.tsx` (168行) — exports: StageSelector
@@ -242,7 +242,7 @@
 - `src/pages/OpportunityDetailPage/TaskRow.tsx` (144行) — exports: TaskRow
 - `src/pages/OpportunityDetailPage/TasksTab.tsx` (175行) — exports: TasksTab
 - `src/pages/OpportunityDetailPage/constants.ts` (33行) — exports: PRODUCT_CATEGORY_LABELS, LOST_REASON_LABELS, issuedPoliciesTabLabel
-- `src/pages/OpportunityReportPage.tsx` (230行) — exports: OpportunityReportPage
+- `src/pages/OpportunityReportPage.tsx` (111行) — exports: OpportunityReportPage（W8: 同じ保存フック useOpportunityReportEditor を使用。/opportunities/:id/report・/reports/:reportId は残す）
 - `src/pages/PoliciesPage.tsx` (277行) — exports: PoliciesPage
 - `src/pages/PolicyDetailPage.tsx` (304行) — exports: PolicyDetailPage
 - `src/pages/ProductsPage.tsx` (129行) — exports: ProductsPage
@@ -305,7 +305,7 @@
 - `src/pages/opportunities/productHelpers.ts` (33行) — exports: buildProductGroups
 - `src/pages/opportunities/useOpportunitiesFilter.ts` (141行) — exports: useOpportunitiesFilter
 - `src/pages/opportunityReport/PastReportsList.tsx` (35行) — exports: PastReportsList
-- `src/pages/opportunityReport/ReportForm.tsx` (213行) — exports: ReportForm
+- `src/pages/opportunityReport/ReportForm.tsx` (248行) — exports: ReportForm（W9: 活動の任意時刻欄 startTime/endTime）
 - `src/pages/opportunityReport/constants.ts` (39行) — exports: CONFIDENCE_OPTIONS, ACTIVITY_TYPE_OPTIONS, MILESTONE_ITEMS
 - `src/pages/opportunityReport/helpers.ts` (74行) — exports: initForm, milestoneCheckWarning
 - `src/pages/opportunityReport/types.ts` (17行) — exports: FormState
@@ -390,7 +390,7 @@
 - `src/utils/householdContractors.ts` (13行) — exports: collectContractorIds
 - `src/utils/householdPlaceholder.ts` (29行) — exports: suggestHouseholdName, isPlaceholderHead
 - `src/utils/index.ts` (166行) — exports: BLOCK_COLORS, BLOCK_LABELS, BLOCK_EMOJIS, MOOD_EMOJIS, ROLE_LABELS, ROLE_DEMO_USERS, timeToMinutes, minutesToTime, formatDate, formatRelativeTime, TimelineGap, TimelineBlockRef, TimelineItem, buildTimelineWithGaps, formatGapDuration, canViewReport, MiniTimelineSegment, calcMiniTimelineSegments
-- `src/utils/insurerMatch.ts` (120行) — exports: INSURER_KIND_LABELS, normalizeInsurerName, parseAliases, findInsurerByName, mergeInsuranceCompanies, backfillOpportunityInsurerIds, isOutsideMaster, insurerKindForCategory
+- `src/utils/insurerMatch.ts` (139行) — exports: INSURER_KIND_LABELS, normalizeInsurerName, parseAliases, findIns（W7: mergeInsuranceProducts 追加）urerByName, mergeInsuranceCompanies, backfillOpportunityInsurerIds, isOutsideMaster, insurerKindForCategory
 - `src/utils/matchRenewalHousehold.ts` (187行) — exports: ImportRow, MatchStatus, MatchedImportRow, matchRenewalHousehold, matchRenewalHouseholdBulk, parseRenewalCsv
 - `src/utils/migrations/opportunityStage.ts` (43行) — exports: migrateOpportunityStage, migrateOpportunitiesStage, migrateTaskTemplatesStage
 - `src/utils/migrations/proposalContractor.ts` (45行) — exports: defaultContractorId, backfillProposalContractors
@@ -419,3 +419,20 @@
 - `src/utils/stickyCellBg.ts` (5行) — exports: stickyCellBg
 - `src/utils/taskGenerator.ts` (239行) — exports: generateTasksOnHouseholdCreated, generateTasksOnOpportunityCreated, generateTasksOnProductAdded, generateTasksOnStageReached
 - `src/utils/todoReadOnly.ts` (66行) — exports: ReportStatus, isTodoReadOnly, getTodoReadOnlyReason
+
+---
+
+## W7〜W10 追加分（2026-12-04 / commit d2ad2e9）
+
+- `src/utils/activityTime.ts` (48行) — exports: ACTIVITY_TIME_RANGE_ERROR, addMinutesToTime, nextFreeSlot, resolveActivityTimes, validateActivityTimes（W9 時刻の解決・検証・時刻なし配置）
+- `src/utils/proposalPartyName.ts` (47行) — exports: ExternalParty, externalPartyLabel, hasExternalParty, resolvePartyName, contractorDisplayName, insuredDisplayName（W10 世帯外表示の共通関数）
+- `src/types/insurance.ts` (42行) — exports: InsuranceCompany, InsuranceProduct, InsurerKind, ProductCategoryMaster（W7 保険商品マスタ型）
+- `src/data/insuranceProducts.ts` (56行) — exports: INITIAL_INSURANCE_PRODUCTS（仮データ ip_001〜ip_047）
+- `src/store/_slices/insuranceProductSlice.ts` (56行) — exports: createInsuranceProductSlice（localStorage nippou.insuranceProducts.v1）
+- `src/pages/admin/InsuranceProductsTab.tsx` (197行) — exports: InsuranceProductsTab（/admin「📦 保険商品」タブ）
+- `src/components/opportunityReport/OpportunityReportModal.tsx` (195行) — exports: OpportunityReportModal（W8 活動を記録モーダル・?record= で開閉）
+- `src/components/opportunityReport/useOpportunityReportEditor.tsx` (279行) — exports: SAME_DAY_NOTICE, UseOpportunityReportEditorOptions, useOpportunityReportEditor（モーダル/ページ共通の保存ロジック）
+- `src/components/opportunityReport/ReportAutoSyncNote.tsx` (14行) — exports: ReportAutoSyncNote（日報・案件への自動反映の注記）
+- `src/utils/opportunityContractor.ts` — opportunityContractorName（W10: 一覧の契約者表示・世帯外も対象）
+- テスト: `src/__tests__/w7OpportunityCreate.test.ts`, `src/__tests__/w8_activityRecordModal.test.tsx`, `src/__tests__/w9_activityTimeField.test.tsx`, `src/utils/proposalPartyName.test.ts`（W10 専用の UI テストは未整備）
+

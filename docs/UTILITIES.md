@@ -359,5 +359,12 @@ createHouseholdWithHead(
 
 ## newOpportunityDraft / proposalProductMeta
 
-新規案件作成の下書き純関数は `src/pages/NewOpportunityPage/newOpportunityDraft.ts`、提案商品の表示ラベル・id 採番は `src/components/opportunity/proposalProductMeta.ts`。一覧は `COMPONENT_GUIDE_phase2-opportunity.md` の「新規案件作成の3ペイン化ノート」を参照。
+新規案件作成の下書き純関数は `src/pages/NewOpportunityPage/newOpportunityDraft.ts`、提案商品の表示ラベル・id 採番は `src/components/opportunity/proposalProductMeta.ts`。
+
+### W7〜W10 追加ユーティリティ（2026-12-04）
+- `src/utils/activityTime.ts`: `resolveActivityTimes` / `validateActivityTimes`（終了≦開始は `ACTIVITY_TIME_RANGE_ERROR`）/ `addMinutesToTime` / `nextFreeSlot`（時刻なし配置・09:00 フォールバック・24:00 超は 23:30–24:00）。
+- `src/utils/proposalPartyName.ts`: `externalPartyLabel` / `resolvePartyName` / `contractorDisplayName` / `insuredDisplayName` / `hasExternalParty`。世帯外は「{氏名}（世帯外）」「（世帯外・{関係}）」。
+- `src/utils/insurerMatch.ts`: `mergeInsuranceProducts`（保険商品マスタの冪等補完）を追加。
+- `src/pages/NewOpportunityPage/newOpportunityDraft.ts` の `autoTitle()`: 案件名の自動生成（W7）。
+一覧は `COMPONENT_GUIDE_phase2-opportunity.md` の「新規案件作成の3ペイン化ノート」を参照。
 
