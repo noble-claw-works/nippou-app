@@ -152,7 +152,7 @@ describe('ページ結線（3ペイン）', () => {
         ),
       ),
     );
-  const disabledPanes = (c: HTMLElement) => c.querySelectorAll('[aria-disabled="true"]').length;
+  const disabledPanes = (c: HTMLElement) => c.querySelectorAll('[aria-disabled="true"]:not(button)').length;
 
   it('世帯未選択では②③が無効、選ぶと有効になり、案件名で作成できる', () => {
     useAppStore.setState({ currentUserId: 'u1', currentRole: 'general' });
@@ -160,7 +160,13 @@ describe('ページ結線（3ペイン）', () => {
     expect(disabledPanes(container)).toBe(2);
     expect(screen.getByText('← 世帯を選ぶか、新規世帯を登録してください')).toBeTruthy();
     const create = screen.getByRole('button', { name: '作成する' }) as HTMLButtonElement;
-    expect(create.disabled).toBe(true);
+    // X3: ボタンは押せる（aria-disabled で見た目だけ薄くする）。押すと不足を全件並べる
+    expect(create.disabled).toBe(false);
+    expect(create.getAttribute('aria-disabled')).toBe('true');
+    const n00 = useAppStore.getState().opportunities.length;
+    fireEvent.click(create);
+    expect(useAppStore.getState().opportunities.length).toBe(n00);
+    expect(screen.getByTestId('create-error-summary').textContent).toContain('世帯');
     const first = useAppStore.getState().customers.find(c => c.status === 'active')!;
     fireEvent.click(container.querySelector(`[data-household-id="${first.id}"]`)!);
     expect(disabledPanes(container)).toBe(0);
@@ -176,7 +182,7 @@ describe('ページ結線（3ペイン）', () => {
     const parent = useAppStore.getState().salesChannels.find(c => c.isActive && !c.parentId && c.id !== 'ch_other')!;
     const parentSel = screen.getAllByRole('combobox').find(s => Array.from((s as HTMLSelectElement).options).some(o => o.value === parent.id))!;
     fireEvent.change(parentSel, { target: { value: parent.id } });
-    expect(create.disabled).toBe(false);
+    expect(create.getAttribute('aria-disabled')).toBe('false');
     const before = useAppStore.getState().opportunities.length;
     fireEvent.click(create);
     expect(useAppStore.getState().opportunities.length).toBe(before + 1);

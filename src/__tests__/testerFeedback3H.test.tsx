@@ -11,7 +11,7 @@ describe('H3 局面到達チェックの確認', () => {
     expect(msg).toContain('到達済み');
   });
   it('現在ステージより後ろの局面は確認メッセージを返す', () => {
-    expect(milestoneCheckWarning('established', { stage: 'first_consult', milestones: {} } as never, '成立')).toContain('先の局面');
+    expect(milestoneCheckWarning('established', { stage: 'first_consult', milestones: {} } as never, '成立')).toContain('今のステージより先');
   });
   it('未到達かつ現在以前の局面は確認不要', () => {
     expect(milestoneCheckWarning('firstConsult', { stage: 'proposed', milestones: {} } as never, '初回相談')).toBeNull();

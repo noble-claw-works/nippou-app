@@ -187,8 +187,8 @@ export function NewOpportunityPage() {
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={!canSubmit}
-            className="px-5 py-2 text-sm text-white bg-blue-500 hover:bg-blue-600 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-disabled={!canSubmit}
+            className={'px-5 py-2 text-sm text-white rounded-lg ' + (canSubmit ? 'bg-blue-500 hover:bg-blue-600' : 'bg-blue-500/50')}
           >
             作成する
           </button>

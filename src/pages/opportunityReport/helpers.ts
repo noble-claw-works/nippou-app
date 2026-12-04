@@ -81,7 +81,7 @@ export function milestoneCheckWarning(
   }
   const cur = STAGE_RANK[opp.stage];
   if (cur !== undefined && MILESTONE_RANK[key] > cur) {
-    return `「${label}」は現在のステージより先の局面です。チェックすると案件のステージが先へ進みますが、よろしいですか？`;
+    return `「${label}」は、案件の今のステージより先です。チェックすると、案件のステージが「${label}」まで進みます。よろしいですか？`;
   }
   return null;
 }
