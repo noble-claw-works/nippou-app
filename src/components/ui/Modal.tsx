@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -22,11 +22,19 @@ const SIZE_CLASS: Record<string, string> = {
 export function Modal({
   open, onClose, title, children, size = 'md', footer, closeOnBackdrop = true
 }: ModalProps) {
+  // onClose は毎レンダーで参照が変わる。deps に入れると keydown の最中に再レンダー（React の
+  // onKeyDown 等）が走った時、listener が付け替わって同じイベントでは呼ばれず Esc が効かなくなる。
+  // ref 経由にして listener は open の間ずっと同一のものにする（W10c / 朱雀 r12 S3）。
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    if (open) document.addEventListener('keydown', handler);
+    onCloseRef.current = onClose;
+  });
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onCloseRef.current(); };
+    document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
