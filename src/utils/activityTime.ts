@@ -37,12 +37,22 @@ export function validateActivityTimes(
  * 時刻なしの活動の置き場所: 実績列の既存ブロックの最も遅い終了の直後に 30 分。
  * ブロックなし→09:00–09:30。24:00 を越えるなら 23:30–24:00 に寄せる。
  */
+/** 実績ブロックが画面上で占める最低の長さ（分）。BlockBar の最低の高さ 24px（HOUR_PX=64）を上回る値 */
+export const MIN_VISUAL_MIN = 30;
+
 export function nextFreeSlot(
-  blocks: { endTime: string; isActual?: boolean }[],
+  blocks: { startTime?: string; endTime: string; isActual?: boolean }[],
 ): { startTime: string; endTime: string } {
   const actual = blocks.filter((b) => b.isActual);
   if (actual.length === 0) return { startTime: "09:00", endTime: "09:30" };
-  const last = Math.max(...actual.map((b) => toMin(b.endTime)));
+  // C-4（朱雀 r12c2b S2）: 長さ0（ステージ変更など）や短いブロックも画面では最低の高さで描かれるため、
+  // 開始から MIN_VISUAL_MIN 分は埋まっているとみなし、新しいブロックと重ねない
+  const last = Math.max(
+    ...actual.map((b) => {
+      const end = toMin(b.endTime);
+      return b.startTime ? Math.max(end, toMin(b.startTime) + MIN_VISUAL_MIN) : end;
+    }),
+  );
   if (last + 30 > 24 * 60) return { startTime: "23:30", endTime: "24:00" };
   return { startTime: fromMin(last), endTime: fromMin(last + 30) };
 }

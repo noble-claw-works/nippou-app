@@ -20,7 +20,7 @@ export function BlockBar({ block, customerName, onSelect }: BlockBarProps) {
     <button
       type="button"
       role="button"
-      aria-label={`${block.startTime}から${block.endTime} ${BLOCK_LABELS[block.type]} ${block.title || ""} — クリックで詳細`}
+      aria-label={`${block.timeUnspecified && block.isActual ? "時刻未指定 " : ""}${block.startTime}から${block.endTime} ${BLOCK_LABELS[block.type]} ${block.title || ""} — クリックで詳細`}
       style={{
         top: `${top}px`,
         height: `${height}px`,
@@ -37,6 +37,9 @@ export function BlockBar({ block, customerName, onSelect }: BlockBarProps) {
         <span className="text-xs font-medium text-gray-800 truncate">
           {block.title || BLOCK_LABELS[block.type]}
         </span>
+{block.timeUnspecified && block.isActual && (
+          <span data-testid="time-unspecified" className="text-[10px] px-1 rounded bg-gray-100 text-gray-600 border border-gray-300 flex-shrink-0">時刻未指定</span>
+        )}
         {block.appendedAfterApproval && (
           <span data-testid="appended-after-approval" className="text-[10px] px-1 rounded bg-amber-100 text-amber-800 border border-amber-300 flex-shrink-0">承認後に追記</span>
         )}

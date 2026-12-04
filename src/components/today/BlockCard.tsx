@@ -53,6 +53,9 @@ export function BlockCard({
       <div className="flex items-center gap-1 text-xs font-medium truncate pointer-events-none">
         <span>{BLOCK_EMOJIS[block.type]}</span>
         <span className="truncate">{block.title || BLOCK_LABELS[block.type]}</span>
+{block.timeUnspecified && block.isActual && (
+          <span data-testid="time-unspecified" className="text-[10px] px-1 rounded bg-gray-100 text-gray-600 border border-gray-300 flex-shrink-0">時刻未指定</span>
+        )}
         {block.appendedAfterApproval && (
           <span data-testid="appended-after-approval" className="text-[10px] px-1 rounded bg-amber-100 text-amber-800 border border-amber-300 flex-shrink-0">承認後に追記</span>
         )}
