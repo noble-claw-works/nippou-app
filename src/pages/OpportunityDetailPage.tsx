@@ -15,6 +15,7 @@ import { ProposalProductEditModal } from "../components/opportunity/ProposalProd
 import { QuickPolicyIssueModal } from "../components/policy/QuickPolicyIssueModal";
 import { OverviewTab } from "./OpportunityDetailPage/OverviewTab";
 import { ProductsTab } from "./OpportunityDetailPage/ProductsTab";
+import { isProductLocked } from "../utils/productLock";
 import { TasksTab } from "./OpportunityDetailPage/TasksTab";
 import { ProposalsTab } from "./OpportunityDetailPage/ProposalsTab";
 import { IssuedPoliciesTab } from "./OpportunityDetailPage/IssuedPoliciesTab";
@@ -111,6 +112,9 @@ export function OpportunityDetailPage() {
   const relatedBlocks = collectOpportunityActivities(reports, id);
 
   const handleDeleteProduct = (productId: string) => {
+    const target = opp.proposalProducts.find((p) => p.id === productId);
+    if (target && isProductLocked(opp, target)) return;
+    if (!window.confirm(`提案商品「${target?.productName ?? ""}」を削除します。よろしいですか？`)) return;
     const products = opp.proposalProducts.filter((p) => p.id !== productId);
     const total = products.reduce((s, p) => s + p.monthlyPremium, 0);
     updateOpportunity(id!, {

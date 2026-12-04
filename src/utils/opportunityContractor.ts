@@ -3,7 +3,13 @@
 // 一覧カードが「—」になっていた。案件本体 → 最初に契約者が入った提案商品の順で引く。
 
 import type { Opportunity } from "../types";
-import { contractorDisplayName, insuredDisplayName } from "./proposalPartyName";
+import type { Policy } from "../types";
+import {
+  contractorDisplayName,
+  insuredDisplayName,
+  externalPartyLabel,
+  policyInsuredDisplayName,
+} from "./proposalPartyName";
 
 /** W10: 一覧用の契約者表示名（世帯外の契約者も拾う）。無ければ "" */
 export function opportunityContractorName(
@@ -48,4 +54,29 @@ export function opportunityContractorId(
     opp.contractorPersonId ??
     (opp.proposalProducts ?? []).find((p) => p.contractorPersonId && !p.contractorExternal?.name?.trim())?.contractorPersonId
   );
+}
+
+/**
+ * 成立(issued/won)案件で proposalProducts が空のときのフォールバック。
+ * sourceOpportunityId / reflectionSource.opportunityId で紐づく契約から契約者・被保険者・商品を出す。
+ * 世帯外は「氏名（世帯外・関係）」。提案商品がある場合は従来の opportunityPartySummary を使う。
+ */
+export function opportunityPartySummaryWithPolicies(
+  opp: Pick<Opportunity, "id" | "stage" | "contractorPersonId" | "proposalProducts"> & { status?: string },
+  persons: Persons,
+  policies: ReadonlyArray<Policy> = [],
+): { contractor: string; insured: string; product: string } {
+  const base = opportunityPartySummary(opp, persons);
+  const isWon = opp.stage === "issued" || opp.status === "won";
+  if ((opp.proposalProducts ?? []).length > 0 || !isWon) return base;
+  const linked = policies.filter(
+    (p) => p.sourceOpportunityId === opp.id || p.reflectionSource?.opportunityId === opp.id,
+  );
+  if (linked.length === 0) return base;
+  const contractor = firstWithMore(
+    linked.map((p) => externalPartyLabel(p.contractorExternal) || persons.find((x) => x.id === p.contractorPersonId)?.name || ""),
+  );
+  const insured = firstWithMore(linked.map((p) => policyInsuredDisplayName(p, persons)));
+  const product = firstWithMore(linked.map((p) => (p.productName ?? "").trim()));
+  return { contractor: contractor || base.contractor, insured: insured || base.insured, product: product || base.product };
 }

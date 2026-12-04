@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import type { Opportunity, User } from "../../types";
+import type { Opportunity, Policy, User } from "../../types";
 import { tabOf, TAB_META, effectiveExpectedCloseDate } from "../../utils/opportunityStage";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { TaskListPreview } from "./TaskListPreview";
-import { opportunityContractorId, opportunityPartySummary } from "../../utils/opportunityContractor";
+import { opportunityContractorId, opportunityPartySummaryWithPolicies } from "../../utils/opportunityContractor";
 import {
   isNextActionOverdue,
   OVERDUE_CLASS,
@@ -14,6 +14,8 @@ interface OpportunityCardProps {
   opp: Opportunity;
   users?: User[];
   persons?: ReadonlyArray<{ id: string; name: string }>;
+  /** 成立案件で提案商品が空のとき、紐づく契約から表示を補う */
+  policies?: ReadonlyArray<Policy>;
   getContractorName: (id: string | undefined, opp?: Pick<Opportunity, "contractorPersonId" | "proposalProducts">) => string;
   onNavigate: (id: string) => void;
   onToggleTask?: (oppId: string, taskId: string, done: boolean) => void;
@@ -34,13 +36,14 @@ export function OpportunityCard({
   opp,
   users,
   persons = [],
+  policies = [],
   getContractorName,
   onNavigate,
   onToggleTask,
 }: OpportunityCardProps) {
   const [tasksOpen, setTasksOpen] = useState(false);
 
-  const party = opportunityPartySummary(opp, persons);
+  const party = opportunityPartySummaryWithPolicies(opp, persons, policies);
   const tasks = opp.tasks ?? [];
   const pendingCount = tasks.filter((t) => !t.done).length;
 

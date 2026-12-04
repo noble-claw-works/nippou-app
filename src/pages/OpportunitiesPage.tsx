@@ -20,6 +20,7 @@ export function OpportunitiesPage() {
     opportunities,
     customers,
     persons,
+    policies,
     users,
     currentUserId,
     currentRole,
@@ -29,6 +30,7 @@ export function OpportunitiesPage() {
       opportunities: s.opportunities,
       customers: s.customers,
       persons: s.persons,
+      policies: s.policies,
       users: s.users,
       currentUserId: s.currentUserId,
       currentRole: s.currentRole,
@@ -206,6 +208,7 @@ export function OpportunitiesPage() {
                 opp={opp}
                 users={users}
                 persons={persons}
+                policies={policies}
                 getContractorName={getContractorName}
                 onNavigate={(id) => navigate(`/opportunities/${id}`)}
                 onToggleTask={(oppId, taskId, done) =>

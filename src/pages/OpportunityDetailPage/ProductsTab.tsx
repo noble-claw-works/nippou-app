@@ -4,6 +4,7 @@ import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { ReflectionControl } from "../../components/policy/ReflectionControl";
 import { premiumLabel, totalFirstYearCommission } from "../../components/opportunity/proposalProductMeta";
 import { contractorDisplayName, insuredDisplayName } from "../../utils/proposalPartyName";
+import { isProductLocked } from "../../utils/productLock";
 import { formatPremiumTotal, sumLumpSumPremium } from "../../utils/premiumTotal";
 
 interface ProductsTabProps {
@@ -77,7 +78,11 @@ export function ProductsTab({
                     </button>
                     <button
                       onClick={() => onDelete(pp.id)}
-                      className="p-1.5 text-gray-400 hover:text-red-500 rounded"
+                      disabled={isProductLocked(opp, pp)}
+                      title={isProductLocked(opp, pp) ? "成立済み（契約発行済み）の提案商品は削除できません" : "この提案商品を削除"}
+                      aria-label="提案商品を削除"
+                      data-testid="pp-delete"
+                      className="p-1.5 text-gray-400 hover:text-red-500 rounded disabled:opacity-40 disabled:hover:text-gray-400 disabled:cursor-not-allowed"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
