@@ -433,6 +433,7 @@
 - `src/components/opportunityReport/OpportunityReportModal.tsx` (195行) — exports: OpportunityReportModal（W8 活動を記録モーダル・?record= で開閉）
 - `src/components/opportunityReport/useOpportunityReportEditor.tsx` (279行) — exports: SAME_DAY_NOTICE, UseOpportunityReportEditorOptions, useOpportunityReportEditor（モーダル/ページ共通の保存ロジック）
 - `src/components/opportunityReport/ReportAutoSyncNote.tsx` (14行) — exports: ReportAutoSyncNote（日報・案件への自動反映の注記）
-- `src/utils/opportunityContractor.ts` — opportunityContractorName（W10: 一覧の契約者表示・世帯外も対象）
+- `src/utils/opportunityContractor.ts` — opportunityContractorName（W10: 一覧の契約者表示・世帯外も対象）。W10e: `opportunityPartySummaryWithPolicies`（成立案件で提案商品が空のとき契約から補完）
+- `src/utils/productLock.ts` — isProductLocked（W10e: 成立・resultPolicyId ありの提案商品は削除不可）
 - テスト: `src/__tests__/w7OpportunityCreate.test.ts`, `src/__tests__/w8_activityRecordModal.test.tsx`, `src/__tests__/w9_activityTimeField.test.tsx`, `src/utils/proposalPartyName.test.ts`（W10 専用の UI テストは未整備）
 

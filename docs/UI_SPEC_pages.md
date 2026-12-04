@@ -598,7 +598,7 @@ const sorted = [...filtered].sort((a, b) => {
 
 **世帯切替の警告**（`useHouseholdSelection`）: 入力済み（`isDraftDirty`: 案件名・対象者・カテゴリ・提案商品・確度・メモのいずれか。担当者と初期ステージは既定値のままなら数えない）の状態で別の世帯を選ぶと ConfirmDialog「世帯を切り替えますか？／入力中の案件と提案商品は消えます」（確認ラベル「切り替える」）。未入力なら確認なしで切替し、前世帯の対象者のみ外す。
 
-**作成処理**: 「作成する」は 世帯選択済み・案件名が空白でない・担当者選択済み のときのみ有効。押下時に `validateDraft`（「世帯を選択してください」「案件名は必須です」「担当者は必須です」）→ `addOpportunity(buildOpportunityInput(...))`（status=open、`needsAnalysisDone=false`、`illustrationProvided=false`、`productCategories` は 検討カテゴリ ∪ 提案商品のカテゴリ、確度は選択時のみ付与）→ `/opportunities/:id` へ遷移。キャンセル／戻るは `navigate(-1)`。
+**作成処理**: 「作成する」は全画面で**いつでも押せる**（W10c・X3 / commit e9f9a9f）。不足時は `aria-disabled` と薄い色（`bg-blue-500/50`）で示す。押下時に `validateDraftAll` で不足（「世帯を選択してください」「案件名は必須です」「担当者は必須です」等）を**全件**集め、作成ボタン上の `create-error-summary`（role=alert）に並べ、最初の不足欄へフォーカスを移す。案件名欄を離れたときのインラインエラーは出さない（X3）。不足がなければ `validateDraft` 後に `addOpportunity`へ（従来どおり）→ `addOpportunity(buildOpportunityInput(...))`（status=open、`needsAnalysisDone=false`、`illustrationProvided=false`、`productCategories` は 検討カテゴリ ∪ 提案商品のカテゴリ、確度は選択時のみ付与）→ `/opportunities/:id` へ遷移。キャンセル／戻るは `navigate(-1)`。
 
 **関連の見た目統一**: `/opportunities/:id` の「提案商品」タブ合計も `formatMonthlyTotal` で「合計月払 ¥… / 月」表記に統一（ProductsTab）。世帯詳細・カルテ（PersonsPane）の見た目は共通部品の切り出し後も不変。
 
@@ -612,4 +612,13 @@ const sorted = [...filtered].sort((a, b) => {
 - **活動を記録（W8）**: 案件詳細の「活動を記録」は右からのモーダル。過去報告一覧は出さない。URL `?record=new` / `?record=<reportId>`。
 - **活動の時刻（W9）**: 開始・終了（任意）。開始のみは終了 +30 分。終了≦開始は赤字エラー。時刻なしは日報の実績列の最遅終了直後に配置。
 - **世帯外（W10）**: 契約者・被保険者の「世帯外」選択時に氏名（必須）・関係（任意）入力欄を表示。
+
+### W10c〜W10e 追従（2026-12-04 / commit bee6fae・6c1c34f・e9f9a9f・e8f7cc8）
+
+- **契約者表示の優先（R1・bee6fae）**: 提案商品の契約者は、**世帯外（氏名あり）を世帯員の指定より常に優先**して表示する（`resolvePartyName`）。対象は案件詳細の概要と商談一覧。
+- **局面到達の確認（X2・bee6fae）**: 日報の局面チェックが案件の今のステージより先のとき、確認文言は「「{label}」は、案件の今のステージより先です。チェックすると、案件のステージが「{label}」まで進みます。よろしいですか？」（`milestoneCheckWarning`）。用語は「ステージ」に統一。
+- **確認ダイアログの Esc（D-4・bee6fae / テスト 6c1c34f）**: 局面到達の確認で Esc を押すと**確認だけ閉じ、下の活動モーダルは残る**。`Modal` の onClose を ref で保持し、keydown 中の再描画で listener が付け替わっても同じ Esc で 1 回だけ効く。
+- **新規案件の作成ボタン（X3・e9f9a9f）**: 上記「作成処理」のとおり（常に押下可・不足の全件表示・最初の不足欄へフォーカス）。
+- **提案商品の削除（W10e・e8f7cc8）**: 成立（`stage=issued` / `status=won`）または `reflection.resultPolicyId` のある提案商品は**削除不可**（ゴミ箱を `disabled`、title に理由「成立済み（契約発行済み）の提案商品は削除できません」）。それ以外は削除前に `window.confirm`「提案商品「{商品名}」を削除します。よろしいですか？」を出す。判定は `utils/productLock.ts` の `isProductLocked`。
+- **成立案件の契約表示（W10e・e8f7cc8）**: 提案商品が空の成立案件は、`sourceOpportunityId` / `reflectionSource.opportunityId` で紐づく契約から、カードに契約者・被保険者・商品を表示する（`opportunityPartySummaryWithPolicies`）。世帯外は「{氏名}（世帯外・{関係}）」。
 

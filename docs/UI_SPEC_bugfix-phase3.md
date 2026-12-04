@@ -288,7 +288,7 @@ AdminPage
 | タブキー | ラベル | 内容 | 常時表示 |
 |---|---|---|---|
 | `overview` | 概要 | 案件基本情報 / 世帯リンク / 対象世帯員 / メモ・タグ | ✓ |
-| `products` | 提案商品 | ProposalProduct 一覧 + 追加・編集・削除 (`ProposalProductEditModal`使用) | ✓ |
+| `products` | 提案商品 | ProposalProduct 一覧 + 追加・編集・削除 (`ProposalProductEditModal`使用)。成立・`resultPolicyId` ありの商品は削除不可（W10e） | ✓ |
 | `activities` | 活動履歴 | 案件に紐付いた TimeBlock 一覧（日付・時刻・タイプ・メモ） | ✓ |
 | `tasks` | ☑️ タスク (N) | 案件に紐付いた Todo 一覧（工程H: 常時タブ表示化） | ✓ |
 | `issued_policies` | 📜 保険商品 (N) | 発行済み Policy 一覧（工程H: 常時タブ表示・ラベル改称）| ✓ |

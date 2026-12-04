@@ -308,6 +308,9 @@ insuredExternal?: { name: string; relation?: string };
 - 表示は共通関数 `src/utils/proposalPartyName.ts`（`externalPartyLabel` / `resolvePartyName` / `contractorDisplayName` / `insuredDisplayName`）:
   - `{氏名}（世帯外）` / `{氏名}（世帯外・{関係}）`
 - 契約発行（受注→Policy）で External を Policy に引き継ぐ（`reflectionPolicyFactory.ts` / `policySlice.ts`）。Policy 側も同表示関数。
+- **表示の優先（W10c / R1・bee6fae）**: 提案商品の契約者は、世帯外の人（氏名あり）を世帯員の指定より常に優先して表示する（`resolvePartyName`）。案件詳細の概要と商談一覧が対象。
+- **提案商品の削除可否（W10e / e8f7cc8・`src/utils/productLock.ts`）**: 次のいずれかに当たる提案商品は削除不可（ゴミ箱を disabled、説明を title に表示）。`stage=issued` または `status=won` の案件の商品、または `reflection.resultPolicyId` を持つ商品。それ以外は削除前に確認（`window.confirm`）を出す。
+- **成立案件で提案商品が空のときの表示（W10e）**: `sourceOpportunityId` または `reflectionSource.opportunityId` で紐づく契約（Policy）から、カードに契約者・被保険者・商品を表示する（`opportunityPartySummaryWithPolicies`）。世帯外は「氏名（世帯外・関係）」。
 - 既存データ（External なし）は従来どおり。
 
 ### 案件の登録項目（W7・QuickOpportunityModal）
