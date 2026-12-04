@@ -19,6 +19,7 @@ import {
   _initialRoadmapTemplateVersions,
   _initialCustomerInteractions,
   _initialInsuranceCompanies,
+  _initialInsuranceProducts,
   _initialProductCategories,
   _initialSalesChannels,
 } from "./_internal/constants";
@@ -66,6 +67,7 @@ import { createRenewalSlice } from "./_slices/renewalSlice";
 import { createRenewalRoadmapTemplateSlice } from "./_slices/renewalRoadmapTemplateSlice";
 import { createCustomerInteractionSlice } from "./_slices/customerInteractionSlice";
 import { createInsuranceCompanySlice } from "./_slices/insuranceCompanySlice";
+import { createInsuranceProductSlice } from "./_slices/insuranceProductSlice";
 import { createProductCategorySlice } from "./_slices/productCategorySlice";
 import { createSalesChannelSlice } from "./_slices/salesChannelSlice";
 
@@ -120,6 +122,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   roadmapTemplateVersions: _initialRoadmapTemplateVersions,
   customerInteractions: _initialCustomerInteractions,
   insuranceCompanies: _initialInsuranceCompanies,
+  insuranceProducts: _initialInsuranceProducts,
   productCategories: _initialProductCategories,
   salesChannels: _initialSalesChannels,
   toasts: [],
@@ -148,6 +151,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   ...createRenewalRoadmapTemplateSlice(set, get, undefined as never),
   ...createCustomerInteractionSlice(set, get, undefined as never),
   ...createInsuranceCompanySlice(set, get, undefined as never),
+  ...createInsuranceProductSlice(set, get, undefined as never),
   ...createProductCategorySlice(set, get, undefined as never),
   ...createSalesChannelSlice(set, get, undefined as never),
 }));

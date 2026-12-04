@@ -1,11 +1,12 @@
 import { ActiveOpportunityNotice } from './ActiveOpportunityNotice';
 import { useState } from 'react';
+import { ChannelSelect } from '../../pages/HouseholdBatchEntryPage/ChannelSelect';
 import { X } from 'lucide-react';
 import type { OpportunityStage, ProductCategory, ProposalProduct, ConfidenceUnified } from '../../types';
 import { useAppStore } from '../../store';
 import { STAGE_META } from './StageBadge';
 import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS } from '../../utils/householdBatchEntry';
-import { toggleTargetPerson } from '../../pages/NewOpportunityPage/newOpportunityDraft';
+import { toggleTargetPerson, autoTitle } from '../../pages/NewOpportunityPage/newOpportunityDraft';
 import { ProposalProductListEditor } from './ProposalProductListEditor';
 
 // =====================================================
@@ -41,7 +42,10 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
   const { addOpportunity, currentUserId, users, getPersonsByHousehold } = useAppStore();
   const persons = getPersonsByHousehold(householdId);
 
-  const [title, setTitle] = useState('');
+  const [manualTitle, setTitle] = useState('');
+  const [titleTouched, setTitleTouched] = useState(false);
+  const [channelId, setChannelId] = useState('');
+  const [channelOtherText, setChannelOtherText] = useState<string | undefined>(undefined);
   const [ownerId, setOwnerId] = useState(() =>
     users.some(u => u.id === currentUserId) ? currentUserId : (users[0]?.id ?? currentUserId)
   );
@@ -52,6 +56,10 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
   const [confidence, setConfidence] = useState<ConfidenceUnified | ''>('');
   const [memo, setMemo] = useState('');
   const [error, setError] = useState('');
+
+  // W7: 案件名の自動入力（手入力後は上書きしない）
+  const title = titleTouched ? manualTitle : autoTitle(householdName, categories);
+  const allSelected = persons.length > 0 && persons.every(p => targetPersonIds.includes(p.id));
 
   const toggleCategory = (cat: ProductCategory) => {
     setCategories(prev =>
@@ -72,6 +80,14 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
       setError('担当者は必須です');
       return;
     }
+    if (!confidence) {
+      setError('確度を選んでください');
+      return;
+    }
+    if (!channelId || (channelId === 'ch_other' && !channelOtherText?.trim())) {
+      setError('チャネルを選んでください');
+      return;
+    }
     // 提案商品の productCategory を検討カテゴリに併存（重複排除）
     const derivedCategories = Array.from(
       new Set<ProductCategory>([...categories, ...proposalProducts.map(p => p.productCategory)])
@@ -86,6 +102,8 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
       productCategories: derivedCategories,
       proposalProducts,
       ...(confidence ? { confidence } : {}),
+      channelId,
+      ...(channelOtherText ? { channelOtherText } : {}),
       needsAnalysisDone: false,
       illustrationProvided: false,
       tags: [],
@@ -133,7 +151,7 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
               }`}
               placeholder="例: 田中家 生命保険 見直し"
               value={title}
-              onChange={e => { setTitle(e.target.value); setError(''); }}
+              onChange={e => { setTitle(e.target.value); setTitleTouched(e.target.value !== ''); setError(''); }}
               autoFocus
             />
             {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
@@ -157,7 +175,19 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
 
           {/* Target persons */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">対象者 (提案対象世帯員・複数可)</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-sm font-medium text-gray-700">対象者 (提案対象世帯員・複数可)</label>
+              {persons.length > 0 && (
+                <button
+                  type="button"
+                  data-testid="quick-target-all"
+                  onClick={() => setTargetPersonIds(allSelected ? [] : persons.map(p => p.id))}
+                  className="text-xs text-blue-600 hover:underline"
+                >
+                  {allSelected ? '全員を外す' : '全員を選ぶ'}
+                </button>
+              )}
+            </div>
             {persons.length === 0 ? (
               <p className="text-xs text-gray-400">世帯員が登録されていません</p>
             ) : (
@@ -207,17 +237,27 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
 
           {/* Confidence */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">確度 (任意)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">確度 <span className="text-red-500">*</span></label>
             <select
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={confidence}
               onChange={e => setConfidence(e.target.value as ConfidenceUnified | '')}
             >
-              <option value="">（未設定）</option>
+              <option value="">（選択してください）</option>
               {CONFIDENCE_OPTIONS.map(c => (
                 <option key={c} value={c}>{CONFIDENCE_LABELS[c]}</option>
               ))}
             </select>
+          </div>
+
+          {/* Channel */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">チャネル <span className="text-red-500">*</span></label>
+            <ChannelSelect
+              channelId={channelId || undefined}
+              otherText={channelOtherText}
+              onChange={(id, other) => { setChannelId(id); setChannelOtherText(other || undefined); setError(''); }}
+            />
           </div>
 
           {/* Product categories */}

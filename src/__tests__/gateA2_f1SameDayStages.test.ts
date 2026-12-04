@@ -16,7 +16,7 @@ describe('F1 前段の日付の既定値＝商談日', () => {
     const m = draftMilestones(d);
     expect(m.firstConsultDate).toBe('2026-05-11');
     expect(m.proposalDate).toBe('2026-05-11');
-    expect(m.lifePlanDate).toBeUndefined(); // 飛ばしうる段は空欄のまま
+    expect(m.lifePlanDate).toBe('2026-05-11'); // W7: 前段は全て商談日が既定
     expect(validateConsultDate(d, '2026-12-01')).toBeNull();
   });
 

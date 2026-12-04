@@ -163,11 +163,17 @@ export const createPolicySlice: StateCreator<
         id: uid(),
         householdId: opp.householdId,
         ownerId: userId,
-        contractorPersonId:
-          pp.insuredPersonId || (opp.targetPersonIds[0] ?? ""),
+        // W10: 世帯外の人は External のまま引き継ぐ
+        contractorPersonId: pp.contractorExternal?.name?.trim()
+          ? ""
+          : pp.contractorPersonId ||
+            pp.insuredPersonId ||
+            (pp.insuredExternal?.name?.trim() ? "" : (opp.targetPersonIds[0] ?? "")),
+        ...(pp.contractorExternal?.name?.trim() ? { contractorExternal: pp.contractorExternal } : {}),
+        ...(pp.insuredExternal?.name?.trim() ? { insuredExternal: pp.insuredExternal } : {}),
         insuredPersonIds: pp.insuredPersonId
           ? [pp.insuredPersonId]
-          : opp.targetPersonIds,
+          : pp.insuredExternal?.name?.trim() ? [] : opp.targetPersonIds,
         insurer: pp.insurer,
         productName: pp.productName,
         productCategory: pp.productCategory as ProductCategory,
@@ -206,7 +212,8 @@ export const createPolicySlice: StateCreator<
           label: pp.productName,
           faceAmount: pp.faceAmount,
           unit: "JPY",
-          insuredPersonId: pp.insuredPersonId || (opp.targetPersonIds[0] ?? ""),
+          insuredPersonId:
+            pp.insuredPersonId || (pp.insuredExternal?.name?.trim() ? "" : (opp.targetPersonIds[0] ?? "")),
           isMain: true,
           memo: "",
         };

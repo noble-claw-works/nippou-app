@@ -3,6 +3,19 @@
 // 一覧カードが「—」になっていた。案件本体 → 最初に契約者が入った提案商品の順で引く。
 
 import type { Opportunity } from "../types";
+import { externalPartyLabel } from "./proposalPartyName";
+
+/** W10: 一覧用の契約者表示名（世帯外の契約者も拾う）。無ければ "" */
+export function opportunityContractorName(
+  opp: Pick<Opportunity, "contractorPersonId" | "proposalProducts">,
+  persons: ReadonlyArray<{ id: string; name: string }>,
+): string {
+  const id = opportunityContractorId(opp);
+  const hit = id ? persons.find((p) => p.id === id)?.name : undefined;
+  if (hit) return hit;
+  const ext = (opp.proposalProducts ?? []).find((p) => p.contractorExternal?.name?.trim())?.contractorExternal;
+  return externalPartyLabel(ext);
+}
 
 export function opportunityContractorId(
   opp: Pick<Opportunity, "contractorPersonId" | "proposalProducts">,

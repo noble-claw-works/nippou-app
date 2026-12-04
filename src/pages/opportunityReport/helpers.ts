@@ -9,6 +9,8 @@ export function initForm(
     reportDate: existing?.reportDate ?? today,
     activityType: existing?.activityType ?? "visit",
     summary: existing?.summary ?? "",
+    startTime: existing?.startTime ?? "",
+    endTime: existing?.endTime ?? "",
     proposalDetail: existing?.proposalDetail ?? "",
     nextAction: existing?.nextAction ?? "",
     nextActionDate: existing?.nextActionDate ?? "",

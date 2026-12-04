@@ -69,6 +69,10 @@ export interface ProposalProduct {
   insurerId?: string; // ★NEW 保険会社マスタID（工程D）
   insuredPersonId: string; // 被保険者
   contractorPersonId?: string; // 契約者 Person.id（被保険者と別。未設定=案件の契約者を継承）
+  /** W10: 世帯外の契約者（同居でない親・知人など）。Person には登録しない。指定時 contractorPersonId は未設定 */
+  contractorExternal?: { name: string; relation?: string };
+  /** W10: 世帯外の被保険者。指定時 insuredPersonId は '' */
+  insuredExternal?: { name: string; relation?: string };
   channelId?: string; // チャネル（紹介元・葉）SalesChannel.id（未設定=案件のチャネルを継承）
   channelOtherText?: string; // G1: チャネル「その他」選択時の自由記述（G-B の ChannelSelect が使用）
   /** 払込方法（E2）。未設定=月払（後方互換）。月払のみ monthlyPremium 必須。 */
@@ -193,6 +197,9 @@ export interface OpportunityActivityReport {
   // ── 活動内容 ──
   activityType: "visit" | "phone" | "web" | "other"; // 面談/電話/オンライン/その他
   summary: string; // 活動サマリ
+  /** W9: 活動の時刻（任意・"HH:mm"）。未設定の古い記録は日報上は時刻なし扱い */
+  startTime?: string;
+  endTime?: string;
   proposalDetail?: string; // 提案内容（提案した場合）
   nextAction?: string; // 次アクション
   nextActionDate?: string; // 次回アポ/次アクション日

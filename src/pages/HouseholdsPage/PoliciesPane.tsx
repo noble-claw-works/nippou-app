@@ -4,6 +4,7 @@ import { ShieldPlus, Pencil } from 'lucide-react';
 import { useAppStore } from '../../store';
 import type { ProductCategory, ProposalProduct } from '../../types';
 import { ProductFormFields, type PolicyFormState } from './ProductFormFields';
+import { contractorDisplayName, insuredDisplayName } from '../../utils/proposalPartyName';
 import { PolicyCardInlineEdit } from './PolicyCardInlineEdit';
 
 function todayStr(): string {
@@ -249,12 +250,13 @@ export function PoliciesPane({ householdId, householdName, selectedPersonId = 'a
           <ul className="divide-y divide-gray-100">
             {displayProducts.map(({ product, oppId }) => {
               const isEditing = editingKey?.oppId === oppId && editingKey?.productId === product.id;
-              const insuredPerson = persons.find(p => p.id === product.insuredPersonId);
+              const insuredName = insuredDisplayName(product, persons);
               const opp = oppMap.get(oppId);
               const contractorPerson = opp?.contractorPersonId
                 ? persons.find(p => p.id === opp.contractorPersonId) : undefined;
-              const contractorName = contractorPerson?.name
-                ?? (opp?.contractorPersonId ? '未設定' : hPersons.find(p => p.relation === 'head')?.name ?? '未設定');
+              const contractorName = contractorDisplayName(product, persons)
+                || (contractorPerson?.name
+                  ?? (opp?.contractorPersonId ? '未設定' : hPersons.find(p => p.relation === 'head')?.name ?? '未設定'));
               return (
                 <li key={product.id} className="px-3 py-2.5 hover:bg-gray-50">
                   {isEditing ? (
@@ -287,7 +289,7 @@ export function PoliciesPane({ householdId, householdName, selectedPersonId = 'a
                       <div className="text-[10px] text-gray-500 flex flex-wrap gap-x-2 gap-y-0.5">
                         <span>🏢 {product.insurer}</span>
                         <span>📝 契約者: {contractorName}</span>
-                        {insuredPerson && <span>👤 被保険者: {insuredPerson.name}</span>}
+                        {insuredName && <span>👤 被保険者: {insuredName}</span>}
                         <span className="text-green-700">💰 {product.monthlyPremium.toLocaleString()}円/月</span>
                         {product.firstYearCommission !== undefined && (
                           <span className="text-indigo-700">手数料: {product.firstYearCommission.toLocaleString()}円</span>

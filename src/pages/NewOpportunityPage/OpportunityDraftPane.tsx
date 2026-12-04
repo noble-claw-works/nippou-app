@@ -11,7 +11,7 @@ import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS } from '../../utils/householdBatc
 import { PRODUCT_CATEGORY_LABELS } from '../../components/opportunity/proposalProductMeta';
 import { DateInput } from '../../components/common/DateInput';
 import { STAGE_MILESTONE_KEY, STAGE_ORDER_7, TAB_META } from '../../utils/opportunityStage';
-import { INITIAL_STAGES, SAME_DAY_STAGES_HINT, priorStageDate, toggleIn, applyHouseholdChannelDefault, toggleTargetPerson, type OpportunityDraft } from './newOpportunityDraft';
+import { INITIAL_STAGES, SAME_DAY_STAGES_HINT, priorStageDate, toggleIn, applyHouseholdChannelDefault, applyAutoTitle, toggleTargetPerson, type OpportunityDraft } from './newOpportunityDraft';
 
 interface Props {
   householdId: string;
@@ -42,6 +42,15 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [householdId, householdChannelId, draft.channelTouched]);
 
+  // W7: 案件名の自動入力（世帯・検討カテゴリから。手入力後は上書きしない）
+  useEffect(() => {
+    const next = applyAutoTitle(draft, household?.name);
+    if (next !== draft) onChange({ title: next.title });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [household?.name, draft.categories, draft.titleTouched]);
+
+  const allSelected = persons.length > 0 && persons.every(p => draft.targetPersonIds.includes(p.id));
+
   return (
     <div className="p-4 space-y-4">
       <p className="text-sm text-gray-600">
@@ -66,7 +75,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
           className={`${INPUT} ${error ? 'border-red-400' : ''}`}
           placeholder="例: 田中家 生命保険 見直し"
           value={draft.title}
-          onChange={e => onChange({ title: e.target.value })}
+          onChange={e => onChange({ title: e.target.value, titleTouched: e.target.value !== '' })}
         />
         {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
       </div>
@@ -138,10 +147,8 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
                   value={priorStageDate(draft, key)}
                   onChange={e => {
                     const next = { ...draft.milestones };
-                    if (e.target.value) next[key] = e.target.value;
-                    // N-1: 初回相談日は空欄だと商談日が既定で入るため、手でクリアしたことを '' で覚える
-                    else if (key === 'firstConsultDate') next[key] = '';
-                    else delete next[key];
+                    // W7: 前段は商談日が既定のため、手でクリアしたことを '' で覚える（追従しない）
+                    next[key] = e.target.value;
                     onChange({ milestones: next });
                   }}
                 />
@@ -152,7 +159,19 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
       )}
 
       <div>
-        <span className={LABEL}>対象者 (提案対象世帯員・複数可)</span>
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-sm font-medium text-gray-700">対象者 (提案対象世帯員・複数可)</span>
+          {persons.length > 0 && (
+            <button
+              type="button"
+              data-testid="no-target-all"
+              onClick={() => onChange({ targetPersonIds: allSelected ? [] : persons.map(p => p.id) })}
+              className="text-xs text-blue-600 hover:underline"
+            >
+              {allSelected ? '全員を外す' : '全員を選ぶ'}
+            </button>
+          )}
+        </div>
         {persons.length === 0 ? (
           <p className="text-xs text-gray-400">世帯員が登録されていません</p>
         ) : (
@@ -190,14 +209,14 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
       </div>
 
       <div>
-        <label htmlFor="no-confidence" className={LABEL}>確度 (任意)</label>
+        <label htmlFor="no-confidence" className={LABEL}>確度 <span className="text-red-500">*</span></label>
         <select
           id="no-confidence"
           className={INPUT}
           value={draft.confidence}
           onChange={e => onChange({ confidence: e.target.value as ConfidenceUnified | '' })}
         >
-          <option value="">（未設定）</option>
+          <option value="">（選択してください）</option>
           {CONFIDENCE_OPTIONS.map(c => (
             <option key={c} value={c}>{CONFIDENCE_LABELS[c]}</option>
           ))}
@@ -205,7 +224,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
       </div>
 
       <div>
-        <label className={LABEL}>チャネル (任意)</label>
+        <label className={LABEL}>チャネル <span className="text-red-500">*</span></label>
         <ChannelSelect
           channelId={draft.channelId || undefined}
           otherText={draft.channelOtherText}

@@ -3,7 +3,7 @@
 // ④ 概要/提案商品を統合: タブは「概要」のみ（提案商品を概要タブ内に移動）、タスクタブ廃止
 import { useState } from "react";
 import { issuedPoliciesTabLabel } from "./OpportunityDetailPage/constants";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation, useSearchParams, Link } from "react-router-dom";
 import { ChevronLeft, PencilLine, Trash2 } from "lucide-react";
 import { useAppStore } from "../store";
 import type { ProposalProduct, Task } from "../types";
@@ -19,6 +19,7 @@ import { TasksTab } from "./OpportunityDetailPage/TasksTab";
 import { ProposalsTab } from "./OpportunityDetailPage/ProposalsTab";
 import { IssuedPoliciesTab } from "./OpportunityDetailPage/IssuedPoliciesTab";
 import { ActivityTimeline } from "./OpportunityDetailPage/ActivityTimeline";
+import { OpportunityReportModal } from "../components/opportunityReport/OpportunityReportModal";
 import { collectOpportunityActivities } from "../utils/opportunityActivities";
 import {
   canQuickIssue,
@@ -33,6 +34,8 @@ type Tab = "overview" | "proposals" | "issued_policies";
 export function OpportunityDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const {
     opportunities,
     customers,
@@ -60,6 +63,30 @@ export function OpportunityDetailPage() {
   const [editingFields, setEditingFields] = useState(false);
   const [fieldDraft, setFieldDraft] = useState<Record<string, string>>({});
   const [showQuickIssue, setShowQuickIssue] = useState(false);
+
+  // W8: 「活動を記録」モーダルの開閉は URL クエリ ?record=new|<reportId> で持つ
+  // （ブラウザの戻る/進む・リロード・リンク共有で状態が保てる）
+  const recordParam = searchParams.get("record");
+  const openRecord = (reportId: string) => {
+    navigate(
+      { pathname: location.pathname, search: `?record=${encodeURIComponent(reportId)}` },
+      { state: { recordModal: true } },
+    );
+  };
+  const closeRecord = () => {
+    // 自分で開いた場合は履歴を一つ戻す（積み直さない）。直リンク/リロード後は record だけ外して置換
+    if ((location.state as { recordModal?: boolean } | null)?.recordModal) {
+      navigate(-1);
+    } else {
+      const next = new URLSearchParams(searchParams);
+      next.delete("record");
+      const qs = next.toString();
+      navigate(
+        { pathname: location.pathname, search: qs ? `?${qs}` : "" },
+        { replace: true },
+      );
+    }
+  };
 
   if (!opp) {
     return (
@@ -363,6 +390,12 @@ export function OpportunityDetailPage() {
               </h2>
               <Link
                 to={`/opportunities/${opp.id}/report`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                  e.preventDefault();
+                  openRecord("new");
+                }}
+                data-record-activity-trigger
                 className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
                 data-testid="record-activity-button-mobile"
               >
@@ -370,7 +403,7 @@ export function OpportunityDetailPage() {
                 活動を記録
               </Link>
             </div>
-            <ActivityTimeline blocks={relatedBlocks} opportunityId={opp.id} mobile />
+            <ActivityTimeline blocks={relatedBlocks} opportunityId={opp.id} onEditReport={openRecord} mobile />
           </div>
         </div>
       </div>
@@ -410,6 +443,12 @@ export function OpportunityDetailPage() {
           </h2>
           <Link
             to={`/opportunities/${opp.id}/report`}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              openRecord("new");
+            }}
+            data-record-activity-trigger
             className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
             data-testid="record-activity-button"
           >
@@ -418,9 +457,17 @@ export function OpportunityDetailPage() {
           </Link>
         </div>
         <div className="flex-1 px-4 py-3">
-          <ActivityTimeline blocks={relatedBlocks} opportunityId={opp.id} />
+          <ActivityTimeline blocks={relatedBlocks} opportunityId={opp.id} onEditReport={openRecord} />
         </div>
       </aside>
+      {recordParam && (
+        <OpportunityReportModal
+          key={recordParam}
+          opportunityId={opp.id}
+          reportId={recordParam === "new" ? undefined : recordParam}
+          onClose={closeRecord}
+        />
+      )}
     </div>
   );
 }

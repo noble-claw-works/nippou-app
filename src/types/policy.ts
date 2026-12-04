@@ -52,6 +52,9 @@ export interface Policy {
   ownerId: string;
   contractorPersonId: string;
   insuredPersonIds: string[];
+  /** W10: 世帯外の契約者/被保険者（提案商品から引き継ぐ。Person には登録しない） */
+  contractorExternal?: { name: string; relation?: string };
+  insuredExternal?: { name: string; relation?: string };
   insurer: string;
   productName: string;
   productCategory: ProductCategory;

@@ -15,12 +15,14 @@ import {
   CUSTOMER_INTERACTIONS,
 } from "../../data/seed";
 import { INITIAL_INSURANCE_COMPANIES } from "../../data/insuranceCompanies";
+import { INITIAL_INSURANCE_PRODUCTS } from "../../data/insuranceProducts";
 import {
   migrateOpportunitiesStage,
   migrateTaskTemplatesStage,
 } from "../../utils/migrations/opportunityStage";
 import {
   mergeInsuranceCompanies,
+  mergeInsuranceProducts,
   backfillOpportunityInsurerIds,
 } from "../../utils/insurerMatch";
 import { INITIAL_PRODUCT_CATEGORIES } from "../../data/productCategories";
@@ -39,6 +41,7 @@ import type {
   RenewalRoadmapTemplateVersion,
   CustomerInteraction,
   InsuranceCompany,
+  InsuranceProduct,
   ProductCategoryMaster,
   SalesChannel,
 } from "../../types";
@@ -261,6 +264,23 @@ export const _initialInsuranceCompanies = (() => {
     }
   }
   return INITIAL_INSURANCE_COMPANIES;
+})();
+
+export const _initialInsuranceProducts = (() => {
+  if (typeof window !== "undefined" && window.localStorage) {
+    try {
+      const raw = window.localStorage.getItem("nippou.insuranceProducts.v1");
+      if (raw) {
+        return mergeInsuranceProducts(
+          JSON.parse(raw) as InsuranceProduct[],
+          INITIAL_INSURANCE_PRODUCTS,
+        );
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  return INITIAL_INSURANCE_PRODUCTS;
 })();
 
 // 読み込み時変換（冪等）。SEED_VERSION は上げない＝テスターの入力データを残す。

@@ -11,7 +11,7 @@ export interface ProductGroup {
 
 interface ProductViewProps {
   groups: ProductGroup[];
-  getContractorName: (id: string | undefined) => string;
+  getContractorName: (id: string | undefined, opp?: Pick<Opportunity, "contractorPersonId" | "proposalProducts">) => string;
 }
 
 export function ProductView({ groups, getContractorName }: ProductViewProps) {
@@ -46,7 +46,7 @@ export function ProductView({ groups, getContractorName }: ProductViewProps) {
                     onClick={() => navigate(`/opportunities/${opp.id}`)}
                   >
                     <div className="w-24 text-xs text-gray-600 whitespace-nowrap flex-shrink-0">
-                      {getContractorName(opp.contractorPersonId) || (
+                      {getContractorName(opp.contractorPersonId, opp) || (
                         <span className="text-gray-300">未設定</span>
                       )}
                     </div>

@@ -37,7 +37,7 @@ describe("D-1 商談日の検証", () => {
   it("商談日は初期ステージの到達日に入る", () => {
     expect(draftMilestones({ consultDate: "2026-04-06", stage: "first_consult", milestones: {} })).toEqual({ firstConsultDate: "2026-04-06" });
     expect(draftMilestones({ consultDate: "2026-05-12", stage: "proposed", milestones: { firstConsultDate: "2026-04-06" } }))
-      .toEqual({ firstConsultDate: "2026-04-06", proposalDate: "2026-05-12" });
+      .toEqual({ firstConsultDate: "2026-04-06", lifePlanDate: "2026-05-12", proposalDate: "2026-05-12" }); // W7: 前段は商談日が既定
   });
 });
 

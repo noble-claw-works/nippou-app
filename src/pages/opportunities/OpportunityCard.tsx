@@ -13,7 +13,7 @@ import {
 interface OpportunityCardProps {
   opp: Opportunity;
   users?: User[];
-  getContractorName: (id: string | undefined) => string;
+  getContractorName: (id: string | undefined, opp?: Pick<Opportunity, "contractorPersonId" | "proposalProducts">) => string;
   onNavigate: (id: string) => void;
   onToggleTask?: (oppId: string, taskId: string, done: boolean) => void;
 }
@@ -125,7 +125,7 @@ export function OpportunityCard({
           <div className="flex items-center gap-1 truncate">
             <span className="text-gray-400 shrink-0">契約者:</span>
             <span className="truncate text-gray-700">
-              {getContractorName(opportunityContractorId(opp)) || "—"}
+              {getContractorName(opportunityContractorId(opp), opp) || "—"}
             </span>
           </div>
           {/* 期日 */}

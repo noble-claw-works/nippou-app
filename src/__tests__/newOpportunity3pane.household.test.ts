@@ -164,8 +164,17 @@ describe('ページ結線（3ペイン）', () => {
     const first = useAppStore.getState().customers.find(c => c.status === 'active')!;
     fireEvent.click(container.querySelector(`[data-household-id="${first.id}"]`)!);
     expect(disabledPanes(container)).toBe(0);
-    expect(create.disabled).toBe(true);
+    // W7: 案件名は世帯名から自動入力される。確度・チャネルが未選択なら作成できない（エラー表示）
+    expect((screen.getByLabelText(/案件名/) as HTMLInputElement).value).toMatch(/保険見直し$/);
+    const n0 = useAppStore.getState().opportunities.length;
+    fireEvent.click(create);
+    expect(useAppStore.getState().opportunities.length).toBe(n0);
+    expect(screen.getByText('確度を選んでください')).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/案件名/), { target: { value: '結線テスト案件' } });
+    fireEvent.change(screen.getByLabelText(/確度/), { target: { value: 'A' } });
+    const parent = useAppStore.getState().salesChannels.find(c => c.isActive && !c.parentId && c.id !== 'ch_other')!;
+    const parentSel = screen.getAllByRole('combobox').find(s => Array.from((s as HTMLSelectElement).options).some(o => o.value === parent.id))!;
+    fireEvent.change(parentSel, { target: { value: parent.id } });
     expect(create.disabled).toBe(false);
     const before = useAppStore.getState().opportunities.length;
     fireEvent.click(create);
@@ -183,6 +192,6 @@ describe('ページ結線（3ペイン）', () => {
     expect(screen.getByText('世帯を切り替えますか？')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '切り替える' }));
     expect(container.querySelector(`[data-household-id="${act2[1].id}"]`)!.getAttribute('aria-pressed')).toBe('true');
-    expect((screen.getByLabelText(/案件名/) as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText(/案件名/) as HTMLInputElement).value).toMatch(/保険見直し$/); // W7: 新世帯の自動案件名
   });
 });

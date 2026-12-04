@@ -4,6 +4,7 @@ import { useAppStore } from '../../store';
 import type { Opportunity } from '../../types';
 import { uid } from '../../store/_internal/constants';
 import { projectReflectedPolicies } from '../../utils/reflectionPolicyFactory';
+import { insuredDisplayName } from '../../utils/proposalPartyName';
 import { ReflectionBeforeAfter } from './ReflectionBeforeAfter';
 
 const PRODUCT_CATEGORY_LABELS: Record<string, string> = {
@@ -144,9 +145,9 @@ export function QuickPolicyIssueModal({ opportunity, onClose, onIssued }: Props)
                           <p className="text-xs text-gray-500 mt-0.5">
                             {pp.insurer} / {PRODUCT_CATEGORY_LABELS[pp.productCategory] ?? pp.productCategory}
                           </p>
-                          {pp.insuredPersonId && (
+                          {(pp.insuredPersonId || pp.insuredExternal?.name) && (
                             <p className="text-xs text-gray-500">
-                              被保険者: {getPersonName(pp.insuredPersonId)}
+                              被保険者: {pp.insuredPersonId ? getPersonName(pp.insuredPersonId) : insuredDisplayName(pp, persons)}
                             </p>
                           )}
                         </div>

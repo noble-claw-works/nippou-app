@@ -8,7 +8,7 @@ import { opportunityContractorId } from "../../utils/opportunityContractor";
 interface OpportunityTableRowProps {
   opp: Opportunity;
   users?: User[];
-  getContractorName: (id: string | undefined) => string;
+  getContractorName: (id: string | undefined, opp?: Pick<Opportunity, "contractorPersonId" | "proposalProducts">) => string;
   onNavigate: (id: string) => void;
   onToggleTask?: (oppId: string, taskId: string, done: boolean) => void;
 }
@@ -28,7 +28,7 @@ export function OpportunityTableRow({
         onClick={() => onNavigate(opp.id)}
       >
         <td className="px-4 py-3 text-gray-700 whitespace-nowrap pl-8">
-          {getContractorName(opportunityContractorId(opp)) || (
+          {getContractorName(opportunityContractorId(opp), opp) || (
             <span className="text-gray-300">契約者未設定</span>
           )}
         </td>

@@ -129,4 +129,4 @@ export type {
 export { INTERACTION_KIND_LABEL } from "./customerInteraction";
 
 // 保険会社マスタ / 種目マスタ
-export type { InsuranceCompany, InsurerKind, ProductCategoryMaster } from "./insurance";
+export type { InsuranceCompany, InsuranceProduct, InsurerKind, ProductCategoryMaster } from "./insurance";

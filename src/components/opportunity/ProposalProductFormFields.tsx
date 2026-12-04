@@ -6,7 +6,6 @@ import type { PaymentMode, ProductCategory, Person } from '../../types';
 import { useAppStore } from '../../store';
 import { insurerKindForCategory } from '../../utils/insurerMatch';
 import { InsurerSelect } from '../common/InsurerSelect';
-import { ChannelSelect } from '../../pages/HouseholdBatchEntryPage/ChannelSelect';
 import { ProposalPremiumFields } from './ProposalPremiumFields';
 import { collectContractorIds } from '../../utils/householdContractors';
 import {
@@ -28,8 +27,56 @@ interface Props {
   datalistId?: string;
 }
 
+/** W10: 世帯外の人の氏名（必須）＋続柄・関係（任意） */
+function ExternalPartyInputs({ kind, value, onChange, nameError }: {
+  kind: '契約者' | '被保険者';
+  value: { name: string; relation?: string };
+  onChange: (v: { name: string; relation?: string } | undefined) => void;
+  nameError?: string;
+}) {
+  const field = kind === '契約者' ? 'contractorExternalName' : 'insuredExternalName';
+  return (
+    <div className="mt-2 space-y-2 rounded-lg bg-gray-50 border border-gray-200 p-3">
+      <div>
+        <label className="block text-xs font-medium text-gray-700 mb-1">
+          {kind}の氏名 <span className="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          aria-label={`${kind}の氏名`}
+          data-pp-field={field}
+          className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${nameError ? 'border-red-400' : 'border-gray-300'}`}
+          placeholder="例: 山田 太郎"
+          autoComplete="off"
+          value={value.name}
+          onChange={e => onChange({ ...value, name: e.target.value })}
+        />
+        {nameError && <p className="text-xs text-red-500 mt-1">{nameError}</p>}
+      </div>
+      <div>
+        <label className="block text-xs font-medium text-gray-700 mb-1">続柄・関係（任意）</label>
+        <input
+          type="text"
+          aria-label={`${kind}の続柄・関係`}
+          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="例: 別居の父、知人"
+          autoComplete="off"
+          value={value.relation ?? ''}
+          onChange={e => onChange({ ...value, relation: e.target.value })}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function ProposalProductFormFields({ value, onChange, errors, householdId }: Props) {
-  const { getPersonsByHousehold, customers, opportunities } = useAppStore();
+  const { getPersonsByHousehold, customers, opportunities, insuranceProducts } = useAppStore();
+  // W7: 商品名候補（選択中の保険会社の有効な商品。未選択なら空）
+  const productCandidates = value.insurerId
+    ? insuranceProducts
+        .filter(p => p.isActive && p.insurerId === value.insurerId)
+        .sort((x, y) => x.order - y.order)
+    : [];
   const persons: Person[] = getPersonsByHousehold(householdId);
   // W6g (r11j 016-d): 選択肢にも世帯主を示す（世帯員パネルの「世帯主」バッジと揃える）
   const headPersonId = customers.find(c => c.id === householdId)?.headPersonId;
@@ -39,6 +86,26 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
   const isContractorPerson = (p: Person): boolean => p.isContractor === true || derivedContractorIds.has(p.id);
   const form = value;
   const set = onChange;
+  // W10: 世帯外の人（Person には登録しない）。選択値は特別値、保存は External に持つ
+  const EXTERNAL = '__external__';
+  const pickInsured = (v: string) => {
+    if (v === EXTERNAL) {
+      set('insuredPersonId', '');
+      set('insuredExternal', form.insuredExternal ?? { name: '' });
+    } else {
+      set('insuredPersonId', v);
+      set('insuredExternal', undefined);
+    }
+  };
+  const pickContractor = (v: string) => {
+    if (v === EXTERNAL) {
+      set('contractorPersonId', undefined);
+      set('contractorExternal', form.contractorExternal ?? { name: '' });
+    } else {
+      set('contractorPersonId', v || undefined);
+      set('contractorExternal', undefined);
+    }
+  };
 
   return (
     <>
@@ -54,22 +121,6 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
           <option key={k} value={k}>{v}</option>
         ))}
       </select>
-    </div>
-
-    {/* Product name */}
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        商品名 <span className="text-red-500">*</span>
-      </label>
-      <input
-        type="text"
-        data-pp-field="productName"
-        className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.productName ? 'border-red-400' : 'border-gray-300'}`}
-        placeholder="例: 収入保障保険"
-        value={form.productName}
-        onChange={e => set('productName', e.target.value)}
-      />
-      {errors.productName && <p className="text-xs text-red-500 mt-1">{errors.productName}</p>}
     </div>
 
     {/* Insurer */}
@@ -92,19 +143,52 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
       {errors.insurer && <p className="text-xs text-red-500 mt-1">{errors.insurer}</p>}
     </div>
 
+    {/* Product name */}
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        商品名 <span className="text-red-500">*</span>
+      </label>
+      <input
+        type="text"
+        data-pp-field="productName"
+        className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.productName ? 'border-red-400' : 'border-gray-300'}`}
+        placeholder="例: 収入保障保険"
+        list="pp-product-options"
+        autoComplete="off"
+        value={form.productName}
+        onChange={e => set('productName', e.target.value)}
+      />
+      {/* W7: 保険会社を選ぶと、その会社の商品名候補が出る（候補以外の自由入力も可） */}
+      <datalist id="pp-product-options">
+        {productCandidates.map(p => <option key={p.id} value={p.name} />)}
+      </datalist>
+      {errors.productName && <p className="text-xs text-red-500 mt-1">{errors.productName}</p>}
+    </div>
+
     {/* Insured person */}
     <div>
       <label className="block text-sm font-medium text-gray-700 mb-1">被保険者</label>
       <select
-        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        value={form.insuredPersonId}
-        onChange={e => set('insuredPersonId', e.target.value)}
+        aria-label="被保険者"
+        data-pp-field="insuredPersonId"
+        className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.insuredPersonId ? 'border-red-400' : 'border-gray-300'}`}
+        value={form.insuredExternal ? EXTERNAL : form.insuredPersonId}
+        onChange={e => pickInsured(e.target.value)}
       >
         <option value="">（未選択）</option>
         {persons.map(p => (
           <option key={p.id} value={p.id}>{p.name}{headTag(p)}</option>
         ))}
+        <option value={EXTERNAL}>世帯外の人</option>
       </select>
+      {form.insuredExternal && (
+        <ExternalPartyInputs
+          kind="被保険者"
+          value={form.insuredExternal}
+          onChange={v => set('insuredExternal', v)}
+          nameError={errors.insuredPersonId}
+        />
+      )}
     </div>
 
     {/* Contractor（被保険者と別・必須: D4） */}
@@ -116,16 +200,26 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
         aria-label="契約者"
         data-pp-field="contractorPersonId"
         className={`w-full border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.contractorPersonId ? 'border-red-400' : 'border-gray-300'}`}
-        value={form.contractorPersonId ?? ''}
-        onChange={e => set('contractorPersonId', e.target.value || undefined)}
+        value={form.contractorExternal ? EXTERNAL : (form.contractorPersonId ?? '')}
+        onChange={e => pickContractor(e.target.value)}
       >
         <option value="">（選択してください）</option>
         {/* G6: 契約者フラグの人を先頭に */}
         {[...persons].sort((x, y) => Number(isContractorPerson(y)) - Number(isContractorPerson(x))).map(p => (
           <option key={p.id} value={p.id}>{p.name}{headTag(p)}{isContractorPerson(p) ? '（契約者）' : ''}</option>
         ))}
+        <option value={EXTERNAL}>世帯外の人</option>
       </select>
-      {errors.contractorPersonId && <p className="text-xs text-red-500 mt-1">{errors.contractorPersonId}</p>}
+      {form.contractorExternal ? (
+        <ExternalPartyInputs
+          kind="契約者"
+          value={form.contractorExternal}
+          onChange={v => set('contractorExternal', v)}
+          nameError={errors.contractorPersonId}
+        />
+      ) : (
+        errors.contractorPersonId && <p className="text-xs text-red-500 mt-1">{errors.contractorPersonId}</p>
+      )}
     </div>
 
     {/* Payment mode（E2） */}
@@ -178,16 +272,6 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
         <p className="text-xs text-gray-500 mt-1">{form.firstYearCommission.toLocaleString('ja-JP')} 円</p>
       )}
       {errors.firstYearCommission && <p className="text-xs text-red-500 mt-1">{errors.firstYearCommission}</p>}
-    </div>
-
-    {/* Channel（紹介元） */}
-    <div>
-      <label className="block text-sm font-medium text-gray-700 mb-1">チャネル（紹介元・任意）</label>
-      <ChannelSelect
-        channelId={form.channelId}
-        otherText={form.channelOtherText}
-        onChange={(id, otherText) => { set('channelId', id || undefined); set('channelOtherText', otherText || undefined); }}
-      />
     </div>
 
     {/* Memo */}

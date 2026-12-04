@@ -1,4 +1,4 @@
-import { Calendar, CheckSquare } from "lucide-react";
+import { Calendar, CheckSquare, Clock } from "lucide-react";
 import type { OpportunityActivityReport } from "../../types";
 import {
   ACTIVITY_TYPE_OPTIONS,
@@ -6,6 +6,7 @@ import {
   MILESTONE_ITEMS,
 } from "./constants";
 import type { FormState } from "./types";
+import { validateActivityTimes } from "../../utils/activityTime";
 import { DateInput } from "../../components/common/DateInput";
 
 interface ReportFormProps {
@@ -21,6 +22,7 @@ export function ReportForm({
   setField,
   toggleMilestone,
 }: ReportFormProps) {
+  const timeError = validateActivityTimes(form.startTime, form.endTime);
   return (
     <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 shadow-sm">
       {/* 報告日 */}
@@ -34,6 +36,40 @@ export function ReportForm({
           onChange={(e) => setField("reportDate", e.target.value)}
           className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
+      </div>
+
+      {/* 時刻（任意）W9 */}
+      <div className="px-4 py-3">
+        <div className="flex items-center gap-3">
+          <Clock className="w-4 h-4 text-gray-400 shrink-0" />
+          <label className="text-sm font-medium text-gray-600 w-24 shrink-0">
+            時刻（任意）
+          </label>
+          <input
+            type="time"
+            step={900}
+            aria-label="開始時刻"
+            value={form.startTime}
+            onChange={(e) => setField("startTime", e.target.value)}
+            className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <span className="text-gray-400 text-sm">〜</span>
+          <input
+            type="time"
+            step={900}
+            aria-label="終了時刻"
+            value={form.endTime}
+            onChange={(e) => setField("endTime", e.target.value)}
+            className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        {timeError ? (
+          <p className="text-xs text-red-600 mt-1.5 ml-[7.5rem]">{timeError}</p>
+        ) : (
+          <p className="text-xs text-gray-400 mt-1.5 ml-[7.5rem]">
+            空欄なら日報の最後の予定の後ろに置きます。開始だけ入れると終了は30分後です
+          </p>
+        )}
       </div>
 
       {/* 活動タイプ */}

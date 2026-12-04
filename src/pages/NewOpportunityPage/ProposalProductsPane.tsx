@@ -8,6 +8,7 @@ import { useAppStore } from '../../store';
 import { ProposalProductInlineForm } from '../../components/opportunity/ProposalProductInlineForm';
 import { PRODUCT_CATEGORY_LABELS, premiumLabel } from '../../components/opportunity/proposalProductMeta';
 import { mergePendingProduct } from './newOpportunityDraft';
+import { contractorDisplayName, insuredDisplayName } from '../../utils/proposalPartyName';
 import { formatPremiumTotal } from '../../utils/premiumTotal';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 
@@ -49,7 +50,6 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
       pendingSaveRef.current = null;
     };
   }, [editing, products, pendingSaveRef]);
-  const personName = (id: string) => persons.find(p => p.id === id)?.name ?? '';
 
   const handleAdd = (p: ProposalProduct) => {
     onChange([...products, p]);
@@ -124,11 +124,11 @@ export function ProposalProductsPane({ householdId, products, onChange, pendingS
                   </div>
                   <p className="text-xs text-gray-500 truncate">
                     {p.insurer}
-                    {p.insuredPersonId && personName(p.insuredPersonId) && ` · 被保険者 ${personName(p.insuredPersonId)}`}
+                    {insuredDisplayName(p, persons) && ` · 被保険者 ${insuredDisplayName(p, persons)}`}
                   </p>
                   <p className="text-xs text-gray-700">{premiumLabel(p)}</p>
-                  {personName(p.contractorPersonId ?? '') && (
-                    <p className="text-xs text-gray-500">契約者 {personName(p.contractorPersonId ?? '')}</p>
+                  {contractorDisplayName(p, persons) && (
+                    <p className="text-xs text-gray-500">契約者 {contractorDisplayName(p, persons)}</p>
                   )}
                 </div>
                 <button

@@ -3,6 +3,7 @@
 // =====================================================
 import type {
   InsuranceCompany,
+  InsuranceProduct,
   ProductCategoryMaster,
   SalesChannel,
 } from "../../../types";
@@ -10,6 +11,7 @@ import type {
 export interface AppStateMastersSlice {
   // Data
   insuranceCompanies: InsuranceCompany[];
+  insuranceProducts: InsuranceProduct[];
   productCategories: ProductCategoryMaster[];
   salesChannels: SalesChannel[];
 
@@ -22,6 +24,16 @@ export interface AppStateMastersSlice {
     patch: Partial<InsuranceCompany>,
   ) => void;
   removeInsuranceCompany: (id: string) => void;
+
+  // Actions: InsuranceProduct（W7）
+  addInsuranceProduct: (
+    partial: Omit<InsuranceProduct, "id">,
+  ) => InsuranceProduct;
+  updateInsuranceProduct: (
+    id: string,
+    patch: Partial<InsuranceProduct>,
+  ) => void;
+  setInsuranceProductActive: (id: string, isActive: boolean) => void;
 
   // Actions: ProductCategoryMaster
   addProductCategory: (

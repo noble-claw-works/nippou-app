@@ -2,7 +2,7 @@
 // insurerMatch.ts — 保険会社マスタの名寄せ・読み込み時変換（B3）
 // すべて純関数・冪等（2 回適用しても結果が同じ）。
 // =====================================================
-import type { InsuranceCompany, InsurerKind } from "../types/insurance";
+import type { InsuranceCompany, InsuranceProduct, InsurerKind } from "../types/insurance";
 import type { Opportunity } from "../types";
 
 export const INSURER_KIND_LABELS: Record<InsurerKind, string> = {
@@ -65,6 +65,26 @@ export function mergeInsuranceCompanies(
     .filter((c) => !have.has(c.id) && !findInsurerByName(stored, c.name))
     .map((c, i) => ({ ...c, order: maxOrder + i + 1 }));
   return [...merged, ...added];
+}
+
+/**
+ * 保険商品マスタの読み込み時マージ（冪等）。保存済みはそのまま残し、初期データのうち
+ * 未収載（id も 同一会社+同名 も無い）ものだけ末尾に補う。
+ */
+export function mergeInsuranceProducts(
+  stored: InsuranceProduct[],
+  initial: InsuranceProduct[],
+): InsuranceProduct[] {
+  const haveId = new Set(stored.map((p) => p.id));
+  const haveName = new Set(
+    stored.map((p) => `${p.insurerId}::${normalizeInsurerName(p.name)}`),
+  );
+  const added = initial.filter(
+    (p) =>
+      !haveId.has(p.id) &&
+      !haveName.has(`${p.insurerId}::${normalizeInsurerName(p.name)}`),
+  );
+  return added.length ? [...stored, ...added] : stored;
 }
 
 /** 提案商品の insurerId を補完する。既に insurerId があればそのまま */

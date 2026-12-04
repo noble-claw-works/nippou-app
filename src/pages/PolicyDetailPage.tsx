@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { contractorDisplayName } from "../utils/proposalPartyName";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { ChevronLeft, Edit2, Trash2 } from "lucide-react";
 import { useAppStore } from "../store";
@@ -57,7 +58,7 @@ export function PolicyDetailPage() {
 
   const household = customers.find((c) => c.id === policy.householdId);
   const owner = users.find((u) => u.id === policy.ownerId);
-  const contractor = persons.find((p) => p.id === policy.contractorPersonId);
+  const contractorLabel = contractorDisplayName(policy, persons);
   const historyEntries = policyStatusHistory
     .filter((h) => h.policyId === policy.id)
     .sort((a, b) => b.changedAt.localeCompare(a.changedAt));
@@ -172,7 +173,7 @@ export function PolicyDetailPage() {
           <div className="text-center">
             <p className="text-xs text-gray-500">契約者</p>
             <p className="text-sm font-semibold text-gray-800">
-              {contractor?.name ?? "—"}
+              {contractorLabel || "—"}
             </p>
           </div>
           <div className="text-center">

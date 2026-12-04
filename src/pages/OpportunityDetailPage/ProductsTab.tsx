@@ -3,6 +3,7 @@ import type { Opportunity, Person, ProposalProduct } from "../../types";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { ReflectionControl } from "../../components/policy/ReflectionControl";
 import { premiumLabel, totalFirstYearCommission } from "../../components/opportunity/proposalProductMeta";
+import { contractorDisplayName, insuredDisplayName } from "../../utils/proposalPartyName";
 import { formatPremiumTotal, sumLumpSumPremium } from "../../utils/premiumTotal";
 
 interface ProductsTabProps {
@@ -45,8 +46,8 @@ export function ProductsTab({
             初年度手数料 合計: ¥{totalFirstYearCommission(opp.proposalProducts).toLocaleString()}
           </div>
           {opp.proposalProducts.map((pp) => {
-            const person = persons.find((p) => p.id === pp.insuredPersonId);
-            const contractor = persons.find((p) => p.id === pp.contractorPersonId);
+            const person = insuredDisplayName(pp, persons);
+            const contractor = contractorDisplayName(pp, persons);
             const productTasks = (opp.tasks ?? []).filter(
               (t) => t.scope === "product" && t.productId === pp.id,
             );
@@ -90,10 +91,10 @@ export function ProductsTab({
                     <div className="text-sm text-gray-500">
                       {pp.insurer}
                       {person && (
-                        <span> / 被保険者: {person.name}</span>
+                        <span> / 被保険者: {person}</span>
                       )}
                       {contractor && (
-                        <span> / 契約者: {contractor.name}</span>
+                        <span> / 契約者: {contractor}</span>
                       )}
                     </div>
                     <div className="text-sm font-medium text-gray-700">

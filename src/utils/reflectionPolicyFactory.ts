@@ -44,15 +44,20 @@ export function buildNewPolicyFromProduct(
   genId: () => string,
 ): Policy {
   const policyId = genId();
-  const fallbackInsured = pp.insuredPersonId || (opp.targetPersonIds[0] ?? "");
+  // W10: 世帯外の被保険者/契約者は Person にせず External のまま引き継ぐ
+  const insuredExt = pp.insuredExternal?.name?.trim() ? pp.insuredExternal : undefined;
+  const contractorExt = pp.contractorExternal?.name?.trim() ? pp.contractorExternal : undefined;
+  const fallbackInsured = pp.insuredPersonId || (insuredExt ? "" : (opp.targetPersonIds[0] ?? ""));
   const policy: Policy = {
     id: policyId,
     householdId: opp.householdId,
     ownerId: userId,
-    contractorPersonId: pp.contractorPersonId || fallbackInsured,
+    contractorPersonId: contractorExt ? "" : pp.contractorPersonId || fallbackInsured,
+    ...(contractorExt ? { contractorExternal: contractorExt } : {}),
+    ...(insuredExt ? { insuredExternal: insuredExt } : {}),
     insuredPersonIds: pp.insuredPersonId
       ? [pp.insuredPersonId]
-      : opp.targetPersonIds,
+      : insuredExt ? [] : opp.targetPersonIds,
     insurer: pp.insurer,
     productName: pp.productName,
     productCategory: pp.productCategory as ProductCategory,

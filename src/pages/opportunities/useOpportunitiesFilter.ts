@@ -9,7 +9,7 @@ import {
 import { groupByHousehold } from "../../utils/groupByHousehold";
 import { buildProductGroups } from "./productHelpers";
 import type { SortKey, StageTabKey } from "./constants";
-import { opportunityContractorId } from "../../utils/opportunityContractor";
+import { opportunityContractorId, opportunityContractorName } from "../../utils/opportunityContractor";
 
 interface UseOpportunitiesFilterParams {
   opportunities: Opportunity[];
@@ -37,9 +37,14 @@ export function useOpportunitiesFilter({
   isLostTab,
 }: UseOpportunitiesFilterParams) {
   const getContractorName = useMemo(() => {
-    return (contractorPersonId: string | undefined): string => {
-      if (!contractorPersonId) return "";
-      return persons.find((p) => p.id === contractorPersonId)?.name ?? "";
+    return (
+      contractorPersonId: string | undefined,
+      opp?: Pick<Opportunity, "contractorPersonId" | "proposalProducts">,
+    ): string => {
+      const hit = contractorPersonId ? persons.find((p) => p.id === contractorPersonId)?.name : undefined;
+      if (hit) return hit;
+      // W10: 世帯外の契約者（Person なし）は提案商品の External から引く
+      return opp ? opportunityContractorName(opp, persons) : "";
     };
   }, [persons]);
 
@@ -87,8 +92,8 @@ export function useOpportunitiesFilter({
       } else if (sortKey === "totalMonthlyPremium") {
         cmp = (b.totalMonthlyPremium ?? 0) - (a.totalMonthlyPremium ?? 0);
       } else if (sortKey === "contractor") {
-        const nameA = getContractorName(opportunityContractorId(a));
-        const nameB = getContractorName(opportunityContractorId(b));
+        const nameA = getContractorName(opportunityContractorId(a), a);
+        const nameB = getContractorName(opportunityContractorId(b), b);
         if (!nameA && !nameB) cmp = 0;
         else if (!nameA) cmp = 1;
         else if (!nameB) cmp = -1;

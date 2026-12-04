@@ -73,7 +73,7 @@ describe("OpportunityDraftPane チャネル", () => {
     });
     render(createElement(MemoryRouter, null, createElement(Harness, { householdId: hid })));
     expect(screen.getByTestId("ch").textContent).toBe(leaf);
-    expect(screen.getByText("チャネル (任意)")).toBeTruthy();
+    expect(screen.getByText(/^チャネル/)).toBeTruthy();
   });
   it("手動変更済みなら世帯の既定値で上書きしない", () => {
     useAppStore.setState({

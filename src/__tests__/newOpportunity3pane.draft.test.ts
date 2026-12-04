@@ -25,7 +25,7 @@ describe('T1 isDraftDirty', () => {
     expect(isDraftDirty(base)).toBe(false);
   });
   const cases: [string, Partial<OpportunityDraft>][] = [
-    ['案件名', { title: '見直し' }],
+    ['案件名（手入力）', { title: '見直し', titleTouched: true }],
     ['対象者', { targetPersonIds: ['p1'] }],
     ['確度', { confidence: 'A' as OpportunityDraft['confidence'] }],
     ['検討カテゴリ', { categories: ['life'] }],
@@ -83,12 +83,15 @@ describe('T8 作成', () => {
   beforeEach(() => {
     useAppStore.setState({ opportunities: [], currentUserId: 'u1', currentRole: 'general' });
   });
-  it('案件名・担当者・世帯が空なら作成しない', () => {
+  it('案件名・担当者・世帯・確度・チャネルが空なら作成しない', () => {
     const d = makeInitialDraft('u1');
     expect(validateDraft(d, 'c1')).toBe('案件名は必須です');
     expect(validateDraft({ ...d, title: '見直し', ownerId: '' }, 'c1')).toBe('担当者は必須です');
     expect(validateDraft({ ...d, title: '見直し' }, '')).toBe('世帯を選択してください');
-    expect(validateDraft({ ...d, title: '見直し' }, 'c1')).toBeNull();
+    expect(validateDraft({ ...d, title: '見直し' }, 'c1')).toBe('確度を選んでください');
+    expect(validateDraft({ ...d, title: '見直し', confidence: 'A' }, 'c1')).toBe('チャネルを選んでください');
+    expect(validateDraft({ ...d, title: '見直し', confidence: 'A', channelId: 'ch_other' }, 'c1')).toBe('チャネルを選んでください');
+    expect(validateDraft({ ...d, title: '見直し', confidence: 'A', channelId: 'ch_x' }, 'c1')).toBeNull();
   });
   it('そろえば addOpportunity に提案商品とカテゴリが渡り新 ID が返る', () => {
     const d: OpportunityDraft = { ...makeInitialDraft('u2'), title: ' 田中家 見直し ', categories: ['life'], proposalProducts: [P1, P2], targetPersonIds: ['p1'] };

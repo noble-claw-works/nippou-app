@@ -7,6 +7,7 @@ import { uid } from "../_internal/constants";
 import { currentStage } from "../../utils/currentStage";
 import { recomputeMilestonesFromReports } from "../../utils/reportMilestoneDates";
 import type { BlockType } from "../_internal/types";
+import { nextFreeSlot, resolveActivityTimes } from "../../utils/activityTime";
 
 export const createOppActivitySlice: StateCreator<
   AppState,
@@ -171,6 +172,14 @@ export const createOppActivitySlice: StateCreator<
     // D-4 案A: 承認済みの日報にも足すが、「承認後に追記」の印を付ける（承認状態は変えない）
     const approvedAt = nippou.status === "confirmed" ? new Date().toISOString() : undefined;
 
+    // W9: 活動に時刻があるか
+    const resolvedTimes = resolveActivityTimes(oppReport.startTime, oppReport.endTime);
+    const placed = {
+      explicit: !!resolvedTimes.startTime,
+      startTime: resolvedTimes.startTime ?? "09:00",
+      endTime: resolvedTimes.endTime ?? "09:30",
+    };
+
     // sourceReportId で既存ブロックを検索（二重生成防止）
     const existingBlock = nippou.blocks.find(
       (b) => b.sourceReportId === reportId,
@@ -179,22 +188,29 @@ export const createOppActivitySlice: StateCreator<
     if (opts?.skipBlock) {
       // W6 Q2: タイムラインの実績ブロックから来た報告は、ブロック側が正本（重複させない）
     } else if (existingBlock) {
-      // 更新
+      // 更新（W9: 時刻を入れた/変えた時だけブロックの時刻も更新。時刻なしの書き直しでは動かさない）
       get().updateBlock(nippou.id, existingBlock.id, {
         title,
         memo,
         opportunityId,
         type: blockType,
+        ...(placed.explicit
+          ? {
+              startTime: placed.startTime,
+              endTime: placed.endTime,
+              timeUnspecified: false,
+            }
+          : {}),
         ...(approvedAt ? { appendedAfterApproval: approvedAt } : {}),
       });
     } else {
-      // 新規追加（時間帯は 09:00-09:30 デフォルト）
+      // 新規追加（W9: 時刻ありならその時刻、なしなら実績列の最後のブロックの直後に30分。無ければ 09:00-09:30）
       get().addBlock(nippou.id, {
         reportId: nippou.id,
         type: blockType,
-        startTime: "09:00",
-        endTime: "09:30",
-        timeUnspecified: true, // S4: 時刻は未入力。活動履歴では日付のみ表示
+        startTime: placed.explicit ? placed.startTime : nextFreeSlot(nippou.blocks).startTime,
+        endTime: placed.explicit ? placed.endTime : nextFreeSlot(nippou.blocks).endTime,
+        timeUnspecified: !placed.explicit, // S4: 時刻なしは活動履歴では日付のみ表示
         title,
         memo,
         isPlanned: false,

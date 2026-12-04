@@ -22,6 +22,8 @@ interface ActivityBlock {
 interface ActivityTimelineProps {
   blocks: ActivityBlock[];
   mobile?: boolean;
+  /** W8: 指定時、「開いて直す」はページ遷移せずこの関数（モーダルを開く）を呼ぶ。href は新タブ/直リンク用に残す */
+  onEditReport?: (reportId: string) => void;
   /** 指定時、活動報告由来の行に「開いて直す」リンクを出す */
   opportunityId?: string;
 }
@@ -29,6 +31,7 @@ interface ActivityTimelineProps {
 export function ActivityTimeline({
   blocks,
   mobile,
+  onEditReport,
   opportunityId,
 }: ActivityTimelineProps) {
   if (blocks.length === 0) {
@@ -63,6 +66,13 @@ export function ActivityTimeline({
                     className="ml-auto inline-flex min-h-[32px] items-center rounded px-2 text-xs text-blue-600 hover:bg-blue-50 hover:underline"
                     aria-label={`${formatActivityWhen({ ...block, date: block.date ?? "" })} の活動を開いて直す`}
                     data-testid="activity-edit-link"
+                    onClick={(e) => {
+                      if (!onEditReport || !block.sourceReportId) return;
+                      // 修飾キー付き（新規タブ等）は通常のリンクとして動かす
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onEditReport(block.sourceReportId);
+                    }}
                   >
                     開いて直す
                   </Link>

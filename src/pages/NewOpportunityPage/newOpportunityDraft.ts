@@ -4,7 +4,8 @@
 import type { ContractMilestones, OpportunityStage, ProductCategory, ProposalProduct, ConfidenceUnified } from '../../types';
 import type { AppState } from '../../store/_internal/types';
 import { format } from 'date-fns';
-import { normalizeStage, STAGE_MILESTONE_KEY } from '../../utils/opportunityStage';
+import { normalizeStage, STAGE_MILESTONE_KEY, STAGE_ORDER_7 } from '../../utils/opportunityStage';
+import { PRODUCT_CATEGORY_LABELS } from '../../components/opportunity/proposalProductMeta';
 import { getMilestoneOrderWarnings } from '../../utils/householdBatchEntry';
 
 export const INITIAL_STAGES: OpportunityStage[] = [
@@ -13,6 +14,8 @@ export const INITIAL_STAGES: OpportunityStage[] = [
 
 export interface OpportunityDraft {
   title: string;
+  /** W7: 案件名を利用者が手で書き換えたか。false の間は世帯・カテゴリから自動入力する */
+  titleTouched: boolean;
   ownerId: string;
   stage: OpportunityStage;
   targetPersonIds: string[];
@@ -37,6 +40,7 @@ export type AddOpportunityInput = Parameters<AppState['addOpportunity']>[0];
 export function makeInitialDraft(ownerId: string): OpportunityDraft {
   return {
     title: '',
+    titleTouched: false,
     ownerId,
     stage: 'first_consult',
     targetPersonIds: [],
@@ -49,6 +53,21 @@ export function makeInitialDraft(ownerId: string): OpportunityDraft {
     milestones: {},
     consultDate: format(new Date(), 'yyyy-MM-dd'),
   };
+}
+
+/** W7: 案件名の自動入力値。世帯未選択なら空。カテゴリ複数は「・」区切り、なしは「保険見直し」 */
+export function autoTitle(householdName: string | undefined, categories: ProductCategory[]): string {
+  const name = householdName?.trim();
+  if (!name) return '';
+  const labels = categories.map(c => PRODUCT_CATEGORY_LABELS[c]).filter(Boolean);
+  return `${name} ${labels.length ? labels.join('・') : '保険'}見直し`;
+}
+
+/** W7: 案件名を自動入力で更新（手入力済みなら据え置き・同値なら同一参照） */
+export function applyAutoTitle(d: OpportunityDraft, householdName: string | undefined): OpportunityDraft {
+  if (d.titleTouched) return d;
+  const next = autoTitle(householdName, d.categories);
+  return d.title === next ? d : { ...d, title: next };
 }
 
 /** 世帯の channelId を既定値として下書きに入れる（手動変更済みなら据え置き・同値なら同一参照） */
@@ -69,7 +88,7 @@ export function resolveDefaultOwnerId(currentUserId: string, users: { id: string
 /** 世帯切替の確認が要るか。担当者・初期ステージは既定値のままでも入るので数えない */
 export function isDraftDirty(d: OpportunityDraft): boolean {
   return (
-    d.title.trim() !== '' ||
+    d.titleTouched ||
     d.targetPersonIds.length > 0 ||
     d.categories.length > 0 ||
     d.proposalProducts.length > 0 ||
@@ -85,6 +104,8 @@ export function validateDraft(d: OpportunityDraft, householdId: string): string 
   if (!householdId) return '世帯を選択してください';
   if (!d.title.trim()) return '案件名は必須です';
   if (!d.ownerId) return '担当者は必須です';
+  if (!d.confidence) return '確度を選んでください';
+  if (!d.channelId || (d.channelId === 'ch_other' && !d.channelOtherText?.trim())) return 'チャネルを選んでください';
   return validateConsultDate(d);
 }
 
@@ -119,7 +140,10 @@ export function priorStageDate(
   const v = d.milestones[key];
   // '' は利用者が明示的にクリアした印（既定値を入れ直さない）
   if (v !== undefined) return v;
-  if (key === 'firstConsultDate' && normalizeStage(d.stage) !== 'first_consult') return d.consultDate ?? '';
+  // W7: 初期ステージより前の各段は商談日が既定（商談日を変えると手で触っていない前段は追従）
+  const idx = STAGE_ORDER_7.indexOf(normalizeStage(d.stage) as (typeof STAGE_ORDER_7)[number]);
+  const isPrior = STAGE_ORDER_7.slice(0, Math.max(idx, 0)).some(st => STAGE_MILESTONE_KEY[st] === key);
+  if (isPrior) return d.consultDate ?? '';
   return '';
 }
 
@@ -128,8 +152,14 @@ export function draftMilestones(d: Pick<OpportunityDraft, 'consultDate' | 'stage
   const key = STAGE_MILESTONE_KEY[normalizeStage(d.stage)];
   const filled = Object.fromEntries(Object.entries(d.milestones).filter(([, v]) => !!v)) as ContractMilestones;
   if (!d.consultDate) return filled;
-  const fc = priorStageDate(d, 'firstConsultDate');
-  return { ...filled, ...(fc ? { firstConsultDate: fc } : {}), [key]: d.consultDate };
+  const idx = STAGE_ORDER_7.indexOf(normalizeStage(d.stage) as (typeof STAGE_ORDER_7)[number]);
+  const priors: ContractMilestones = {};
+  for (const st of STAGE_ORDER_7.slice(0, Math.max(idx, 0))) {
+    const k = STAGE_MILESTONE_KEY[st];
+    const v = priorStageDate(d, k);
+    if (v) priors[k] = v;
+  }
+  return { ...filled, ...priors, [key]: d.consultDate };
 }
 
 /** addOpportunity に渡す入力（3ペイン化前の旧フォームの作成処理と同じ組み立て） */

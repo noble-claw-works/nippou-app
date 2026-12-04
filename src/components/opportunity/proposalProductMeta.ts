@@ -66,7 +66,7 @@ export function isProductDraftDirty(a: ProposalProductDraft, b: ProposalProductD
 }
 export type ProposalProductErrors = Partial<
   Record<
-    | 'productName' | 'insurer' | 'contractorPersonId' | 'monthlyPremium'
+    | 'productName' | 'insurer' | 'contractorPersonId' | 'insuredPersonId' | 'monthlyPremium'
     | 'annualPremium' | 'lumpSumPremium' | 'firstYearCommission',
     string
   >
@@ -74,7 +74,7 @@ export type ProposalProductErrors = Partial<
 
 /** 画面上の項目順（D7: 最初のエラー欄へ移動するための順序） */
 export const PRODUCT_FIELD_ORDER = [
-  'productName', 'insurer', 'contractorPersonId', 'monthlyPremium',
+  'productName', 'insurer', 'insuredPersonId', 'contractorPersonId', 'monthlyPremium',
   'annualPremium', 'lumpSumPremium', 'firstYearCommission',
 ] as const;
 
@@ -118,7 +118,11 @@ export function validateProposalProduct(
   if (!form.insurer.trim()) e.insurer = "保険会社は必須です";
   else if (opts.requireMasterInsurer && !form.insurerId) e.insurer = "保険会社はマスタから選び直してください";
   // D4: 契約者は必須（案件の契約者の継承はしない。欠落データは読み込み時に世帯主で補完済み）
-  if (!form.contractorPersonId) e.contractorPersonId = "契約者は必須です";
+  // W10: 世帯外を選んだ場合は氏名が必須
+  if (form.contractorExternal) {
+    if (!form.contractorExternal.name.trim()) e.contractorPersonId = "契約者の氏名を入れてください";
+  } else if (!form.contractorPersonId) e.contractorPersonId = "契約者は必須です";
+  if (form.insuredExternal && !form.insuredExternal.name.trim()) e.insuredPersonId = "被保険者の氏名を入れてください";
   // E2: 払込方法ごとに必須の金額欄が変わる（月払のみ月払額必須）
   // G4: 下書き（保険料未確定）は保険料系の必須のみ免除（商品名・保険会社・契約者は従来どおり）
   const mode = paymentModeOf(form);
