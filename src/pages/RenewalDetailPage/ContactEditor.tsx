@@ -48,7 +48,7 @@ export function ContactEditor({
           {contacts.map((c) => (
             <div
               key={c.id}
-              className="flex flex-col sm:flex-row sm:items-center gap-2"
+              className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2"
             >
               <DateInput
                 value={c.date ?? ""}
@@ -88,7 +88,7 @@ export function ContactEditor({
                   update(c.id, { memo: e.target.value || undefined })
                 }
                 placeholder="メモ"
-                className="flex-1 px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
+                className="flex-1 min-w-0 sm:min-w-[8rem] px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300"
                 aria-label="メモ"
               />
               <button
