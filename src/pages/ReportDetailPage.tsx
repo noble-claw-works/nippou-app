@@ -7,6 +7,7 @@ import { Modal } from '../components/ui/Modal';
 import { EmptyState } from '../components/ui/EmptyState';
 import { MOOD_EMOJIS, formatDate, formatRelativeTime } from '../utils';
 import { ReadOnlyTimeline } from '../components/report/ReadOnlyTimeline';
+import { todoDueDateClass } from '../utils/todoDueDateClass';
 
 
 export function ReportDetailPage() {
@@ -203,7 +204,7 @@ export function ReportDetailPage() {
                       </span>
                       <span className={`text-sm flex-1 ${todo.completed ? 'line-through text-gray-400' : isOverdue ? 'text-red-900 font-medium' : isDueToday ? 'text-amber-900' : 'text-gray-700'}`}>{todo.text}</span>
                       {todo.dueDate && !todo.completed && (
-                        <span className="text-[10px] text-gray-500 tabular-nums flex-shrink-0" title={`期限: ${todo.dueDate}`}>
+                        <span className={`text-[10px] ${todoDueDateClass(isOverdue, isDueToday)} tabular-nums flex-shrink-0`} title={`期限: ${todo.dueDate}`}>
                           {todo.dueDate.slice(5)}
                         </span>
                       )}
