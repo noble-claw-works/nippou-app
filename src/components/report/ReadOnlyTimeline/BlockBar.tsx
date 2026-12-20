@@ -44,17 +44,18 @@ export function BlockBar({ block, customerName, onSelect, lane, maxHeight }: Blo
         onClick={() => onSelect(block)}
       >
         <div className={compact ? "flex items-center gap-x-1 leading-none whitespace-nowrap" : "flex flex-wrap items-center gap-x-1 leading-tight"}>
-          <span className="text-xs flex-shrink-0" aria-hidden="true">
+          {/* 詰めた表示では text-xs の行高 16px が効くと 28px に収まらないため 10px・leading-none に揃える */}
+          <span className={compact ? "text-[10px] leading-none flex-shrink-0" : "text-xs flex-shrink-0"} aria-hidden="true">
             {BLOCK_EMOJIS[block.type]}
           </span>
-          <span className={`text-[10px] text-gray-600 tabular-nums ${compact ? "whitespace-nowrap" : "break-all"}`}>
+          <span className={`text-[10px] text-gray-600 tabular-nums ${compact ? "leading-none" : ""} ${compact ? "whitespace-nowrap" : "break-all"}`}>
             {block.startTime}–{block.endTime}
           </span>
           {block.appendedAfterApproval && (
             <span data-testid="appended-after-approval" className="text-[10px] px-1 rounded bg-amber-100 text-amber-800 border border-amber-300 flex-shrink-0">承認後に追記</span>
           )}
         </div>
-        <p className={compact ? "text-[10px] font-medium text-gray-800 leading-none line-clamp-1 break-words mt-0.5" : "text-[11px] font-medium text-gray-800 leading-tight line-clamp-2 break-words"}>
+        <p className={compact ? "text-[10px] font-medium text-gray-800 leading-none line-clamp-1 break-words mt-px" : "text-[11px] font-medium text-gray-800 leading-tight line-clamp-2 break-words"}>
           {titleText}
         </p>
       </button>
