@@ -5,7 +5,6 @@ import {
   BLOCK_EMOJIS,
   BLOCK_LABELS,
   timeToMinutes,
-  minutesToTime,
 } from "../../utils";
 import type { DailyReport, TimeBlock } from "../../types";
 import {
@@ -15,9 +14,15 @@ import {
   HOUR_PX,
   minuteToY,
 } from "../timeline/DragAndChip";
-import type { DragState, UseDragAndChipResult } from "../timeline/DragAndChip";
+import type { UseDragAndChipResult } from "../timeline/DragAndChip";
 import type { BlockDragState } from "../timeline/useBlockDrag";
 import { BlockCard } from "./BlockCard";
+import {
+  TimeGrid,
+  DragGhost,
+  MobileHourRail,
+  DesktopHourRail,
+} from "./TimelineParts";
 import { assignBlockLanes } from "../../utils/blockLanes";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -49,55 +54,6 @@ export interface TimelinePanelProps {
   isActualEnabled: boolean;
   /** true = 提出前なので既存実績ブロックのD&D編集を許可 (F1) */
   canDragActual: boolean;
-}
-
-// ─── TimeGrid (shared hour lines) ─────────────────────────────────────────────
-function TimeGrid() {
-  return (
-    <>
-      {Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }).map((_, i) => (
-        <div
-          key={i}
-          style={{ top: `${minuteToY(DAY_START + i * 60) + 8}px` }}
-          className="absolute left-0 right-0 border-t border-gray-100 pointer-events-none"
-        />
-      ))}
-    </>
-  );
-}
-
-// ─── DragGhost ────────────────────────────────────────────────────────────────
-function DragGhost({
-  dragState,
-  col,
-}: {
-  dragState: DragState;
-  col: "planned" | "actual";
-}) {
-  const colorClass =
-    col === "planned"
-      ? "border-blue-400 bg-blue-50/60 text-blue-600"
-      : "border-emerald-400 bg-emerald-50/60 text-emerald-600";
-  const dur = dragState.endMin - dragState.startMin;
-  const h = Math.floor(dur / 60);
-  const m = dur % 60;
-  const durStr = h > 0 && m > 0 ? `${h}h${m}m` : h > 0 ? `${h}h` : `${m}m`;
-
-  return (
-    <div
-      style={{
-        top: `${minuteToY(dragState.startMin) + 8}px`,
-        height: `${Math.max(((dragState.endMin - dragState.startMin) / 60) * HOUR_PX - 4, 20)}px`,
-        left: "4px",
-        right: "4px",
-      }}
-      className={`absolute rounded-lg border-2 border-dashed pointer-events-none z-10 flex items-start px-2 py-1 ${colorClass}`}
-    >
-      <span className="text-xs font-medium mt-0.5 truncate">
-        {`${minutesToTime(dragState.startMin)} - ${minutesToTime(dragState.endMin)} ⏱${durStr}`}
-      </span>
-    </div>
-  );
 }
 
 // ─── TimelinePanel ────────────────────────────────────────────────────────────
@@ -221,45 +177,45 @@ export function TimelinePanel({
           {(() => {
             const lanes = assignBlockLanes(blocks);
             return blocks.map((block) => {
-            const isDragging = blockDragState?.blockId === block.id;
-            const startMin = isDragging
-              ? blockDragState!.startMin
-              : timeToMinutes(block.startTime);
-            const endMin = isDragging
-              ? blockDragState!.endMin
-              : timeToMinutes(block.endTime);
-            const origStart = timeToMinutes(block.startTime);
-            const origEnd = timeToMinutes(block.endTime);
-            // F1: 実績ブロックD&Dは提出前なら有効、提出済みなら無効
-            const blockDragDisabled = !isPlanned && actualDragDisabled;
-            return (
-              <BlockCard
-                key={block.id}
-                block={block}
-                lane={lanes.get(block.id)}
-                isDragging={isDragging}
-                startMin={startMin}
-                endMin={endMin}
-                origStart={origStart}
-                origEnd={origEnd}
-                col={col}
-                showActualizeBtn={isPlanned && !block.isActual}
-                onDragStart={
-                  blockDragDisabled
-                    ? undefined
-                    : (e, mode) =>
-                        startDrag(e, block.id, mode, origStart, origEnd, col)
-                }
-                onClick={(e) => {
-                  if (isDragging) {
-                    e.stopPropagation();
-                    return;
+              const isDragging = blockDragState?.blockId === block.id;
+              const startMin = isDragging
+                ? blockDragState!.startMin
+                : timeToMinutes(block.startTime);
+              const endMin = isDragging
+                ? blockDragState!.endMin
+                : timeToMinutes(block.endTime);
+              const origStart = timeToMinutes(block.startTime);
+              const origEnd = timeToMinutes(block.endTime);
+              // F1: 実績ブロックD&Dは提出前なら有効、提出済みなら無効
+              const blockDragDisabled = !isPlanned && actualDragDisabled;
+              return (
+                <BlockCard
+                  key={block.id}
+                  block={block}
+                  lane={lanes.get(block.id)}
+                  isDragging={isDragging}
+                  startMin={startMin}
+                  endMin={endMin}
+                  origStart={origStart}
+                  origEnd={origEnd}
+                  col={col}
+                  showActualizeBtn={isPlanned && !block.isActual}
+                  onDragStart={
+                    blockDragDisabled
+                      ? undefined
+                      : (e, mode) =>
+                          startDrag(e, block.id, mode, origStart, origEnd, col)
                   }
-                  onOpenBlock(block, col);
-                }}
-                onActualize={() => onActualize(block)}
-              />
-            );
+                  onClick={(e) => {
+                    if (isDragging) {
+                      e.stopPropagation();
+                      return;
+                    }
+                    onOpenBlock(block, col);
+                  }}
+                  onActualize={() => onActualize(block)}
+                />
+              );
             });
           })()}
           {dnC.dragState?.active && (
@@ -357,27 +313,7 @@ export function TimelinePanel({
               {renderColumn("planned", "header")}
             </div>
             <div className="flex">
-              <div
-                className="relative flex-shrink-0 bg-gray-50"
-                style={{ width: "36px" }}
-              >
-                {Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }).map(
-                  (_, i) => {
-                    const min = DAY_START + i * 60;
-                    const h = Math.floor(min / 60);
-                    return (
-                      <div
-                        key={i}
-                        style={{ top: `${minuteToY(min) + 8}px` }}
-                        className="absolute right-1 text-[9px] text-gray-400 leading-none pointer-events-none"
-                      >
-                        {h}:00
-                      </div>
-                    );
-                  },
-                )}
-                <div style={{ height: `${totalHeight}px` }} />
-              </div>
+              <MobileHourRail totalHeight={totalHeight} />
               {renderColumn("planned", "body")}
             </div>
             <div className="border-t-2 border-dashed border-gray-200 my-1 mx-3" />
@@ -389,27 +325,7 @@ export function TimelinePanel({
               {renderColumn("actual", "header")}
             </div>
             <div className="flex">
-              <div
-                className="relative flex-shrink-0 bg-gray-50"
-                style={{ width: "36px" }}
-              >
-                {Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }).map(
-                  (_, i) => {
-                    const min = DAY_START + i * 60;
-                    const h = Math.floor(min / 60);
-                    return (
-                      <div
-                        key={i}
-                        style={{ top: `${minuteToY(min) + 8}px` }}
-                        className="absolute right-1 text-[9px] text-gray-400 leading-none pointer-events-none"
-                      >
-                        {h}:00
-                      </div>
-                    );
-                  },
-                )}
-                <div style={{ height: `${totalHeight}px` }} />
-              </div>
+              <MobileHourRail totalHeight={totalHeight} />
               {renderColumn("actual", "body")}
             </div>
           </div>
@@ -425,27 +341,7 @@ export function TimelinePanel({
               {renderColumn("actual", "header")}
             </div>
             <div className="flex" style={{ height: `${totalHeight}px` }}>
-              <div
-                className="relative flex-shrink-0 bg-gray-50/50"
-                style={{ width: "40px" }}
-              >
-                {Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }).map(
-                  (_, i) => {
-                    const min = DAY_START + i * 60;
-                    const h = Math.floor(min / 60);
-                    const m = min % 60;
-                    return (
-                      <div
-                        key={i}
-                        style={{ top: `${minuteToY(min) + 8}px` }}
-                        className="absolute right-1 text-[10px] text-gray-400 leading-none pointer-events-none"
-                      >
-                        {h}:{String(m).padStart(2, "0")}
-                      </div>
-                    );
-                  },
-                )}
-              </div>
+              <DesktopHourRail />
               {renderColumn("planned", "body")}
               <div className="w-px bg-gray-200 flex-shrink-0" />
               {renderColumn("actual", "body")}
