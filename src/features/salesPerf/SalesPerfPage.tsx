@@ -90,7 +90,7 @@ export function SalesPerfPage() {
 
       {/* コンテンツ */}
       {/* key=activeScreen: タブ切替でサブツリーを再マウントさせ、画面間のフック数不一致(React #185)を回避 */}
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 overflow-auto p-4 pb-24 lg:pb-4">
         <div key={activeScreen}>{renderScreen(activeScreen)}</div>
       </div>
     </div>

@@ -6,6 +6,7 @@
 import type { SalesTarget } from "../../../types";
 import type { SalesTargetRow } from "../types";
 import { SEED_TARGETS } from "../data/seedContracts";
+import { mapSeedTargetScopes } from "./seedScopeMap";
 import { FISCAL_START_MONTH } from "../constants";
 import { DEFAULT_FISCAL_YEAR } from "../constants";
 
@@ -121,6 +122,12 @@ function expandTargets(
   return rows;
 }
 
+function seedFor(fiscalYear: number): SalesTargetRow[] {
+  return mapSeedTargetScopes(
+    SEED_TARGETS.filter((r) => r.fiscalYear === fiscalYear),
+  );
+}
+
 /**
  * 本体 SalesTarget[] → SalesTargetRow[] を生成。
  * 本体にデータがない場合は SEED_TARGETS にフォールバック。
@@ -130,14 +137,14 @@ export function buildTargetRows(
   fiscalYear: number = DEFAULT_FISCAL_YEAR,
 ): SalesTargetRow[] {
   if (salesTargets.length === 0) {
-    return SEED_TARGETS.filter((r) => r.fiscalYear === fiscalYear);
+    return seedFor(fiscalYear);
   }
 
   const rows = expandTargets(salesTargets, fiscalYear);
 
   if (rows.length === 0) {
     // 本体にデータはあるが対象年度が空 → seed フォールバック
-    return SEED_TARGETS.filter((r) => r.fiscalYear === fiscalYear);
+    return seedFor(fiscalYear);
   }
 
   // 全社行 (scopeType='all') は seed から補完
