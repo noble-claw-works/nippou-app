@@ -3,50 +3,21 @@
 // localStorage: nippou.renewalCases.v1
 // =====================================================
 import type { StateCreator } from "zustand";
-import type {
-  AppState,
-  RenewalCase,
-  RenewalSurvey,
-  Task,
-} from "../_internal/types";
+import type { AppState, Task } from "../_internal/types";
 import { uid } from "../_internal/constants";
-import type {
-  RenewalLogKind,
-  RenewalActivityLog,
-  RenewalNote,
-} from "../../types/renewal";
+import type { RenewalNote } from "../../types/renewal";
+import {
+  persistRenewalCases,
+  makeRenewalLog,
+  selectRenewalCases,
+  mergeRenewalSurvey,
+} from "./renewalHelpers";
 
 import { RENEWAL_STATUS_LABEL } from "../../utils/renewalLabels";
 import {
   canMarkRenewed,
   withDefaultRenewedPremium,
 } from "../../utils/renewalYoY";
-
-const STORAGE_KEY = "nippou.renewalCases.v1";
-
-function persist(cases: RenewalCase[]): void {
-  try {
-    if (typeof window !== "undefined" && window.localStorage) {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
-    }
-  } catch {
-    /* ignore */
-  }
-}
-
-function makeLog(
-  kind: RenewalLogKind,
-  body: string,
-  userId: string,
-): RenewalActivityLog {
-  return {
-    id: uid(),
-    kind,
-    body,
-    byUserId: userId,
-    at: new Date().toISOString(),
-  };
-}
 
 export const createRenewalSlice: StateCreator<
   AppState,
@@ -69,34 +40,7 @@ export const createRenewalSlice: StateCreator<
     | "saveRoadmapAnswers"
   >
 > = (set, get) => ({
-  getRenewalCases: (opts) => {
-    const state = get();
-    let cases = [...state.renewalCases];
-
-    // ロール別フィルタ
-    if (opts?.role && opts?.userId) {
-      const { role, userId } = opts;
-      if (role === "general") {
-        cases = cases.filter((rc) => rc.ownerUserId === userId);
-      } else if (role === "manager") {
-        const myTeamUserIds = state.users
-          .filter((u) =>
-            u.teamIds.some((tid) =>
-              state.users.find((m) => m.id === userId)?.teamIds.includes(tid),
-            ),
-          )
-          .map((u) => u.id);
-        cases = cases.filter(
-          (rc) =>
-            myTeamUserIds.includes(rc.ownerUserId) || rc.ownerUserId === userId,
-        );
-      }
-      // executive/admin: 全件
-    }
-
-    // maturityDate 昇順
-    return cases.sort((a, b) => a.maturityDate.localeCompare(b.maturityDate));
-  },
+  getRenewalCases: (opts) => selectRenewalCases(get(), opts),
 
   getRenewalCaseById: (id) => {
     return get().renewalCases.find((rc) => rc.id === id);
@@ -110,32 +54,7 @@ export const createRenewalSlice: StateCreator<
     const updated = state.renewalCases.map((rc) => {
       if (rc.id !== id) return rc;
 
-      // deep-merge survey
-      const mergedSurvey: RenewalSurvey = {
-        ...rc.survey,
-        ...patch,
-        consult:
-          patch.consult !== undefined
-            ? { ...rc.survey.consult, ...patch.consult }
-            : rc.survey.consult,
-        roadmap:
-          patch.roadmap !== undefined
-            ? { ...rc.survey.roadmap, ...patch.roadmap }
-            : rc.survey.roadmap,
-        rider:
-          patch.rider !== undefined
-            ? { ...rc.survey.rider, ...patch.rider }
-            : rc.survey.rider,
-        pairMtg:
-          patch.pairMtg !== undefined
-            ? { ...rc.survey.pairMtg, ...patch.pairMtg }
-            : rc.survey.pairMtg,
-        policyCollect:
-          patch.policyCollect !== undefined
-            ? { ...rc.survey.policyCollect, ...patch.policyCollect }
-            : rc.survey.policyCollect,
-        updatedAt: now,
-      };
+      const mergedSurvey = mergeRenewalSurvey(rc.survey, patch, now);
 
       // consult.renewalMethod と method を同期
       const newMethod = mergedSurvey.consult?.renewalMethod ?? rc.method;
@@ -150,7 +69,7 @@ export const createRenewalSlice: StateCreator<
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   // 「保存」ボタン確定時に1回だけ activityLog push
@@ -166,14 +85,14 @@ export const createRenewalSlice: StateCreator<
         ...rc,
         activityLog: [
           ...rc.activityLog,
-          makeLog("survey_saved", body, userId),
+          makeRenewalLog("survey_saved", body, userId),
         ],
         updatedAt: now,
       };
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   addRenewalNote: (id, body, userId) => {
@@ -195,7 +114,7 @@ export const createRenewalSlice: StateCreator<
         notes: [...rc.notes, note],
         activityLog: [
           ...rc.activityLog,
-          makeLog(
+          makeRenewalLog(
             "note",
             `留意事項を追記しました: ${body.slice(0, 30)}${body.length > 30 ? "…" : ""}`,
             effectiveUserId,
@@ -206,7 +125,7 @@ export const createRenewalSlice: StateCreator<
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   addRenewalLog: (id, entry, userId) => {
@@ -220,14 +139,14 @@ export const createRenewalSlice: StateCreator<
         ...rc,
         activityLog: [
           ...rc.activityLog,
-          makeLog(entry.kind, entry.body, effectiveUserId),
+          makeRenewalLog(entry.kind, entry.body, effectiveUserId),
         ],
         updatedAt: now,
       };
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   changeRenewalStatus: (id, status, userId) => {
@@ -250,7 +169,7 @@ export const createRenewalSlice: StateCreator<
           status === "renewed" ? withDefaultRenewedPremium(rc, now) : rc.survey,
         activityLog: [
           ...rc.activityLog,
-          makeLog(
+          makeRenewalLog(
             "status_change",
             `ステータスを変更しました: ${fromLabel}→${toLabel}`,
             effectiveUserId,
@@ -261,7 +180,7 @@ export const createRenewalSlice: StateCreator<
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   addRenewalTask: (id, task) => {
@@ -283,14 +202,18 @@ export const createRenewalSlice: StateCreator<
         tasks: [...rc.tasks, newTask],
         activityLog: [
           ...rc.activityLog,
-          makeLog("task", `タスクを追加しました: ${newTask.title}`, userId),
+          makeRenewalLog(
+            "task",
+            `タスクを追加しました: ${newTask.title}`,
+            userId,
+          ),
         ],
         updatedAt: now,
       };
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   updateRenewalTask: (id, taskId, patch) => {
@@ -307,7 +230,7 @@ export const createRenewalSlice: StateCreator<
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   toggleRenewalTaskDone: (id, taskId, done, today) => {
@@ -334,7 +257,7 @@ export const createRenewalSlice: StateCreator<
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   removeRenewalTask: (id, taskId) => {
@@ -351,7 +274,7 @@ export const createRenewalSlice: StateCreator<
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   // ── Doc5 ロードマップ回答保存（§2.5 / PC-6 宣言。実体は M6 で実装）──
@@ -380,14 +303,18 @@ export const createRenewalSlice: StateCreator<
         roadmapVersions: [...(rc.roadmapVersions ?? []), newVersion],
         activityLog: [
           ...rc.activityLog,
-          makeLog("survey_saved", "ロードマップ回答を保存しました", userId),
+          makeRenewalLog(
+            "survey_saved",
+            "ロードマップ回答を保存しました",
+            userId,
+          ),
         ],
         updatedAt: now,
       };
     });
 
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 
   importRenewalCases: (newCases) => {
@@ -398,6 +325,6 @@ export const createRenewalSlice: StateCreator<
     if (toAdd.length === 0) return;
     const updated = [...state.renewalCases, ...toAdd];
     set({ renewalCases: updated });
-    persist(updated);
+    persistRenewalCases(updated);
   },
 });

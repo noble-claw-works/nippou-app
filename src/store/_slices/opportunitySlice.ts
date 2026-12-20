@@ -12,9 +12,6 @@ import type {
   Opportunity,
   Task,
   ProposalRound,
-  ProposalProduct,
-  Policy,
-  ProductCategory,
   OpportunityStage,
 } from "../_internal/types";
 import { uid } from "../_internal/constants";
@@ -25,10 +22,17 @@ import {
   generateTasksOnOpportunityCreated,
   generateTasksOnProductAdded,
 } from "../../utils/taskGenerator";
-import { normalizeStage, STAGE_MILESTONE_KEY } from "../../utils/opportunityStage";
+import {
+  normalizeStage,
+  STAGE_MILESTONE_KEY,
+} from "../../utils/opportunityStage";
 import type { ContractMilestones } from "../../types";
-import { buildValueChange } from "../../utils/policyHistory";
-import { buildNewPolicyFromProduct } from "../../utils/reflectionPolicyFactory";
+import {
+  persistOpportunities,
+  persistPolicies,
+  applyProposalProductsChange,
+} from "./opportunityHelpers";
+import { planOpportunityReflection } from "./opportunityReflection";
 
 export const createOpportunitySlice: StateCreator<
   AppState,
@@ -109,12 +113,7 @@ export const createOpportunitySlice: StateCreator<
     };
     set((s) => {
       const updated = [...s.opportunities, opp];
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
     recordCreatedActivity(get(), opp, consultDate);
@@ -128,53 +127,13 @@ export const createOpportunitySlice: StateCreator<
       const updated = s.opportunities.map((o) => {
         if (o.id !== id) return o;
         const merged = { ...o, ...patch, updatedAt: new Date().toISOString() };
-        // 自動計算: totalMonthlyPremium
+        // 自動計算: totalMonthlyPremium / 商品追加・削除のタスク連動
         if (patch.proposalProducts !== undefined) {
-          const total = (merged.proposalProducts ?? []).reduce(
-            (sum, p) => sum + p.monthlyPremium,
-            0,
-          );
-          merged.totalMonthlyPremium = total > 0 ? total : undefined;
-          // 商品追加トリガー: 新規商品を検出しタスク生成
-          const oldIds = new Set((o.proposalProducts ?? []).map((p) => p.id));
-          const newProducts = (merged.proposalProducts ?? []).filter(
-            (p) => !oldIds.has(p.id),
-          );
-          let addedTasks: Task[] = [];
-          for (const product of newProducts) {
-            const newForProduct = generateTasksOnProductAdded(
-              { ...merged, tasks: [...(merged.tasks ?? []), ...addedTasks] },
-              product as ProposalProduct,
-              masters,
-              today,
-            );
-            addedTasks = [...addedTasks, ...newForProduct];
-          }
-          // 商品削除時の連動削除: scope='product' かつ productId が削除された商品に属するタスク
-          const remainingIds = new Set(
-            (merged.proposalProducts ?? []).map((p) => p.id),
-          );
-          const removedProductIds = (o.proposalProducts ?? [])
-            .filter((p) => !remainingIds.has(p.id))
-            .map((p) => p.id);
-          const existingTasks = (merged.tasks ?? []).filter(
-            (t) =>
-              !(
-                t.scope === "product" &&
-                t.productId &&
-                removedProductIds.includes(t.productId)
-              ),
-          );
-          merged.tasks = [...existingTasks, ...addedTasks];
+          applyProposalProductsChange(o, merged, masters, today);
         }
         return merged;
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -182,12 +141,7 @@ export const createOpportunitySlice: StateCreator<
   deleteOpportunity: (id) => {
     set((s) => {
       const updated = s.opportunities.filter((o) => o.id !== id);
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -229,12 +183,7 @@ export const createOpportunitySlice: StateCreator<
           ? o
           : { ...o, tasks: [...(o.tasks ?? []), newTask], updatedAt: now },
       );
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -249,12 +198,7 @@ export const createOpportunitySlice: StateCreator<
         );
         return { ...o, tasks, updatedAt: now };
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -270,12 +214,7 @@ export const createOpportunitySlice: StateCreator<
         const tasks = (o.tasks ?? []).filter((t) => t.id !== taskId);
         return { ...o, tasks, updatedAt: now };
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -298,12 +237,7 @@ export const createOpportunitySlice: StateCreator<
         });
         return { ...o, tasks, updatedAt: now };
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -327,12 +261,7 @@ export const createOpportunitySlice: StateCreator<
           updatedAt: new Date().toISOString(),
         };
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -346,12 +275,7 @@ export const createOpportunitySlice: StateCreator<
         );
         return { ...o, proposals: rounds, updatedAt: new Date().toISOString() };
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -371,12 +295,7 @@ export const createOpportunitySlice: StateCreator<
           updatedAt: new Date().toISOString(),
         };
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
@@ -395,120 +314,9 @@ export const createOpportunitySlice: StateCreator<
     const today = now.slice(0, 10);
     const currentPolicies = get().policies;
 
-    // ── 1) 事前検証（純粋・state 変更前）──
-    // 対象行: mode が未設定なら "new" にフォールバック（§T4-05 既定）。
-    type PlanItem =
-      | { kind: "skip" }
-      | { kind: "idempotent"; policy: Policy }
-      | { kind: "new"; pp: ProposalProduct }
-      | {
-          kind: "existing_change";
-          pp: ProposalProduct;
-          before: Policy;
-        };
-
-    const plan: { pp: ProposalProduct; item: PlanItem }[] = [];
-    for (const pp of opp.proposalProducts ?? []) {
-      const mode = pp.reflection?.mode ?? "new";
-      // G4: 保険料未確定の下書き商品は契約へ反映しない
-      if (mode === "none" || pp.isDraft === true) {
-        plan.push({ pp, item: { kind: "skip" } });
-        continue;
-      }
-      // 冪等: 既に反映済み(resultPolicyId 実在)ならスキップ扱い（二重生成防止）
-      const resultId = pp.reflection?.resultPolicyId;
-      if (resultId) {
-        const existing = currentPolicies.find((p) => p.id === resultId);
-        if (existing) {
-          plan.push({ pp, item: { kind: "idempotent", policy: existing } });
-          continue;
-        }
-        // resultPolicyId があるが実在しない＝削除された → 競合（全or無で中断）
-        throw new Error("REFLECT_CONFLICT_RESULT_MISSING");
-      }
-      if (mode === "existing_change") {
-        const targetId = pp.reflection?.targetPolicyId;
-        if (!targetId) throw new Error("REFLECT_TARGET_REQUIRED");
-        const before = currentPolicies.find((p) => p.id === targetId);
-        if (!before) throw new Error("REFLECT_TARGET_NOT_FOUND");
-        // householdId 一致検証（§T4-05 候補制約）
-        if (before.householdId !== opp.householdId) {
-          throw new Error("REFLECT_TARGET_HOUSEHOLD_MISMATCH");
-        }
-        plan.push({ pp, item: { kind: "existing_change", pp, before } });
-      } else {
-        plan.push({ pp, item: { kind: "new", pp } });
-      }
-    }
-
-    // ── 2) 変更セットを純粋に構築（この時点で state は未変更）──
-    const newPolicies: Policy[] = [];
-    // proposalProductId -> resultPolicyId（reflection 更新用）
-    const resultMap = new Map<string, string>();
-    // policyId -> 変更後 Policy（existing_change 用）
-    const changedMap = new Map<string, Policy>();
-    const reflected: Policy[] = [];
-
-    for (const { pp, item } of plan) {
-      if (item.kind === "skip") continue;
-      if (item.kind === "idempotent") {
-        reflected.push(item.policy);
-        continue;
-      }
-      if (item.kind === "new") {
-        const policy = buildNewPolicyFromProduct(opp, pp, userId, now, uid);
-        policy.reflectionSource = {
-          opportunityId: opp.id,
-          proposalProductId: pp.id,
-          mode: "new",
-          reflectedAt: now,
-          reflectedByUserId: userId,
-        };
-        newPolicies.push(policy);
-        resultMap.set(pp.id, policy.id);
-        reflected.push(policy);
-      } else {
-        // existing_change: before を複製し、商品行の値で上書き
-        const before = item.before;
-        const after: Policy = {
-          ...before,
-          insurer: pp.insurer,
-          productName: pp.productName,
-          productCategory: pp.productCategory as ProductCategory,
-          monthlyPremium: pp.monthlyPremium,
-          status: "pending", // 見込（申込中）。確定集計からは非算入（§0-②）
-          reflectionSource: {
-            opportunityId: opp.id,
-            proposalProductId: pp.id,
-            mode: "existing_change",
-            reflectedAt: now,
-            reflectedByUserId: userId,
-          },
-          updatedAt: now,
-        };
-        // 主契約 coverage の faceAmount を反映（存在時）
-        if (pp.faceAmount !== undefined) {
-          const covs = [...(before.coverages ?? [])];
-          const mainIdx = covs.findIndex((c) => c.isMain);
-          if (mainIdx >= 0) {
-            covs[mainIdx] = { ...covs[mainIdx], faceAmount: pp.faceAmount };
-          }
-          after.coverages = covs;
-        }
-        const change = buildValueChange(before, after, {
-          changedByUserId: userId,
-          source: "doc4_reflection",
-          opportunityId: opp.id,
-          changedAt: now,
-        });
-        if (change) {
-          after.valueHistory = [...(before.valueHistory ?? []), change];
-        }
-        changedMap.set(before.id, after);
-        resultMap.set(pp.id, after.id);
-        reflected.push(after);
-      }
-    }
+    // ── 1)(2) 事前検証と変更セット構築（純粋・state 変更前）──
+    const { newPolicies, changedMap, resultMap, reflected } =
+      planOpportunityReflection(opp, currentPolicies, userId, now);
 
     // ── 3) 変更が無ければ no-op（state 不変）──
     if (newPolicies.length === 0 && changedMap.size === 0) {
@@ -552,16 +360,8 @@ export const createOpportunitySlice: StateCreator<
           updatedAt: now,
         };
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.policies.v1",
-          JSON.stringify(updatedPolicies),
-        );
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updatedOpps),
-        );
-      }
+      persistPolicies(updatedPolicies);
+      persistOpportunities(updatedOpps);
       return { policies: updatedPolicies, opportunities: updatedOpps };
     });
 
@@ -581,12 +381,7 @@ export const createOpportunitySlice: StateCreator<
           updatedAt: new Date().toISOString(),
         };
       });
-      if (typeof window !== "undefined" && window.localStorage) {
-        window.localStorage.setItem(
-          "nippou.opportunities.v2",
-          JSON.stringify(updated),
-        );
-      }
+      persistOpportunities(updated);
       return { opportunities: updated };
     });
   },
