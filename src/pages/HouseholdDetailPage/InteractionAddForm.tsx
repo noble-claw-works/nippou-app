@@ -35,9 +35,10 @@ const KIND_OPTIONS: {
 ];
 
 import React from "react";
+import { localDateStr } from "../../utils/localDate";
 
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  return localDateStr();
 }
 
 export function InteractionAddForm({

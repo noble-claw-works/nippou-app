@@ -6,6 +6,7 @@ import type { AppState, Todo } from "../_internal/types";
 import { uid } from "../_internal/constants";
 import { isTodoReadOnly } from "../../utils/todoReadOnly";
 import type { ReportStatus as TodoReportStatus } from "../../utils/todoReadOnly";
+import { localDateStr } from "../../utils/localDate";
 
 export const createTodoSlice: StateCreator<
   AppState,
@@ -42,7 +43,7 @@ export const createTodoSlice: StateCreator<
     const report = get().reports.find((r) => r.id === reportId);
     if (!report) return;
     const todo = report.todos.find((t) => t.id === todoId);
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = localDateStr();
     if (
       !todo ||
       isTodoReadOnly(todo, report.status as TodoReportStatus, todayStr)
@@ -92,7 +93,7 @@ export const createTodoSlice: StateCreator<
     const report = get().reports.find((r) => r.id === reportId);
     if (!report) return;
     const todo = report.todos.find((t) => t.id === todoId);
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = localDateStr();
     if (
       !todo ||
       isTodoReadOnly(todo, report.status as TodoReportStatus, todayStr)
@@ -126,7 +127,7 @@ export const createTodoSlice: StateCreator<
     const report = get().reports.find((r) => r.id === reportId);
     if (!report) return;
     const todo = report.todos.find((t) => t.id === todoId);
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = localDateStr();
     if (
       !todo ||
       isTodoReadOnly(todo, report.status as TodoReportStatus, todayStr)

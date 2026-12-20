@@ -22,6 +22,7 @@ import { OpportunityCard } from "./HouseholdBatchEntryPage/OpportunityCard";
 import { PageHeader } from "./HouseholdBatchEntryPage/PageHeader";
 import { PageFooter } from "./HouseholdBatchEntryPage/PageFooter";
 import { HouseholdHeaderSection } from "./HouseholdBatchEntryPage/HouseholdHeaderSection";
+import { localDateStr } from "../utils/localDate";
 
 export function HouseholdBatchEntryPage() {
   const { customerId } = useParams<{ customerId: string }>();
@@ -84,7 +85,7 @@ export function HouseholdBatchEntryPage() {
   );
   const [headerChannelId, setHeaderChannelId] = useState("");
   const [headerDate, setHeaderDate] = useState(
-    new Date().toISOString().slice(0, 10),
+    localDateStr(),
   );
   const [annualIncome, setAnnualIncome] = useState(
     household?.annualIncome ? String(household.annualIncome) : "",

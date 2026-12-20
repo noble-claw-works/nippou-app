@@ -3,6 +3,7 @@
 // 1000件規模対応: スコアリング + インクリメンタル検索
 // =====================================================
 import type { Customer } from '../types';
+import { localDateStr } from "./localDate";
 
 /**
  * 検索用文字列正規化
@@ -35,7 +36,7 @@ export function searchCustomers(
 
   const now = new Date();
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-  const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().slice(0, 10); // YYYY-MM-DD
+  const thirtyDaysAgoStr = localDateStr(thirtyDaysAgo); // YYYY-MM-DD
 
   // activeOnly フィルタ
   const pool = activeOnly ? customers.filter(c => c.status === 'active') : customers;

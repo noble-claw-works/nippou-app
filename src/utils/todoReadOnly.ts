@@ -12,6 +12,7 @@
  */
 
 import type { Todo } from '../types';
+import { localDateStr } from "./localDate";
 
 export type ReportStatus = 'planning' | 'in_progress' | 'submitted' | 'confirmed';
 
@@ -35,7 +36,7 @@ export function isTodoReadOnly(
 
   // ルール2: 期限切れ (dueDate < today)
   if (todo.dueDate) {
-    const todayStr = today ?? new Date().toISOString().split('T')[0];
+    const todayStr = today ?? localDateStr();
     if (todo.dueDate < todayStr) {
       return true;
     }
@@ -56,7 +57,7 @@ export function getTodoReadOnlyReason(
     return '提出済み日報の TODO は変更できません';
   }
   if (todo.dueDate) {
-    const todayStr = today ?? new Date().toISOString().split('T')[0];
+    const todayStr = today ?? localDateStr();
     if (todo.dueDate < todayStr) {
       return '期限切れの TODO は変更できません';
     }

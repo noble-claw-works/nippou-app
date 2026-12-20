@@ -6,6 +6,7 @@
 import type { RenewalContactRecord } from "../../types/renewal";
 import { RENEWAL_CONTACT_RESULT_OPTIONS } from "../../utils/renewalLabels";
 import { DateInput } from "../../components/common/DateInput";
+import { localDateStr } from "../../utils/localDate";
 
 /** 簡易ユニークID（contact 行用） */
 function contactUid(): string {
@@ -13,7 +14,7 @@ function contactUid(): string {
 }
 
 function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDateStr();
 }
 
 export function ContactEditor({

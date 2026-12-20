@@ -24,6 +24,7 @@ import { ChannelSelect } from "./ChannelSelect";
 import { ProductRow } from "./ProductRow";
 import { OpportunityCardHeader } from "./OpportunityCardHeader";
 import { OpportunityCardDetails } from "./OpportunityCardDetails";
+import { localDateStr } from "../../utils/localDate";
 
 interface OpportunityCardProps {
   draft: DraftOpportunity;
@@ -106,7 +107,7 @@ export function OpportunityCard({
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   // 今日の日付文字列
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayStr = useMemo(() => localDateStr(), []);
 
   // milestones 操作
   const milestones = useMemo<ContractMilestones>(

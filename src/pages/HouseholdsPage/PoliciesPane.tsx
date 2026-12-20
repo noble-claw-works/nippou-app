@@ -6,9 +6,10 @@ import type { ProductCategory, ProposalProduct } from '../../types';
 import { ProductFormFields, type PolicyFormState } from './ProductFormFields';
 import { contractorDisplayName, insuredDisplayName } from '../../utils/proposalPartyName';
 import { PolicyCardInlineEdit } from './PolicyCardInlineEdit';
+import { localDateStr } from "../../utils/localDate";
 
 function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDateStr();
 }
 
 const EMPTY_FORM = (prevDate: string): PolicyFormState => ({

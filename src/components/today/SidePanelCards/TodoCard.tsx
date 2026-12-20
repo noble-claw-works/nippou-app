@@ -7,6 +7,7 @@ import {
 import type { SidePanelCardsProps } from "../SidePanelCards";
 import type { ReportStatus } from "../../../utils/todoReadOnly";
 import { DateInput } from "../../common/DateInput";
+import { localDateStr } from "../../../utils/localDate";
 
 interface TodoInputState {
   text: string;
@@ -35,7 +36,7 @@ export function TodoCard({
   });
   const [showInput, setShowInput] = useState(false);
 
-  const todayStr = new Date().toISOString().split("T")[0];
+  const todayStr = localDateStr();
 
   const handleAdd = () => {
     if (isReadOnly) return;

@@ -15,6 +15,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/__tests__/setup.ts',
+    // 日付計算のテストは日本時間を前提にする（CI が UTC でも結果を揃える）
+    env: { TZ: 'Asia/Tokyo' },
     include: [
       'src/__tests__/**/*.test.ts',
       'src/__tests__/**/*.test.tsx',

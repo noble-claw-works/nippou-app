@@ -25,6 +25,7 @@ import {
   ComputedDays,
   ContactReadView,
 } from "./ConsultParts";
+import { localDateStr } from "../../utils/localDate";
 
 interface ConsultTabProps {
   rc: RenewalCase;
@@ -37,7 +38,7 @@ interface ConsultTabProps {
 }
 
 function todayStr(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDateStr();
 }
 
 export function ConsultTab({ rc, onSurveyChange, onCommit, today }: ConsultTabProps) {

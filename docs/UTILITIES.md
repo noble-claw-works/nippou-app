@@ -390,3 +390,5 @@ createHouseholdWithHead(
 - slice 本体（`opportunitySlice.ts` / `renewalSlice.ts`）は 400 行未満。公開 API・振る舞いは不変。
 - lint: `max-lines` 400（warn・空行コメント除外・テスト/e2e 対象外）。eslint-disable は 8 か所解消、7 か所は理由コメント付きで残置（各ファイルのコメント参照）。
 
+
+- localDateStr（src/utils/localDate.ts, 2026-12-21）: 「今日」の yyyy-MM-dd は必ず端末ローカル日付で作る。toISOString().slice(0,10) は UTC のため日本時間 9:00 前に前日になるので禁止。テストは vite.config の test.env.TZ=Asia/Tokyo で固定。

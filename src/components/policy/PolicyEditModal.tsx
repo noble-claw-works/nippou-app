@@ -8,6 +8,7 @@ import type {
   ProductCategory,
 } from "../../types";
 import { DateInput } from "../common/DateInput";
+import { localDateStr } from "../../utils/localDate";
 
 const PRODUCT_CATEGORY_LABELS: Record<ProductCategory, string> = {
   life: '生命保険', medical: '医療保険', cancer: 'がん保険',
@@ -47,7 +48,7 @@ export function PolicyEditModal({ householdId, policy, onClose }: Props) {
         productName: '',
         productCategory: 'life',
         status: 'pending',
-        startDate: new Date().toISOString().slice(0, 10),
+        startDate: localDateStr(),
         monthlyPremium: 0,
         payMode: 'monthly',
         hasCashValue: false,

@@ -12,6 +12,7 @@ import { CoveragesTab } from "./policyDetail/CoveragesTab";
 import { HistoryTab } from "./policyDetail/HistoryTab";
 import { ActivitiesTab } from "./policyDetail/ActivitiesTab";
 import { ActivateModal } from "./policyDetail/ActivateModal";
+import { localDateStr } from "../utils/localDate";
 
 export function PolicyDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -39,7 +40,7 @@ export function PolicyDetailPage() {
   const [showActivate, setShowActivate] = useState(false);
   const [activatePolicyNumber, setActivatePolicyNumber] = useState("");
   const [activateStartDate, setActivateStartDate] = useState(
-    new Date().toISOString().slice(0, 10),
+    localDateStr(),
   );
 
   if (!policy) {
