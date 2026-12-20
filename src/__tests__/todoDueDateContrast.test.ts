@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { todoDueDateClass } from '../utils/todoDueDateClass';
 
-// Tailwind 既定色の WCAG コントラスト比
+// Tailwind v4 既定色（ブラウザ実測の sRGB 値）の WCAG コントラスト比
 const HEX: Record<string, string> = {
   'red-50': '#fef2f2', 'amber-50': '#fffbeb', white: '#ffffff',
-  'red-700': '#b91c1c', 'amber-800': '#92400e', 'gray-500': '#6b7280',
+  'red-700': '#c10007', 'amber-800': '#973c00', 'gray-500': '#6a7282',
 };
 function lum(hex: string): number {
   const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
