@@ -336,8 +336,21 @@ src/__tests__/customerSearch.test.ts
 
 ---
 
+## visualOccupancy / assignBlockLanes / laneStyle (`src/utils/blockLanes.ts`) — C-4 8c38b2b
+
+**役割**: 時間が重なるタイムラインブロックを表示側で横並びにするレーン計算（保存データは不変）。
+
+- `visualOccupancy`: 表示上の占有区間 `[start, max(end, start + MIN_VISUAL_MIN)]`。`MIN_VISUAL_MIN = 30`（分）。短いブロックも 30 分幅として重なり判定する。
+- `assignBlockLanes`: 重なりの連結グループごとにレーンを割り当て、空いたレーンは再利用する。
+- `laneStyle`: レーン 1 本なら左右各 4px、複数なら等分幅。
+- 利用箇所: `ReadOnlyTimelineColumn` / `SingleColumnTimeline` / `TimelinePanel`（→ `BlockBar` / `BlockCard` の `lane` prop）。`TimelinePanel` は保存済み時刻で計算する。
+- テスト: `src/__tests__/c4OverlapLanes.test.tsx`（7 件）。
+
+---
+
 ## 改修履歴
 
+- **2026-12-21 8c38b2b**: `src/utils/blockLanes.ts` 新規作成（C-4 重なりブロック横並び）。`c4OverlapLanes.test.tsx` 7 件追加
 - **2026-06-08 11e82a7**: `src/utils/customerSearch.ts` 新規作成 — `normalizeForSearch` / `searchCustomers` / `getCustomerLabel` / `getCustomerLabelById` を追加。`src/__tests__/customerSearch.test.ts` (24 テスト) 追加
 - **2026-06-06 cea9756**: `src/utils/orgChart.ts` 新規作成 — `getManagersOf` / `getSubordinatesOf` を追加。`src/__tests__/orgChart.test.ts` 追加
 - **2026-06-04 db741db**: `src/utils/todoReadOnly.ts` 新規作成 — `isTodoReadOnly` / `getTodoReadOnlyReason` を追加

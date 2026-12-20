@@ -89,8 +89,12 @@ interface Props {
 | `ReadOnlyTimelineColumn` | 予定 or 実績の単一カラム描画（`kind: 'planned' \| 'actual'`）|
 | `SingleColumnTimeline` | `variant='planned'\|'actual'` 時の後方互換単一カラム |
 | `TimeGrid` | 時刻グリッド線 + ラベル（1 時間ごと）|
-| `BlockBar` | ブロック矩形（型別カラー、メモ表示、顧客名）|
+| `BlockBar` | ブロック矩形（型別カラー、メモ表示、顧客名）。`lane` prop（C-4）で重なりブロックを横並び表示 |
 | `GapBar` | スキマ時間表示（amber 破線縦バー）|
+
+### 重なりブロックの横並び表示（C-4・8c38b2b）
+
+時間が重なるブロックは表示側で横並びにする（`src/utils/blockLanes.ts`、詳細は `UTILITIES.md`）。`ReadOnlyTimelineColumn` / `SingleColumnTimeline` / `TimelinePanel` がレーンを計算し、`BlockBar` / `BlockCard` に `lane` prop で渡す。`TimelinePanel` は保存済み時刻で計算するため、ドラッグ中にレーンが入れ替わらない。**保存データは変更しない**（表示のみ）。テスト: `src/__tests__/c4OverlapLanes.test.tsx`（7件）。
 
 ### カラーリング
 
