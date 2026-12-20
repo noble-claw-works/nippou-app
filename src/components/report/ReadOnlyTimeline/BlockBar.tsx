@@ -9,16 +9,22 @@ interface BlockBarProps {
   customerName?: string;
   onSelect: (block: TimeBlock) => void;
   lane?: LaneInfo;
+  /** 次ブロックに食い込まない上限 px（狭いレーンのみ使用） */
+  maxHeight?: number;
 }
 
-export function BlockBar({ block, customerName, onSelect, lane }: BlockBarProps) {
+export function BlockBar({ block, customerName, onSelect, lane, maxHeight }: BlockBarProps) {
   const { start: startMin, end: endMin } = visualRange(
     timeToMin(block.startTime),
     timeToMin(block.endTime),
   );
   const top = minuteToY(startMin) + 8;
   const narrow = (lane?.laneCount ?? 1) > 1;
-  const height = Math.max(((endMin - startMin) / 60) * HOUR_PX - 4, narrow ? 44 : 24);
+  const naturalHeight = ((endMin - startMin) / 60) * HOUR_PX - 4;
+  const height = narrow
+    ? Math.max(naturalHeight, Math.min(44, maxHeight ?? 44))
+    : Math.max(naturalHeight, 24);
+  const compact = narrow && height < 40;
   const color = BLOCK_COLORS[block.type] ?? "bg-gray-100 border-gray-200";
 
   const titleText = block.title || BLOCK_LABELS[block.type];
@@ -34,21 +40,21 @@ export function BlockBar({ block, customerName, onSelect, lane }: BlockBarProps)
         title={`${unspecified ? "時刻未指定 " : ""}${block.startTime}–${block.endTime} ${titleText}`}
         data-testid="block-bar-narrow"
         style={{ top: `${top}px`, height: `${height}px`, ...laneStyle(lane) }}
-        className={`absolute rounded-lg border ${color} px-1.5 py-1 overflow-hidden shadow-sm text-left cursor-pointer hover:ring-2 hover:ring-blue-400 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-blue-500`}
+        className={`absolute rounded-lg border ${color} px-1.5 ${compact ? "py-0.5" : "py-1"} overflow-hidden shadow-sm text-left cursor-pointer hover:ring-2 hover:ring-blue-400 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-blue-500`}
         onClick={() => onSelect(block)}
       >
-        <div className="flex flex-wrap items-center gap-x-1 leading-tight">
+        <div className={compact ? "flex items-center gap-x-1 leading-none whitespace-nowrap" : "flex flex-wrap items-center gap-x-1 leading-tight"}>
           <span className="text-xs flex-shrink-0" aria-hidden="true">
             {BLOCK_EMOJIS[block.type]}
           </span>
-          <span className="text-[10px] text-gray-600 tabular-nums break-all">
+          <span className={`text-[10px] text-gray-600 tabular-nums ${compact ? "whitespace-nowrap" : "break-all"}`}>
             {block.startTime}–{block.endTime}
           </span>
           {block.appendedAfterApproval && (
             <span data-testid="appended-after-approval" className="text-[10px] px-1 rounded bg-amber-100 text-amber-800 border border-amber-300 flex-shrink-0">承認後に追記</span>
           )}
         </div>
-        <p className="text-[11px] font-medium text-gray-800 leading-tight line-clamp-2 break-words">
+        <p className={compact ? "text-[10px] font-medium text-gray-800 leading-none line-clamp-1 break-words mt-0.5" : "text-[11px] font-medium text-gray-800 leading-tight line-clamp-2 break-words"}>
           {titleText}
         </p>
       </button>

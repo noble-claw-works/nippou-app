@@ -5,6 +5,7 @@ import type { Customer, TimeBlock } from "../../../types";
 import { TimeGrid } from "./TimeGrid";
 import { BlockBar } from "./BlockBar";
 import { GapBar } from "./GapBar";
+import { maxHeightBeforeNext } from "./helpers";
 
 interface SingleColumnTimelineProps {
   blocks: TimeBlock[];
@@ -74,6 +75,7 @@ export function SingleColumnTimeline({
               }
               onSelect={onSelectBlock}
             lane={lanes.get(item.block.id)}
+            maxHeight={maxHeightBeforeNext(item.block, filtered)}
             />
           );
         })}

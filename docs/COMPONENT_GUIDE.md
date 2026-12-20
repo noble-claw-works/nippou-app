@@ -146,3 +146,5 @@ e2e テスト: `e2e/buga-layout.spec.ts` で予定/実績横並び確認テス�
 
 
 - 狭レーン表示（S3, 2026-12-21）: BlockBar は lane.laneCount>1 のとき 1行目=アイコン+完全な時刻、2行目=タイトル(line-clamp-2)、「時刻未指定」チップは省略し aria-label/title に全文を残す。最低高さ 44px。1レーン時は従来どおり。
+
+- 狭レーンの高さ上限（S3 続き, 2026-12-21）: helpers.maxHeightBeforeNext で次ブロック開始の 4px 手前までに抑える。40px 未満は詰めた表示（1行目=アイコン+完全な時刻、2行目=タイトル line-clamp-1）。
