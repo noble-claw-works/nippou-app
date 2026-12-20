@@ -2,16 +2,15 @@ import { useRef, useEffect, useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { BLOCK_EMOJIS, BLOCK_LABELS } from '../../utils';
 import type { Customer, OpportunityActivityReport, TimeBlock } from '../../types';
-import { MILESTONE_ITEMS } from '../../pages/opportunityReport/constants';
 import { BLOCK_TYPES } from '../timeline/DragAndChip';
-import { ChevronDown } from 'lucide-react';
 import { CustomerCombobox } from '../ui/CustomerCombobox';
 import { OpportunityCombobox } from '../opportunity/OpportunityCombobox';
 import { StageSelector } from '../opportunity/StageSelector';
 import { QuickOpportunityModal } from '../opportunity/QuickOpportunityModal';
 import { QuickHouseholdModal } from '../household/QuickHouseholdModal';
 import { useAppStore } from '../../store';
-import { DateInput } from '../common/DateInput';
+import { MilestoneChecks } from './BlockModalMilestoneChecks';
+import { VisitResultSection } from './BlockModalVisitResult';
 
 // ─── BlockModalState ──────────────────────────────────────────────────────────
 export interface BlockModalState {
@@ -249,26 +248,7 @@ export function BlockModal({
             </div>
           )}
           {showMilestoneChecks && (
-            <fieldset className="mt-3 rounded-lg border border-gray-200 px-3 py-2" data-testid="block-milestone-checks">
-              <legend className="px-1 text-xs font-medium text-gray-600">この活動で到達した節目</legend>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
-                {MILESTONE_ITEMS.map(item => (
-                  <label key={item.key} className="flex min-h-[32px] items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={!!reachedChecks[item.key]}
-                      onChange={() => onChange(s => ({
-                        ...s,
-                        reachedMilestones: { ...reachedChecks, [item.key]: !reachedChecks[item.key] },
-                      }))}
-                      className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    {item.label}
-                  </label>
-                ))}
-              </div>
-              <p className="mt-1.5 text-xs text-gray-500">チェックした節目は日報の日付で案件に記録され、ステージが先へ進みます</p>
-            </fieldset>
+            <MilestoneChecks reachedChecks={reachedChecks} onChange={onChange} />
           )}
         </div>
 
@@ -297,75 +277,12 @@ export function BlockModal({
 
         {/* Visit result fields (only shown for visit type) - Accordion */}
         {isVisit && (
-          <div className="border border-blue-100 rounded-xl bg-blue-50/40">
-            <button
-              type="button"
-              onClick={() => setVisitResultOpen(!visitResultOpen)}
-              className="w-full flex items-center gap-2 p-3 hover:bg-blue-100/30 transition-colors"
-            >
-              <ChevronDown className={`w-4 h-4 text-blue-700 transition-transform ${
-                visitResultOpen ? '' : '-rotate-90'
-              }`} />
-              <p className="text-xs font-semibold text-blue-700">🤝 訪問結果</p>
-            </button>
-            {visitResultOpen && (
-              <div className="px-3 pb-3 space-y-3 border-t border-blue-100">
-                {/* Collected */}
-                <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={state.block.collected ?? false}
-                    onChange={e => onChange(s => ({ ...s, block: { ...s.block, collected: e.target.checked } }))}
-                    className="rounded border-gray-300 text-blue-600"
-                  />
-                  <span>✅ 集金済み</span>
-                </label>
-
-                {/* Next appointment */}
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">次回アポイント日</label>
-                  <DateInput
-                                        value={state.block.nextAppointment ?? ''}
-                    onChange={e => onChange(s => ({
-                      ...s,
-                      block: { ...s.block, nextAppointment: e.target.value || undefined },
-                    }))}
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  />
-                </div>
-
-                {/* Proposal */}
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">提案内容</label>
-                  <input
-                    type="text"
-                    value={state.block.proposal ?? ''}
-                    onChange={e => onChange(s => ({
-                      ...s,
-                      block: { ...s.block, proposal: e.target.value || undefined },
-                    }))}
-                    placeholder="提案した内容を入力"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
-                  />
-                </div>
-
-                {/* Result memo */}
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">対応結果メモ</label>
-                  <textarea
-                    value={state.block.result ?? ''}
-                    onChange={e => onChange(s => ({
-                      ...s,
-                      block: { ...s.block, result: e.target.value || undefined },
-                    }))}
-                    rows={2}
-                    placeholder="対応の結果・状況を記録"
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+          <VisitResultSection
+            block={state.block}
+            open={visitResultOpen}
+            onToggle={() => setVisitResultOpen(!visitResultOpen)}
+            onChange={onChange}
+          />
         )}
 
         {/* Continue input checkbox */}

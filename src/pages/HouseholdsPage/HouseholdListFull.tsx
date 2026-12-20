@@ -4,7 +4,7 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, MapPin, Tag, Plus, ChevronUp, ChevronDown } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import { useAppStore } from '../../store';
 import { canDeleteCustomer } from '../../utils/customerAttachment';
 import { Modal } from '../../components/ui/Modal';
@@ -13,21 +13,9 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { HouseholdForm } from '../../components/household/HouseholdForm';
 import { createHouseholdWithHead } from '../../utils/createHouseholdWithHead';
 import type { CustomerType } from '../../types';
-
-const TYPE_LABELS: Record<string, string> = {
-  individual: '個人',
-  corporate: '法人',
-  prospect: '見込み',
-};
-
-type SortKey = 'name_asc' | 'name_desc' | 'lastContact_desc' | 'created_desc';
-
-// ── ソートアイコン ──────────────────────────────────────────────────────────
-function SortIcon({ col, current }: { col: string; current: SortKey }) {
-  if (current === `${col}_asc`) return <ChevronUp className="w-3 h-3 inline ml-0.5 text-blue-500" />;
-  if (current === `${col}_desc`) return <ChevronDown className="w-3 h-3 inline ml-0.5 text-blue-500" />;
-  return null;
-}
+import type { SortKey } from './householdListShared';
+import { HouseholdTable } from './HouseholdTable';
+import { HouseholdCards } from './HouseholdCards';
 
 // ── メイン ──────────────────────────────────────────────────────────────────
 export function HouseholdListFull() {
@@ -107,6 +95,22 @@ export function HouseholdListFull() {
   const canEdit = currentRole !== undefined;
   const canDeactivate = currentRole !== undefined;
 
+  const listViewProps = {
+    sorted,
+    users,
+    personCountByHousehold,
+    contractCountByHousehold,
+    canDeleteHousehold: (customerId: string) =>
+      canDeleteCustomer(attachmentState, customerId, currentRole),
+    showDelete: currentRole !== undefined,
+    canEdit,
+    canDeactivate,
+    onOpen: (customerId: string) => navigate(`/households/${customerId}`),
+    onEdit: (customerId: string) => setEditId(customerId),
+    onDeactivate: (customerId: string) => setDeactivateId(customerId),
+    onDelete: (customerId: string) => setDeleteId(customerId),
+  };
+
   return (
     <div className="flex flex-col h-full overflow-hidden bg-gray-50">
       {/* ── ヘッダーバー ── */}
@@ -179,219 +183,14 @@ export function HouseholdListFull() {
           </div>
         ) : (
           <>
-            {/* ── PC: テーブル ── */}
-            <div className="hidden md:block px-4 py-3">
-              <table className="w-full bg-white rounded-xl border border-gray-200 text-sm">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th
-                      className="text-left px-4 py-3 font-medium text-gray-600 cursor-pointer select-none whitespace-nowrap"
-                      onClick={() => toggleSort('name')}
-                    >
-                      世帯名 <SortIcon col="name" current={sortKey} />
-                    </th>
-                    <th className="text-left px-3 py-3 font-medium text-gray-600 whitespace-nowrap">区分</th>
-                    <th className="text-center px-3 py-3 font-medium text-gray-600 whitespace-nowrap">構成員</th>
-                    <th className="text-left px-3 py-3 font-medium text-gray-600 whitespace-nowrap">エリア</th>
-                    <th className="text-left px-3 py-3 font-medium text-gray-600 whitespace-nowrap">主担当</th>
-                    <th className="text-center px-3 py-3 font-medium text-gray-600 whitespace-nowrap">契約数</th>
-                    <th
-                      className="text-left px-3 py-3 font-medium text-gray-600 cursor-pointer select-none whitespace-nowrap"
-                      onClick={() => toggleSort('lastContact')}
-                    >
-                      最終接触 <SortIcon col="lastContact" current={sortKey} />
-                    </th>
-                    <th className="text-left px-3 py-3 font-medium text-gray-600 whitespace-nowrap">操作</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {sorted.map(customer => {
-                    const primaryUser = users.find(u => u.id === customer.primaryUserId);
-                    const personCount = personCountByHousehold.get(customer.id) ?? 0;
-                    const contractCount = contractCountByHousehold.get(customer.id) ?? 0;
-                    const canDel = canDeleteCustomer(attachmentState, customer.id, currentRole);
-                    return (
-                      <tr
-                        key={customer.id}
-                        className={`hover:bg-blue-50 transition-colors cursor-pointer ${customer.status === 'inactive' ? 'opacity-50' : ''}`}
-                        onClick={() => navigate(`/households/${customer.id}`)}
-                      >
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="font-medium text-gray-900">{customer.name}</span>
-                            {customer.isFavorite && <span className="text-sm">⭐</span>}
-                          </div>
-                          {customer.tags.length > 0 && (
-                            <div className="flex gap-1 mt-1 flex-wrap">
-                              {customer.tags.map(tag => (
-                                <span key={tag} className="flex items-center gap-0.5 text-xs px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded-full">
-                                  <Tag className="w-2.5 h-2.5" />{tag}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 whitespace-nowrap">
-                          <span className="text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded-full">
-                            {TYPE_LABELS[customer.type] ?? customer.type}
-                          </span>
-                        </td>
-                        <td className="px-3 py-3 text-center whitespace-nowrap">
-                          {personCount > 0 ? (
-                            <span className="text-xs px-2 py-1 bg-green-50 text-green-700 rounded-full">👪 {personCount}名</span>
-                          ) : (
-                            <span className="text-gray-400 text-xs">—</span>
-                          )}
-                        </td>
-                        <td className="px-3 py-3 text-sm text-gray-600 whitespace-nowrap">
-                          {customer.area ? (
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5 text-gray-400" />{customer.area}
-                            </span>
-                          ) : <span className="text-gray-400">—</span>}
-                        </td>
-                        <td className="px-3 py-3 text-sm text-gray-700 whitespace-nowrap">
-                          {primaryUser?.name ?? <span className="text-gray-400">未設定</span>}
-                        </td>
-                        <td className="px-3 py-3 text-center whitespace-nowrap">
-                          {contractCount > 0 ? (
-                            <span className="text-sm font-medium text-indigo-700">{contractCount}</span>
-                          ) : <span className="text-gray-400 text-sm">0</span>}
-                        </td>
-                        <td className="px-3 py-3 text-sm text-gray-500 whitespace-nowrap">
-                          {customer.lastContactDate ?? <span className="text-gray-400">—</span>}
-                        </td>
-                        <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => navigate(`/households/${customer.id}`)}
-                              className="px-2.5 py-1 text-xs text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50"
-                            >
-                              詳細
-                            </button>
-                            {canEdit && customer.status === 'active' && (
-                              <button
-                                onClick={() => setEditId(customer.id)}
-                                className="px-2 py-1 text-xs text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
-                              >
-                                編集
-                              </button>
-                            )}
-                            {canDeactivate && customer.status === 'active' && (
-                              <button
-                                onClick={() => setDeactivateId(customer.id)}
-                                className="px-2 py-1 text-xs text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-50"
-                                aria-label={`${customer.name} を無効化`}
-                              >
-                                無効化
-                              </button>
-                            )}
-                            {currentRole !== undefined && (
-                              <button
-                                disabled={!canDel}
-                                onClick={() => canDel && setDeleteId(customer.id)}
-                                className={`px-2 py-1 text-xs border rounded-lg ${canDel ? 'text-red-600 border-red-200 hover:bg-red-50' : 'text-red-300 border-red-100 opacity-50 cursor-not-allowed'}`}
-                                aria-label={`${customer.name} を削除`}
-                                aria-disabled={!canDel}
-                              >
-                                削除
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <HouseholdTable
+              {...listViewProps}
+              sortKey={sortKey}
+              onToggleSort={toggleSort}
+            />
 
             {/* ── スマホ: カード ── */}
-            <div className="md:hidden px-3 py-3 space-y-3">
-              {sorted.map(customer => {
-                const primaryUser = users.find(u => u.id === customer.primaryUserId);
-                const personCount = personCountByHousehold.get(customer.id) ?? 0;
-                const contractCount = contractCountByHousehold.get(customer.id) ?? 0;
-                const canDel = canDeleteCustomer(attachmentState, customer.id, currentRole);
-                return (
-                  <div
-                    key={customer.id}
-                    className={`bg-white rounded-xl border border-gray-200 p-4 shadow-sm ${customer.status === 'inactive' ? 'opacity-50' : ''}`}
-                    onClick={() => navigate(`/households/${customer.id}`)}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-semibold text-gray-900 text-base">{customer.name}</span>
-                          {customer.isFavorite && <span>⭐</span>}
-                          <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
-                            {TYPE_LABELS[customer.type] ?? customer.type}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap gap-2 mt-1 text-xs text-gray-500">
-                          {personCount > 0 && <span className="text-green-700">👪 {personCount}名</span>}
-                          {customer.area && (
-                            <span className="flex items-center gap-0.5">
-                              <MapPin className="w-3 h-3" />{customer.area}
-                            </span>
-                          )}
-                          {primaryUser && <span>担当: {primaryUser.name}</span>}
-                          {contractCount > 0 && <span className="text-indigo-700">契約{contractCount}件</span>}
-                        </div>
-                        {customer.tags.length > 0 && (
-                          <div className="flex gap-1 mt-1.5 flex-wrap">
-                            {customer.tags.map(tag => (
-                              <span key={tag} className="flex items-center gap-0.5 text-xs px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded-full">
-                                <Tag className="w-2.5 h-2.5" />{tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        {customer.lastContactDate && (
-                          <p className="text-xs text-gray-400 mt-1">最終接触: {customer.lastContactDate}</p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex gap-2 mt-2 pt-2 border-t border-gray-100" onClick={e => e.stopPropagation()}>
-                      <button
-                        onClick={() => navigate(`/households/${customer.id}`)}
-                        className="flex-1 py-1.5 text-xs text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 text-center"
-                      >
-                        詳細を見る
-                      </button>
-                      {canEdit && customer.status === 'active' && (
-                        <button
-                          onClick={() => setEditId(customer.id)}
-                          className="px-3 py-1.5 text-xs text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50"
-                        >
-                          編集
-                        </button>
-                      )}
-                      {canDeactivate && customer.status === 'active' && (
-                        <button
-                          onClick={() => setDeactivateId(customer.id)}
-                          className="px-3 py-1.5 text-xs text-amber-600 border border-amber-200 rounded-lg hover:bg-amber-50"
-                          aria-label={`${customer.name} を無効化`}
-                        >
-                          無効化
-                        </button>
-                      )}
-                      {currentRole !== undefined && (
-                        <button
-                          disabled={!canDel}
-                          onClick={() => canDel && setDeleteId(customer.id)}
-                          className={`px-3 py-1.5 text-xs border rounded-lg ${canDel ? 'text-red-600 border-red-200 hover:bg-red-50' : 'text-red-300 border-red-100 opacity-50 cursor-not-allowed'}`}
-                          aria-label={`${customer.name} を削除`}
-                          aria-disabled={!canDel}
-                        >
-                          削除
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <HouseholdCards {...listViewProps} />
           </>
         )}
       </div>
