@@ -101,6 +101,7 @@ export function HouseholdBatchEntryPage() {
         const totalMonthlyPremium = calcTotalMonthlyPremium(
           draft.proposalProducts,
         );
+        // 理由: 内部フラグを rest 分割で取り除くための未使用変数（omit 用途）
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { _isNew, _isDirty, _isOpen, id: _draftId, ...rest } = draft;
         addOpportunity({
@@ -116,6 +117,7 @@ export function HouseholdBatchEntryPage() {
           | "totalMonthlyPremium"
         >);
       } else {
+        // 理由: 内部フラグを rest 分割で取り除くための未使用変数（omit 用途）
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { _isNew, _isDirty, _isOpen, ...patch } = draft;
         const totalMonthlyPremium = calcTotalMonthlyPremium(

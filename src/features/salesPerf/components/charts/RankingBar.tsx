@@ -26,11 +26,6 @@ export interface RankingBarProps {
 // ----------------------------------------
 // カスタム Tooltip
 // ----------------------------------------
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-interface TooltipPayload {
-  value: number;
-}
-
 interface TooltipEntry {
   payload: {
     commission: number;

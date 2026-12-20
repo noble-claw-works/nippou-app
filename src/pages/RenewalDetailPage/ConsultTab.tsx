@@ -40,7 +40,7 @@ function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-export function ConsultTab({ rc, onSurveyChange, onCommit, today, users }: ConsultTabProps) { // eslint-disable-line @typescript-eslint/no-unused-vars
+export function ConsultTab({ rc, onSurveyChange, onCommit, today }: ConsultTabProps) {
   const c = rc.survey.consult ?? {};
   const base = today ?? todayStr();
   const contacts = c.contacts ?? [];

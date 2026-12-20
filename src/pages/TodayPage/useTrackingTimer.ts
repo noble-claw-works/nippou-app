@@ -1,33 +1,29 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import type { TrackingSession } from "../../types/index";
 
 export function useTrackingTimer(
   trackingSession: TrackingSession | null,
 ): number {
-  const [elapsedSecs, setElapsedSecs] = useState(0);
-  const timerRef = useRef<number | undefined>(undefined);
+  // 経過秒は「どのセッションの値か」を key で保持し、セッション終了/切替時は 0 を派生させる
+  const [tick, setTick] = useState<{ key: TrackingSession | null; secs: number }>({
+    key: null,
+    secs: 0,
+  });
 
-  // setElapsedSecs(0) はトラッキングセッション終了時のリセット。同期呈示必須の終了処理であり、cascading renderの実害なし。
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    if (trackingSession) {
-      timerRef.current = setInterval(
-        () =>
-          setElapsedSecs(
-            Math.floor(
-              (Date.now() - new Date(trackingSession.startedAt).getTime()) /
-                1000,
-            ),
+    if (!trackingSession) return;
+    const timer = setInterval(
+      () =>
+        setTick({
+          key: trackingSession,
+          secs: Math.floor(
+            (Date.now() - new Date(trackingSession.startedAt).getTime()) / 1000,
           ),
-        1000,
-      ) as unknown as number;
-    } else {
-      clearInterval(timerRef.current);
-      setElapsedSecs(0);
-    }
-    return () => clearInterval(timerRef.current);
+        }),
+      1000,
+    );
+    return () => clearInterval(timer);
   }, [trackingSession]);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
-  return elapsedSecs;
+  return trackingSession && tick.key === trackingSession ? tick.secs : 0;
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Modal } from '../ui/Modal';
 import { FormField } from '../ui/EmptyState';
 import type { User, Team } from '../../types';
@@ -18,10 +18,10 @@ export function TeamEditModal({ team, users, onClose, onSave }: Props) {
     managerIds: [] as string[],
   });
 
-  // フォームをモーダル対象(team)の変化に合わせて同期する意図的なパターン。
-  // setForm は team が存在するときのみ呼び、cascading renderの実害はない。
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
+  // フォームをモーダル対象(team)の変化に合わせて同期する（render 中の state 調整パターン）。
+  const [syncedTeam, setSyncedTeam] = useState(team);
+  if (team !== syncedTeam) {
+    setSyncedTeam(team);
     if (team) {
       setForm({
         name: team.name,
@@ -30,8 +30,7 @@ export function TeamEditModal({ team, users, onClose, onSave }: Props) {
         managerIds: [...team.managerIds],
       });
     }
-  }, [team]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+  }
 
   const toggleMember = (userId: string) => {
     setForm(f => {

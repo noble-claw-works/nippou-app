@@ -87,6 +87,7 @@ export function useHouseholdDetail({
     [opportunities, customerId, customer],
   );
 
+  // 理由: getPoliciesByHousehold は store 関数。policies 購読を再計算トリガにするため意図的に依存へ含め、関数自体は含めない
   /* eslint-disable react-hooks/exhaustive-deps */
   const householdPolicies = useMemo(
     () => (customerId ? getPoliciesByHousehold(customerId) : []),

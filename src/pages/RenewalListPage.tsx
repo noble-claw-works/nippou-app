@@ -88,6 +88,7 @@ export function RenewalListPage() {
   // ロール別フィルタ・maturityDate 昇順
   const cases = useMemo(
     () => getRenewalCases({ role: currentRole, userId: currentUserId }),
+    // 理由: getRenewalCases は store 関数。renewalCases 購読を再計算トリガにするため依存に意図的に含め、関数自体は含めない
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [renewalCases, currentRole, currentUserId],
   );

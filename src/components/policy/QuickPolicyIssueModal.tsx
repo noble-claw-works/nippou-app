@@ -38,7 +38,7 @@ export function QuickPolicyIssueModal({ opportunity, onClose, onIssued }: Props)
   // ── §T4-06 Before/After（確定/見込 二本立て）──
   const beforePolicies = useMemo(
     () => getPoliciesByHousehold(opportunity.householdId),
-    // allPolicies 依存で再計算
+    // allPolicies 依存で再計算（getPoliciesByHousehold は store 関数で参照が安定せず、policies 購読を再計算トリガにするため意図的に追加）
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [opportunity.householdId, allPolicies],
   );

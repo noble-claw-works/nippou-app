@@ -71,6 +71,7 @@ export function LoginPage() {
       const from = (location.state as { from?: string } | null)?.from ?? '/today';
       navigate(from, { replace: true });
     }
+    // 理由: マウント時 1 回だけ判定する意図（依存を入れると login 直後の二重 navigate になる）
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -18,5 +18,12 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      'max-lines': ['warn', { max: 400, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    files: ['src/__tests__/**', '**/*.test.{ts,tsx}', 'e2e/**'],
+    rules: { 'max-lines': 'off' },
   },
 ])

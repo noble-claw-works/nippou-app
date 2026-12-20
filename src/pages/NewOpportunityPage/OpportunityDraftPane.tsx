@@ -39,6 +39,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
     if (draft.channelTouched) return;
     const next = applyHouseholdChannelDefault(draft, householdChannelId);
     if (next !== draft) onChange({ channelId: next.channelId });
+    // 理由: draft/onChange を依存に入れると自分の onChange で再実行され、手動変更値を上書きし得るため、トリガ値のみ指定
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [householdId, householdChannelId, draft.channelTouched]);
 
@@ -46,6 +47,7 @@ export function OpportunityDraftPane({ householdId, draft, onChange, error }: Pr
   useEffect(() => {
     const next = applyAutoTitle(draft, household?.name);
     if (next !== draft) onChange({ title: next.title });
+    // 理由: 同上（世帯名・カテゴリ・手入力フラグ変化時のみ自動入力。draft/onChange は意図的に除外）
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [household?.name, draft.categories, draft.titleTouched]);
 

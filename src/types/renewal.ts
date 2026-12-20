@@ -2,12 +2,7 @@
 // renewal.ts — 更新案件 (RenewalCase) 型
 // 損害保険の契約更新対応ワークリスト。SPEC-RENEWAL-LIST.md 準拠。
 // =====================================================
-import type { ProductCategory } from "./opportunity";
 import type { Task } from "./task";
-
-// ProductCategory の import は型整合性チェック目的（将来のマッピング関数用）
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-type _ProductCategoryRef = ProductCategory;
 
 /** 更新対応の進捗ステータス */
 export type RenewalStatus =
