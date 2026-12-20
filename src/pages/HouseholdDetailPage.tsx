@@ -12,7 +12,11 @@ import { PersonEditModal } from "../components/household/PersonEditModal";
 import { PolicyEditModal } from "../components/policy/PolicyEditModal";
 import type { Policy } from "../types";
 import { CustomerEditForm } from "./HouseholdDetailPage/CustomerEditForm";
-import { HouseholdTimelineBody } from "./HouseholdDetailPage/HouseholdTimelineBody";
+import {
+  HouseholdTimelineMobile,
+  HouseholdTimelineAside,
+} from "./HouseholdDetailPage/HouseholdTimelinePanels";
+import { HouseholdTaskAside } from "./HouseholdDetailPage/HouseholdTaskAside";
 import { HouseholdInfoCard } from "./HouseholdDetailPage/HouseholdInfoCard";
 import { PersonsSection } from "./HouseholdDetailPage/PersonsSection";
 import { OpportunitiesSection } from "./HouseholdDetailPage/OpportunitiesSection";
@@ -188,134 +192,35 @@ export function HouseholdDetailPage() {
             />
           </div>
 
-          {/* モバイル: タイムライン (lg未満) */}
-          <section
-            id="history-mobile"
-            className="bg-white rounded-xl border border-gray-200 p-4 lg:hidden"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-gray-700">
-                📅 対応履歴 (
-                {historyEntries.length + householdInteractions.length}件)
-              </h2>
-              {historyEntries.length + householdInteractions.length > 0 && (
-                <span className="text-xs text-gray-400">新しい順</span>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowAddInteraction(true)}
-              className="w-full mb-3 flex items-center justify-center gap-1.5 text-xs text-blue-600 border border-blue-300 border-dashed rounded-lg py-2 hover:bg-blue-50 transition-colors"
-            >
-              <span className="text-base leading-none">＋</span> 対応記録を追加
-            </button>
-            <HouseholdTimelineBody
-              historyEntries={historyEntries}
-              interactions={householdInteractions}
-              users={users}
-              onNavigate={(date) => navigate(`/reports/${date}`)}
-            />
-          </section>
+          <HouseholdTimelineMobile
+            historyEntries={historyEntries}
+            householdInteractions={householdInteractions}
+            users={users}
+            onNavigate={(date) => navigate(`/reports/${date}`)}
+            onAddInteraction={() => setShowAddInteraction(true)}
+          />
         </div>
       </div>
 
       {/* ─── 中間カラム: タスク (lg以上) ─── */}
-      <aside className="hidden lg:flex lg:flex-col w-72 shrink-0 border-l border-gray-200 bg-white overflow-y-auto min-h-0">
-        <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3">
-          <h2 className="text-sm font-semibold text-gray-700">
-            ☑️ タスク ({(customer.tasks ?? []).filter((t) => t.done).length}/{(customer.tasks ?? []).length})
-          </h2>
-        </div>
-        <div className="flex-1 px-4 py-3">
-          {/* ⑤ 世帯タスク＋商談タスクを同列に表示 */}
-          <HouseholdTaskSection
-            customer={customer}
-            users={users}
-            onAddTask={addHouseholdTask}
-            onUpdateTask={updateHouseholdTask}
-            onRemoveTask={removeHouseholdTask}
-            onToggleDone={toggleHouseholdTaskDone}
-          />
-          {/* ⑤ 商談タスクセクション（商談があってタスクがある場合のみ表示） */}
-          {householdOpportunities.some(
-            (o) => (o.tasks ?? []).length > 0,
-          ) && (
-            <div className="mt-4 pt-4 border-t border-gray-100">
-              <div className="text-xs font-semibold text-gray-500 mb-2">
-                📋 商談タスク
-              </div>
-              {householdOpportunities
-                .filter((o) => (o.tasks ?? []).length > 0)
-                .map((o) => (
-                  <div key={o.id} className="mb-3">
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/opportunities/${o.id}`)}
-                      className="text-[11px] font-medium text-blue-500 hover:text-blue-700 mb-1 truncate w-full text-left cursor-pointer"
-                    >
-                      {o.title} →
-                    </button>
-                    {(o.tasks ?? []).map((t) => (
-                      <div
-                        key={t.id}
-                        onClick={() => navigate(`/opportunities/${o.id}`)}
-                        className="flex items-center gap-1.5 text-xs py-1 pl-2 border-l-2 border-gray-100 cursor-pointer hover:bg-gray-50 rounded-r"
-                      >
-                        <span
-                          className={`flex-1 truncate ${
-                            t.done
-                              ? "line-through text-gray-300"
-                              : "text-gray-700"
-                          }`}
-                        >
-                          {t.title}
-                        </span>
-                        {t.dueDate && (
-                          <span className="text-gray-400 whitespace-nowrap">
-                            {t.dueDate}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ))}
-            </div>
-          )}
-        </div>
-      </aside>
+      <HouseholdTaskAside
+        customer={customer}
+        users={users}
+        householdOpportunities={householdOpportunities}
+        onAddTask={addHouseholdTask}
+        onUpdateTask={updateHouseholdTask}
+        onRemoveTask={removeHouseholdTask}
+        onToggleDone={toggleHouseholdTaskDone}
+      />
 
       {/* ─── 右カラム: タイムライン (lg以上) ─── */}
-      <aside
-        id="history"
-        className="hidden lg:flex lg:flex-col w-80 shrink-0 border-l border-gray-200 bg-white overflow-y-auto min-h-0"
-      >
-        <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-semibold text-gray-700">
-              📅 対応履歴 (
-              {historyEntries.length + householdInteractions.length}件)
-            </h2>
-            {historyEntries.length + householdInteractions.length > 0 && (
-              <span className="text-xs text-gray-400">新しい順</span>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowAddInteraction(true)}
-            className="w-full flex items-center justify-center gap-1.5 text-xs text-blue-600 border border-blue-300 border-dashed rounded-lg py-1.5 hover:bg-blue-50 transition-colors"
-          >
-            <span className="text-base leading-none">＋</span> 対応記録を追加
-          </button>
-        </div>
-        <div className="flex-1 px-4 py-3">
-          <HouseholdTimelineBody
-            historyEntries={historyEntries}
-            interactions={householdInteractions}
-            users={users}
-            onNavigate={(date) => navigate(`/reports/${date}`)}
-          />
-        </div>
-      </aside>
+      <HouseholdTimelineAside
+        historyEntries={historyEntries}
+        householdInteractions={householdInteractions}
+        users={users}
+        onNavigate={(date) => navigate(`/reports/${date}`)}
+        onAddInteraction={() => setShowAddInteraction(true)}
+      />
 
       {/* ── Modals / Dialogs ── */}
       {/* 対応記録追加（ポップアップ）— 入力欄を広くとるためモーダル化 */}

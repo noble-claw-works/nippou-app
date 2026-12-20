@@ -3,31 +3,28 @@
 // ④ 概要/提案商品を統合: タブは「概要」のみ（提案商品を概要タブ内に移動）、タスクタブ廃止
 import { useState } from "react";
 import { issuedPoliciesTabLabel } from "./OpportunityDetailPage/constants";
-import { useParams, useNavigate, useLocation, useSearchParams, Link } from "react-router-dom";
-import { ChevronLeft, PencilLine, Trash2 } from "lucide-react";
+import { useParams, useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
 import { useAppStore } from "../store";
-import type { ProposalProduct, Task } from "../types";
-import { StageBadge } from "../components/opportunity/StageBadge";
-import { currentStage } from "../utils/currentStage";
-import { StageDatesPanel } from "../components/opportunity/StageDatesPanel";
-import { StageSelector } from "../components/opportunity/StageSelector";
+import type { ProposalProduct } from "../types";
 import { ProposalProductEditModal } from "../components/opportunity/ProposalProductEditModal";
 import { QuickPolicyIssueModal } from "../components/policy/QuickPolicyIssueModal";
 import { OverviewTab } from "./OpportunityDetailPage/OverviewTab";
 import { ProductsTab } from "./OpportunityDetailPage/ProductsTab";
 import { isProductLocked } from "../utils/productLock";
-import { TasksTab } from "./OpportunityDetailPage/TasksTab";
 import { ProposalsTab } from "./OpportunityDetailPage/ProposalsTab";
 import { IssuedPoliciesTab } from "./OpportunityDetailPage/IssuedPoliciesTab";
-import { ActivityTimeline } from "./OpportunityDetailPage/ActivityTimeline";
 import { OpportunityReportModal } from "../components/opportunityReport/OpportunityReportModal";
 import { collectOpportunityActivities } from "../utils/opportunityActivities";
+import { OpportunityHeaderCard } from "./OpportunityDetailPage/OpportunityHeaderCard";
 import {
-  canQuickIssue,
-  showQuickIssue as isQuickIssueStage,
-  QUICK_ISSUE_NO_PRODUCT_HINT,
-} from "./OpportunityDetailPage/canQuickIssue";
-import { isNextActionOverdue, OVERDUE_CLASS } from "../utils/nextActionOverdue";
+  OpportunityTasksMobile,
+  OpportunityTasksAside,
+} from "./OpportunityDetailPage/OpportunityTasksPanel";
+import {
+  OpportunityActivityMobile,
+  OpportunityActivityAside,
+} from "./OpportunityDetailPage/OpportunityActivityPanels";
 
 // ④: タスクタブを外したタブ定義
 type Tab = "overview" | "proposals" | "issued_policies";
@@ -171,8 +168,7 @@ export function OpportunityDetailPage() {
     setFieldDraft({});
   };
 
-  const oppTasks = opp.tasks ?? [];
-  const doneTaskCount = oppTasks.filter((t) => t.done).length;
+
   const proposals = opp.proposals ?? [];
 
   // ④: タブ定義（タスク・提案商品タブを除外）
@@ -190,6 +186,16 @@ export function OpportunityDetailPage() {
   });
   const activeTab: Tab = TABS.some((t) => t.key === tab) ? tab : "overview";
 
+  const tasksPanelProps = {
+    opp,
+    users,
+    opportunityId: id!,
+    onToggleTask: toggleOppTaskDone,
+    onAddTask: addOppTask,
+    onUpdateTask: updateOppTask,
+    onRemoveTask: removeOppTask,
+  };
+
   return (
     <div className="flex h-full min-h-0">
       {/* ─── 左カラム: 本文 ─── */}
@@ -203,86 +209,16 @@ export function OpportunityDetailPage() {
           </button>
 
           {/* Header */}
-          <div className="bg-white rounded-xl border border-gray-200 p-5 mb-4">
-            <div className="flex items-start justify-between gap-4 flex-wrap">
-              <div>
-                <h1 className="text-xl font-bold text-gray-900">{opp.title}</h1>
-                <div className="mt-1 flex items-center gap-2 flex-wrap text-sm text-gray-500">
-                  <Link
-                    to={`/households/${opp.householdId}`}
-                    className="text-blue-600 hover:underline font-medium"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {household?.name ?? '（世帯情報なし）'}
-                  </Link>
-                  <span>・</span>
-                  <span>担当: {owner?.name ?? opp.ownerId}</span>
-                  {opp.totalMonthlyPremium && (
-                    <>
-                      <span>・</span>
-                      <span className="font-medium text-gray-700">
-                        ¥{opp.totalMonthlyPremium.toLocaleString()}/月
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-              <button
-                onClick={handleDelete}
-                className="p-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="mt-4 flex items-center gap-3 flex-wrap">
-              <StageBadge stage={currentStage(opp)} size="lg" />
-              <button
-                onClick={() => setEditingStage((v) => !v)}
-                className="text-sm text-blue-600 hover:underline"
-              >
-                {editingStage ? "キャンセル" : "ステージを変更"}
-              </button>
-              {isQuickIssueStage(opp) && (
-                <span className="flex items-center gap-2">
-                  <button
-                    onClick={() => setShowQuickIssue(true)}
-                    disabled={!canQuickIssue(opp)}
-                    title={
-                      canQuickIssue(opp) ? undefined : QUICK_ISSUE_NO_PRODUCT_HINT
-                    }
-                    className="flex items-center gap-1 px-3 py-1.5 text-xs bg-green-600 text-white rounded-lg cursor-pointer hover:bg-green-700 disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed"
-                  >
-                    🎉 契約発行（受注）
-                  </button>
-                  {!canQuickIssue(opp) && (
-                    <span className="text-xs text-gray-600">
-                      {QUICK_ISSUE_NO_PRODUCT_HINT}
-                    </span>
-                  )}
-                </span>
-              )}
-              {opp.nextAction && (
-                <span
-                  className={`text-sm ${isNextActionOverdue(opp.nextActionDate) ? OVERDUE_CLASS : "text-gray-500"}`}
-                  data-overdue={
-                    isNextActionOverdue(opp.nextActionDate) || undefined
-                  }
-                >
-                  次: {opp.nextAction}
-                  {opp.nextActionDate && ` (${opp.nextActionDate})`}
-                </span>
-              )}
-            </div>
-            <StageDatesPanel opp={opp} />
-            {editingStage && (
-              <div className="mt-3">
-                <StageSelector
-                  opportunity={opp}
-                  onClose={() => setEditingStage(false)}
-                />
-              </div>
-            )}
-          </div>
+          <OpportunityHeaderCard
+            opp={opp}
+            household={household}
+            owner={owner}
+            editingStage={editingStage}
+            onToggleEditingStage={() => setEditingStage((v) => !v)}
+            onCloseStageSelector={() => setEditingStage(false)}
+            onShowQuickIssue={() => setShowQuickIssue(true)}
+            onDelete={handleDelete}
+          />
 
           {/* ④: タブ（タスク・提案商品を除外した縮小版） */}
           <div className="border-b border-gray-200 mb-4">
@@ -369,101 +305,25 @@ export function OpportunityDetailPage() {
             />
           )}
 
-          {/* モバイル: タスク (lg未満) */}
-          <div className="mt-4 lg:hidden">
-            <TasksTab
-              opp={opp}
-              users={users}
-              onToggle={(taskId, done) => toggleOppTaskDone(id!, taskId, done)}
-              onAdd={(task) =>
-                addOppTask(
-                  id!,
-                  task as Omit<Task, "id" | "createdAt" | "updatedAt">,
-                )
-              }
-              onUpdate={(taskId, patch) => updateOppTask(id!, taskId, patch)}
-              onRemove={(taskId) => removeOppTask(id!, taskId)}
-            />
-          </div>
+          <OpportunityTasksMobile {...tasksPanelProps} />
 
-          {/* モバイル: 活動履歴 (lg未満)。W6: 記録ボタンを出すため 0 件でも表示 */}
-          <div className="bg-white rounded-xl border border-gray-200 p-4 mt-4 lg:hidden">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-gray-700">
-                📅 活動履歴 ({relatedBlocks.length}件)
-              </h2>
-              <Link
-                to={`/opportunities/${opp.id}/report`}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                  e.preventDefault();
-                  openRecord("new");
-                }}
-                data-record-activity-trigger
-                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
-                data-testid="record-activity-button-mobile"
-              >
-                <PencilLine className="h-4 w-4" aria-hidden="true" />
-                活動を記録
-              </Link>
-            </div>
-            <ActivityTimeline blocks={relatedBlocks} opportunityId={opp.id} onEditReport={openRecord} mobile />
-          </div>
+          <OpportunityActivityMobile
+            opportunityId={opp.id}
+            blocks={relatedBlocks}
+            openRecord={openRecord}
+          />
         </div>
       </div>
 
       {/* ─── ① 中央カラム: タスク (lg以上) ─── */}
-      <aside className="hidden lg:flex lg:flex-col w-72 shrink-0 border-l border-gray-200 bg-white overflow-y-auto min-h-0">
-        <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3">
-          <h2 className="text-sm font-semibold text-gray-700">
-            ☑️ タスク ({doneTaskCount}/{oppTasks.length})
-          </h2>
-        </div>
-        <div className="flex-1 px-4 py-3">
-          <TasksTab
-            opp={opp}
-            users={users}
-            onToggle={(taskId, done) => toggleOppTaskDone(id!, taskId, done)}
-            onAdd={(task) =>
-              addOppTask(
-                id!,
-                task as Omit<Task, "id" | "createdAt" | "updatedAt">,
-              )
-            }
-            onUpdate={(taskId, patch) => updateOppTask(id!, taskId, patch)}
-            onRemove={(taskId) => removeOppTask(id!, taskId)}
-          />
-        </div>
-      </aside>
+      <OpportunityTasksAside {...tasksPanelProps} />
 
       {/* ─── ① 右カラム: 活動履歴 (lg以上) ─── */}
-      <aside className="hidden lg:flex lg:flex-col w-80 shrink-0 border-l border-gray-200 bg-white overflow-y-auto min-h-0">
-        <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-4 py-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-gray-700">
-            📅 活動履歴 ({relatedBlocks.length}件)
-            {relatedBlocks.length > 0 && (
-              <span className="ml-1 text-xs font-normal text-gray-400">新しい順</span>
-            )}
-          </h2>
-          <Link
-            to={`/opportunities/${opp.id}/report`}
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-              e.preventDefault();
-              openRecord("new");
-            }}
-            data-record-activity-trigger
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700"
-            data-testid="record-activity-button"
-          >
-            <PencilLine className="h-4 w-4" aria-hidden="true" />
-            活動を記録
-          </Link>
-        </div>
-        <div className="flex-1 px-4 py-3">
-          <ActivityTimeline blocks={relatedBlocks} opportunityId={opp.id} onEditReport={openRecord} />
-        </div>
-      </aside>
+      <OpportunityActivityAside
+        opportunityId={opp.id}
+        blocks={relatedBlocks}
+        openRecord={openRecord}
+      />
       {recordParam && (
         <OpportunityReportModal
           key={recordParam}
@@ -475,3 +335,4 @@ export function OpportunityDetailPage() {
     </div>
   );
 }
+
