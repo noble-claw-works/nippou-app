@@ -49,7 +49,7 @@ export function RenewalDetailHeader({
   daysProcToMaturity,
 }: RenewalDetailHeaderProps) {
   return (
-    <div className="bg-white border-b border-gray-200 px-6 py-4">
+    <div className="bg-white border-b border-gray-200 px-6 py-4 min-w-0">
       <div className="flex items-start gap-3">
         <button
           onClick={onBack}
@@ -198,12 +198,12 @@ export function RenewalDetailHeader({
       </div>
 
       {/* タブバー */}
-      <nav className="flex gap-1 mt-3 -mb-px">
+      <nav className="flex gap-1 mt-3 -mb-px min-w-0 overflow-x-auto" data-testid="renewal-tab-bar">
         {TAB_ITEMS.map((item) => (
           <button
             key={item.key}
             onClick={() => onTabChange(item.key)}
-            className={`flex items-center gap-1.5 px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+            className={`flex items-center gap-1.5 px-4 py-2 whitespace-nowrap shrink-0 text-sm font-medium border-b-2 transition-colors ${
               tab === item.key
                 ? "border-blue-600 text-blue-700"
                 : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
