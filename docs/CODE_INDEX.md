@@ -437,3 +437,6 @@
 - `src/utils/productLock.ts` — isProductLocked（W10e: 成立・resultPolicyId ありの提案商品は削除不可）
 - テスト: `src/__tests__/w7OpportunityCreate.test.ts`, `src/__tests__/w8_activityRecordModal.test.tsx`, `src/__tests__/w9_activityTimeField.test.tsx`, `src/utils/proposalPartyName.test.ts`（W10 専用の UI テストは未整備）
 
+
+- 2026-12-21 store 分割: `src/store/_slices/opportunityHelpers.ts` / `opportunityReflection.ts`（`planOpportunityReflection`）は opportunitySlice から、`renewalHelpers.ts` は renewalSlice から分割（上記の行数は分割前）。pages/today の分割先は `docs/COMPONENT_GUIDE.md`「400 行分割の構成」参照。
+

@@ -381,3 +381,12 @@ createHouseholdWithHead(
 - `src/pages/NewOpportunityPage/newOpportunityDraft.ts` の `autoTitle()`: 案件名の自動生成（W7）。
 一覧は `COMPONENT_GUIDE_phase2-opportunity.md` の「新規案件作成の3ペイン化ノート」を参照。
 
+
+## store 分割の純関数・ヘルパー（2026-12-21・3924d16）
+
+- `src/store/_slices/opportunityHelpers.ts`: opportunitySlice から切り出した補助関数。
+- `src/store/_slices/opportunityReflection.ts`: `planOpportunityReflection`（純関数。日報→案件反映の計画を返す。副作用は slice 側）。
+- `src/store/_slices/renewalHelpers.ts`: renewalSlice から切り出した補助関数。
+- slice 本体（`opportunitySlice.ts` / `renewalSlice.ts`）は 400 行未満。公開 API・振る舞いは不変。
+- lint: `max-lines` 400（warn・空行コメント除外・テスト/e2e 対象外）。eslint-disable は 8 か所解消、7 か所は理由コメント付きで残置（各ファイルのコメント参照）。
+

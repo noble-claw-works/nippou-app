@@ -129,3 +129,18 @@ e2e テスト: `e2e/buga-layout.spec.ts` で予定/実績横並び確認テス�
 
 ---
 
+
+## 400 行分割の構成（2026-12-21・振る舞い不変）
+
+3924d16 / 28c4ef0 / a8b64c1 で 400 行超のファイルを部品・フック・純関数に分割。lint の `max-lines` 400（warn）で再発検出（1124404）。
+
+| 親 | 分割先 |
+|---|---|
+| `pages/RenewalDetailPage.tsx` | `RenewalDetailPage/` の `RenewalDetailHeader` / `useRenewalCarousel` / `renewalTabs`、`ConsultTab` → `ConsultParts` |
+| `pages/MemberDetailPage.tsx` | `MemberDetailPage/` の `memberData` / `MemberTaskPanels` / `MemberActivityPanels` |
+| `pages/HouseholdsPage/HouseholdListFull.tsx` | `HouseholdTable` / `HouseholdCards` / `householdListShared` |
+| `pages/OpportunityDetailPage.tsx` | `OpportunityHeaderCard` / `OpportunityTasksPanel` / `OpportunityActivityPanels` |
+| `pages/HouseholdDetailPage.tsx` | `HouseholdDetailPage/` の `HouseholdTimelinePanels` / `HouseholdTaskAside` |
+| `components/today/BlockModal.tsx` | `BlockModalMilestoneChecks` / `BlockModalVisitResult` |
+| `components/today/TimelinePanel.tsx` | `TimelineParts`（TimeGrid / DragGhost / MobileHourRail / DesktopHourRail。C-4 レーン維持） |
+
