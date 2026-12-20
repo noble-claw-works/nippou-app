@@ -14,6 +14,7 @@ import {
 } from 'recharts';
 import type { OwnerRankRow } from '../../types';
 import { formatMillionYen, formatPercent } from '../../lib/format';
+import { RANKING_AXIS_DOMAIN, formatRankingTick } from './rankingAxis';
 
 // ----------------------------------------
 // 型
@@ -100,8 +101,9 @@ export function RankingBar({ data, height }: RankingBarProps) {
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
           <XAxis
             type="number"
-            domain={[0, 'auto']}
-            tickFormatter={v => `${v.toFixed(0)}%`}
+            domain={RANKING_AXIS_DOMAIN}
+            allowDecimals={false}
+            tickFormatter={formatRankingTick}
             tick={{ fontSize: 11, fill: '#9ca3af' }}
             tickLine={false}
             axisLine={{ stroke: '#e5e7eb' }}
