@@ -2,14 +2,16 @@ import { BLOCK_COLORS, BLOCK_EMOJIS, BLOCK_LABELS } from "../../../utils";
 import { HOUR_PX, minuteToY, visualRange } from "../../timeline/DragAndChip";
 import type { TimeBlock } from "../../../types";
 import { timeToMin } from "./helpers";
+import { laneStyle, type LaneInfo } from "../../../utils/blockLanes";
 
 interface BlockBarProps {
   block: TimeBlock;
   customerName?: string;
   onSelect: (block: TimeBlock) => void;
+  lane?: LaneInfo;
 }
 
-export function BlockBar({ block, customerName, onSelect }: BlockBarProps) {
+export function BlockBar({ block, customerName, onSelect, lane }: BlockBarProps) {
   const { start: startMin, end: endMin } = visualRange(
     timeToMin(block.startTime),
     timeToMin(block.endTime),
@@ -26,8 +28,7 @@ export function BlockBar({ block, customerName, onSelect }: BlockBarProps) {
       style={{
         top: `${top}px`,
         height: `${height}px`,
-        left: "4px",
-        right: "4px",
+        ...laneStyle(lane),
       }}
       className={`absolute rounded-lg border ${color} px-2 py-1 overflow-hidden shadow-sm text-left cursor-pointer hover:ring-2 hover:ring-blue-400 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-blue-500`}
       onClick={() => onSelect(block)}

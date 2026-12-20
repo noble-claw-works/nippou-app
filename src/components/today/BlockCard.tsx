@@ -1,4 +1,5 @@
 import { BLOCK_COLORS, BLOCK_EMOJIS, BLOCK_LABELS, minutesToTime } from '../../utils';
+import { laneStyle, type LaneInfo } from '../../utils/blockLanes';
 import type { TimeBlock } from '../../types';
 import { HOUR_PX, minuteToY, visualRange } from '../timeline/DragAndChip';
 
@@ -16,13 +17,15 @@ export interface BlockCardProps {
   onDragStart?: (e: React.MouseEvent, mode: 'move' | 'resizeTop' | 'resizeBottom') => void;
   onClick: (e: React.MouseEvent) => void;
   onActualize: (e: React.MouseEvent) => void;
+  /** 見かけの範囲が重なる時の横並び情報 */
+  lane?: LaneInfo;
 }
 
 // ─── BlockCard Component ──────────────────────────────────────────────────────
 export function BlockCard({
   block, isDragging, startMin, endMin,
   col, showActualizeBtn,
-  onDragStart, onClick, onActualize,
+  onDragStart, onClick, onActualize, lane,
 }: BlockCardProps) {
   // 表示枠外の時刻は枠の端に寄せて描く(朱雀 r12k2 S2)。ドラッグ計算は元の値のまま。
   const vr = visualRange(startMin, endMin);
@@ -37,7 +40,7 @@ export function BlockCard({
       data-block="true"
       style={{
         top: `${top}px`, height: `${height}px`,
-        left: '4px', right: '4px',
+        ...laneStyle(lane),
         cursor: isDragging ? 'grabbing' : onDragStart ? 'grab' : 'default',
         opacity: isDragging ? 0.85 : 1,
         zIndex: isDragging ? 20 : 10,

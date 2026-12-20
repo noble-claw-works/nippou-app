@@ -1,3 +1,4 @@
+import { assignBlockLanes } from "../../../utils/blockLanes";
 import { buildTimelineWithGaps, formatGapDuration } from "../../../utils";
 import { DAY_END, minuteToY } from "../../timeline/DragAndChip";
 import type { Customer, TimeBlock } from "../../../types";
@@ -22,6 +23,7 @@ export function SingleColumnTimeline({
     variant === "planned" ? b.isPlanned : b.isActual,
   );
   const items = buildTimelineWithGaps(filtered);
+  const lanes = assignBlockLanes(filtered);
   const totalHeight = minuteToY(DAY_END) + 16;
   const totalGap = items.reduce(
     (s, i) => s + (i.kind === "gap" ? i.durationMin : 0),
@@ -71,6 +73,7 @@ export function SingleColumnTimeline({
                   : undefined
               }
               onSelect={onSelectBlock}
+            lane={lanes.get(item.block.id)}
             />
           );
         })}

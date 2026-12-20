@@ -18,6 +18,7 @@ import {
 import type { DragState, UseDragAndChipResult } from "../timeline/DragAndChip";
 import type { BlockDragState } from "../timeline/useBlockDrag";
 import { BlockCard } from "./BlockCard";
+import { assignBlockLanes } from "../../utils/blockLanes";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 export interface TimelinePanelProps {
@@ -217,7 +218,9 @@ export function TimelinePanel({
           onTouchStart={actualDisabled ? undefined : dnC.onTimelineTouchStart}
         >
           <TimeGrid />
-          {blocks.map((block) => {
+          {(() => {
+            const lanes = assignBlockLanes(blocks);
+            return blocks.map((block) => {
             const isDragging = blockDragState?.blockId === block.id;
             const startMin = isDragging
               ? blockDragState!.startMin
@@ -233,6 +236,7 @@ export function TimelinePanel({
               <BlockCard
                 key={block.id}
                 block={block}
+                lane={lanes.get(block.id)}
                 isDragging={isDragging}
                 startMin={startMin}
                 endMin={endMin}
@@ -256,7 +260,8 @@ export function TimelinePanel({
                 onActualize={() => onActualize(block)}
               />
             );
-          })}
+            });
+          })()}
           {dnC.dragState?.active && (
             <DragGhost dragState={dnC.dragState} col={col} />
           )}

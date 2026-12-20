@@ -1,3 +1,4 @@
+import { assignBlockLanes } from "../../../utils/blockLanes";
 import { buildTimelineWithGaps } from "../../../utils";
 import { DAY_END, minuteToY } from "../../timeline/DragAndChip";
 import type { Customer, TimeBlock } from "../../../types";
@@ -22,6 +23,7 @@ export function ReadOnlyTimelineColumn({
     kind === "planned" ? b.isPlanned : b.isActual,
   );
   const items = buildTimelineWithGaps(filtered);
+  const lanes = assignBlockLanes(filtered);
   const totalHeight = minuteToY(DAY_END) + 16;
 
   const bgClass = kind === "planned" ? "bg-indigo-50/20" : "bg-emerald-50/20";
@@ -68,6 +70,7 @@ export function ReadOnlyTimelineColumn({
                 : undefined
             }
             onSelect={onSelectBlock}
+            lane={lanes.get(item.block.id)}
           />
         );
       })}
