@@ -4,6 +4,7 @@ import type { Opportunity, Policy, User } from "../../types";
 import { tabOf, TAB_META, effectiveExpectedCloseDate } from "../../utils/opportunityStage";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { TaskListPreview } from "./TaskListPreview";
+import { CardProductList } from "./CardProductList";
 import { opportunityContractorId, opportunityPartySummaryWithPolicies } from "../../utils/opportunityContractor";
 import {
   isNextActionOverdue,
@@ -153,6 +154,9 @@ export function OpportunityCard({
           {/* 契約者・被保険者（全員を折り返し表示） */}
           <PeopleChips label="契約者" names={contractorNames} testId="opp-card-contractor" />
           <PeopleChips label="被保険者" names={party.insuredNames} testId="opp-card-insured" />
+          {(opp.proposalProducts ?? []).length > 0 ? (
+            <CardProductList opp={opp} users={users} onNavigate={onNavigate} onToggleTask={onToggleTask} />
+          ) : (
           <div className="col-span-2 flex items-start gap-1 min-w-0" data-testid="opp-card-product">
             <span className="text-gray-400 shrink-0">商品:</span>
             {party.productNames.length === 0 ? (
@@ -167,6 +171,7 @@ export function OpportunityCard({
               </ul>
             )}
           </div>
+          )}
           {/* 期日 */}
           <div className="flex items-center gap-1 truncate">
             <span className="text-gray-400 shrink-0">期日:</span>

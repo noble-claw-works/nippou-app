@@ -179,15 +179,6 @@ export function TeamDashboardPage() {
           period={selectedPeriod}
         />
 
-        {/* メンバーランキング */}
-        <MemberRankingTable
-          members={teamMembers}
-          policies={policies}
-          salesTargets={salesTargets}
-          periodType={periodType}
-          period={selectedPeriod}
-        />
-
       </div>
 
       {/* 目標設定モーダル */}
@@ -201,6 +192,17 @@ export function TeamDashboardPage() {
           onClose={() => setShowEditModal(false)}
         />
       )}
+
+      {/* メンバー別 目標進捗: 人数が増えると縦に伸びるため最下段に置く */}
+      <div className="mt-3" data-testid="team-member-table-section">
+        <MemberRankingTable
+          members={teamMembers}
+          policies={policies}
+          salesTargets={salesTargets}
+          periodType={periodType}
+          period={selectedPeriod}
+        />
+      </div>
     </div>
   );
 }

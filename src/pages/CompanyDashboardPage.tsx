@@ -2,10 +2,13 @@
 // CompanyDashboardPage — 全社ダッシュボード（ダッシュボード「全社」タブ）
 // 期間切替（月次/四半期/年間）で手数料カードと目標達成ペースの集計単位を切り替える
 // =====================================================
+import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppStore } from '../store';
 import { TeamProgressTable } from '../components/sales/TeamProgressTable';
 import { PeriodSwitcher } from '../components/sales/PeriodSwitcher';
+import { PeriodAchievementStrip } from '../components/sales/PeriodAchievementStrip';
+import { sumTeamMonthlyTargets } from '../features/dashboard/stripCards';
 import { fiscalPeriodsOfYear, type PeriodType } from '../utils/salesPeriod';
 import { RankSalesStackedBar } from '../features/dashboard/RankSalesStackedBar';
 import { SalesActivityKpis } from "../features/dashboard/SalesActivityKpis";
@@ -27,6 +30,9 @@ function companyPeriod(year: number, pt: PeriodType, rawPeriod: string | null): 
 
 export function CompanyDashboardPage() {
   const teams = useAppStore(s => s.teams);
+  const users = useAppStore(s => s.users);
+  const policies = useAppStore(s => s.policies);
+  const salesTargets = useAppStore(s => s.salesTargets);
   const [searchParams, setSearchParams] = useSearchParams();
   const year = Number(searchParams.get('year') ?? new Date().getFullYear());
   const pt = ((searchParams.get('pt') as PeriodType) ?? 'monthly');
@@ -41,6 +47,12 @@ export function CompanyDashboardPage() {
       return n;
     });
   const monthOptions = fiscalPeriodsOfYear(year, pt);
+  // 全社 = 全チームのメンバー合計（目標も各チーム月次目標の合計）
+  const ownerIds = useMemo(() => {
+    const ids = new Set(teams.flatMap(t => t.memberIds));
+    return users.filter(u => ids.has(u.id) && (u.role === 'general' || u.role === 'manager')).map(u => u.id);
+  }, [teams, users]);
+  const monthTarget = useMemo(() => sumTeamMonthlyTargets(salesTargets, teams.map(t => t.id)), [salesTargets, teams]);
 
   return (
     <div className="w-full px-4 py-4">
@@ -69,6 +81,9 @@ export function CompanyDashboardPage() {
       <div className="mt-4"><SalesActivityKpis scope="company" periodType={pt} period={period} /></div>
       <SalesPaceChart scope="company" periodType={pt} period={period} />
       <RankSalesStackedBar scope="company" periodType={pt} period={period} />
+      <div className="mb-4" data-testid="company-achievement-strip">
+        <PeriodAchievementStrip policies={policies} ownerIds={ownerIds} monthTarget={monthTarget} year={year} periodType={pt} period={period} testId="company-strip" />
+      </div>
       {/* チーム数が増えると縦に伸びるため最下段に置く */}
       <TeamProgressTable teams={teams} periodType={pt} period={period} />
     </div>

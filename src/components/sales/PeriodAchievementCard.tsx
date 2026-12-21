@@ -11,7 +11,11 @@ interface Props {
   period: string;
   periodType: PeriodType;
   achievement: Achievement;
-  target: SalesTarget | undefined;
+  target: Pick<SalesTarget, 'targetPolicyCount' | 'targetPremium'> | undefined;
+  /** 表示ラベル（省略 = periodLabel） */
+  label?: string;
+  /** 当期バッジ文言（省略 = 今期） */
+  badge?: string;
   isCurrent: boolean;
   isSelected: boolean;
   onClick: () => void;
@@ -34,6 +38,8 @@ export function PeriodAchievementCard({
   periodType,
   achievement,
   target,
+  label,
+  badge = '今期',
   isCurrent,
   isSelected,
   onClick,
@@ -60,10 +66,10 @@ export function PeriodAchievementCard({
       {/* ラベル行 */}
       <div className="flex items-center justify-between mb-1.5">
         <span className={`text-xs font-semibold ${isCurrent ? 'text-blue-700' : 'text-gray-600'}`}>
-          {periodLabel(periodType, period)}
+          {label ?? periodLabel(periodType, period)}
         </span>
         {isCurrent && (
-          <span className="text-[9px] bg-blue-600 text-white px-1 rounded">今期</span>
+          <span className="text-[9px] bg-blue-600 text-white px-1 rounded">{badge}</span>
         )}
       </div>
 
