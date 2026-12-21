@@ -14,6 +14,7 @@ import { RecentPoliciesPanel } from '../components/sales/RecentPoliciesPanel';
 import { TargetEditModal } from '../components/sales/TargetEditModal';
 import { RankSalesStackedBar } from '../features/dashboard/RankSalesStackedBar';
 import { CommissionTargetCard } from "../features/dashboard/CommissionTargetCard";
+import { SalesPaceChart } from "../features/dashboard/SalesPaceChart";
 import { getScopeUsers } from '../utils/salesMetrics';
 import { toPeriod } from '../utils/salesPeriod';
 import type { PeriodType } from '../utils/salesPeriod';
@@ -104,6 +105,7 @@ export function SalesDashboardPage() {
       {/* ランク別 月次売上 */}
       <div className="mb-4">
         <CommissionTargetCard scope="personal" />
+        <SalesPaceChart scope="personal" />
         <RankSalesStackedBar scope="personal" />
       </div>
 

@@ -14,6 +14,7 @@ import { SalesFunnelPanel } from '../components/sales/SalesFunnelPanel';
 import { TargetEditModal } from '../components/sales/TargetEditModal';
 import { RankSalesStackedBar } from '../features/dashboard/RankSalesStackedBar';
 import { CommissionTargetCard } from "../features/dashboard/CommissionTargetCard";
+import { SalesPaceChart } from "../features/dashboard/SalesPaceChart";
 import { toPeriod } from '../utils/salesPeriod';
 import type { PeriodType } from '../utils/salesPeriod';
 
@@ -130,6 +131,7 @@ export function TeamDashboardPage() {
       {/* ランク別 月次売上 */}
       <div className="mb-4">
         <CommissionTargetCard scope="team" />
+        <SalesPaceChart scope="team" />
         <RankSalesStackedBar scope="team" />
       </div>
 
