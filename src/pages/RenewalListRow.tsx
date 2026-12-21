@@ -34,14 +34,12 @@ import type {
 } from "../utils/renewalListView";
 import { DateInput } from "../components/common/DateInput";
 import { RenewalListPairMtgCells } from "./RenewalListPairMtgCells";
+import { RenewalListSelectTd } from "./RenewalListSelectCells";
 import type { RenewalPairMtgSurvey } from "../types/renewal";
-
 import { stickyCellBg } from "../utils/stickyCellBg";
 
 const STATUS_COLOR = RENEWAL_STATUS_COLOR;
-
 const SAVE_DEBOUNCE_MS = 400;
-
 export interface RenewalListRowProps {
   rc: RenewalCase;
   mode: RenewalListViewMode;
@@ -55,8 +53,8 @@ export interface RenewalListRowProps {
   changeStatus: (id: string, status: RenewalStatus) => void;
   savePairMtg?: (id: string, patch: Partial<RenewalPairMtgSurvey>) => void;
   onError: (message: string) => void;
+  selection?: { selected: boolean; onToggle: (id: string) => void };
 }
-
 const INPUT_CLS =
   "w-full px-2 py-1 text-sm border border-gray-200 rounded focus:outline-none focus:ring-2 focus:ring-blue-300";
 
@@ -70,9 +68,9 @@ export function RenewalListRow({
   changeStatus,
   savePairMtg,
   onError,
+  selection,
 }: RenewalListRowProps) {
   const editing = mode !== "view";
-
   // 編集ドラフト（store 値を初期値に。store が外部更新されたら同期）
   const [procedureDate, setProcedureDate] = useState(
     rc.survey.consult?.procedureDate ?? "",
@@ -130,7 +128,6 @@ export function RenewalListRow({
     },
     [flush],
   );
-
   // アンマウント時に pending を flush（離脱時保存）
   useEffect(() => {
     return () => {
@@ -188,6 +185,7 @@ export function RenewalListRow({
 
   return (
     <tr className={rowCls}>
+      {selection && <RenewalListSelectTd name={rc.contractorName} selected={selection.selected} onToggle={() => selection.onToggle(rc.id)} />}
       {/* 契約者（sticky 固定・算出/読取） */}
       <td
         className={`sticky left-0 z-10 ${stickyCellBg(view)} px-4 py-3 font-medium text-gray-900 whitespace-nowrap`}

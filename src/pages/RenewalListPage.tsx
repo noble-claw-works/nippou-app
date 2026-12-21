@@ -11,7 +11,7 @@
 // =====================================================
 import { useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { AlertTriangle, RefreshCw, Upload, Eye, Pencil, Users, Filter, X } from "lucide-react";
+import { AlertTriangle, RefreshCw, Upload, Filter, X } from "lucide-react";
 import { useShallow } from "zustand/shallow";
 import { useAppStore } from "../store";
 import { RENEWAL_NEAR_DAYS } from "../utils/filterRenewalPolicies";
@@ -25,6 +25,10 @@ import {
 } from "../utils/renewalLabels";
 import type { RenewalStatus, RenewalProductType } from "../types/renewal";
 import { RenewalListRow } from "./RenewalListRow";
+import { RenewalListModeToggle } from "./RenewalListModeToggle";
+import { RenewalListPairMtgBulkBar } from "./RenewalListPairMtgBulkBar";
+import { RenewalListSelectAllTh } from "./RenewalListSelectCells";
+import { useRowSelection } from "../hooks/useRowSelection";
 import { summarizeYoY } from "../utils/renewalYoY";
 
 /** 当日 yyyy-MM-dd（ローカル） */
@@ -111,6 +115,14 @@ export function RenewalListPage() {
     });
   }, [allRows, filterStatus, filterProduct, filterOwner, filterNear]);
 
+  // ペアMTGモードの行選択（絞り込み後の表示行のみ対象）
+  const sel = useRowSelection(useMemo(() => rows.map((r) => r.rc.id), [rows]));
+  const pairMtg = mode === "pairMtg";
+  const changeMode = (m: RenewalListViewMode) => {
+    setMode(m);
+    sel.clear();
+  };
+
   const yoySummary = useMemo(
     () => summarizeYoY(rows.map((r) => r.rc)),
     [rows],
@@ -147,45 +159,7 @@ export function RenewalListPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {/* 入力ビュー切替（閲覧/編集） */}
-          <div className="inline-flex rounded-lg border border-gray-200 overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setMode("view")}
-              className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors ${
-                mode === "view"
-                  ? "bg-blue-600 text-white"
-                  : "bg-white text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              <Eye className="w-4 h-4" />
-              閲覧
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("edit")}
-              className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors ${
-                mode === "edit"
-                  ? "bg-blue-600 text-white"
-                  : "bg-white text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              <Pencil className="w-4 h-4" />
-              編集
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("pairMtg")}
-              className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors ${
-                mode === "pairMtg"
-                  ? "bg-blue-600 text-white"
-                  : "bg-white text-gray-600 hover:bg-gray-50"
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              ペアMTG
-            </button>
-          </div>
+          <RenewalListModeToggle mode={mode} onChange={changeMode} />
           {/* M3: インポート導線 */}
           <Link
             to="/renewals/import"
@@ -328,6 +302,15 @@ export function RenewalListPage() {
         </div>
       )}
 
+      {pairMtg && (
+        <RenewalListPairMtgBulkBar
+          selectedIds={sel.selectedIds}
+          save={(id, patch) => saveRenewalSurvey(id, { pairMtg: patch })}
+          onClearSelection={sel.clear}
+          onError={onError}
+        />
+      )}
+
       {/* テーブル */}
       {cases.length === 0 ? (
         <div className="text-center py-16 text-gray-400 text-sm">
@@ -338,6 +321,7 @@ export function RenewalListPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50">
+                {pairMtg && <RenewalListSelectAllTh allSelected={sel.allSelected} someSelected={sel.someSelected} onToggleAll={sel.toggleAll} />}
                 <th className={`${TH_CLS} sticky left-0 z-20 bg-gray-50 px-4`}>
                   契約者
                 </th>
@@ -388,6 +372,7 @@ export function RenewalListPage() {
                     saveRenewalSurvey(id, { pairMtg: patch })
                   }
                   onError={onError}
+                  selection={pairMtg ? { selected: sel.selectedSet.has(rc.id), onToggle: sel.toggle } : undefined}
                 />
               ))}
             </tbody>
