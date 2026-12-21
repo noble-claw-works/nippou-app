@@ -9,14 +9,15 @@
 import { useSearchParams, Navigate } from "react-router-dom";
 import { DashboardPage } from "./DashboardPage";
 import { SalesPerfPage } from "../features/salesPerf/SalesPerfPage";
+import { MyWorkPage } from "../features/myWork/MyWorkPage";
 
-type DashTab = "dashboard" | "salesperf";
+type DashTab = "dashboard" | "mywork" | "salesperf";
 
 export function DashboardWithPerfPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const raw = searchParams.get("tab");
-  const tab: DashTab = raw === "salesperf" ? "salesperf" : "dashboard";
+  const tab: DashTab = raw === "salesperf" ? "salesperf" : raw === "mywork" ? "mywork" : "dashboard";
 
   const setTab = (t: DashTab) =>
     setSearchParams(
@@ -57,12 +58,22 @@ export function DashboardWithPerfPage() {
           >
             営業実績
           </button>
+          <button
+            onClick={() => setTab("mywork")}
+            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+              tab === "mywork"
+                ? "border-blue-600 text-blue-700"
+                : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+            }`}
+          >
+            マイワーク
+          </button>
         </nav>
       </div>
 
       {/* コンテンツ（全幅） */}
       <div className="flex-1 overflow-auto">
-        {tab === "dashboard" ? <DashboardPage /> : <SalesPerfPage />}
+        {tab === "dashboard" ? <DashboardPage /> : tab === "mywork" ? <MyWorkPage /> : <SalesPerfPage />}
       </div>
     </div>
   );
