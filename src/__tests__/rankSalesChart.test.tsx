@@ -23,11 +23,11 @@ describe('rankSalesDummy', () => {
     expect(d[11].month).toBe('3月');
     expect(RANKS.map(r => r.key)).toEqual(['S', 'A', 'B', 'C']);
   });
-  it('ランク合計=月合計、個人は200〜600万円', () => {
+  it('契約+ランク合計=月合計、個人は200〜700万円', () => {
     for (const m of getRankSalesData('personal')) {
-      expect(m.S + m.A + m.B + m.C).toBe(m.total);
+      expect(m.contract + m.S + m.A + m.B + m.C).toBe(m.total);
       expect(m.total).toBeGreaterThanOrEqual(2_000_000);
-      expect(m.total).toBeLessThanOrEqual(6_000_000);
+      expect(m.total).toBeLessThanOrEqual(7_000_000);
     }
   });
   it('個人 < チーム < 全社', () => {

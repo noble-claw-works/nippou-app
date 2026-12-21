@@ -3,7 +3,7 @@
 // 計算は純関数 calcPaceSeries に分離。乱数は使わない。
 // =====================================================
 import { FISCAL_MONTH_LABELS } from '../salesPerf/constants';
-import { getRankSalesData, type RankSalesScope } from './rankSalesDummy';
+import { getConfirmedMonthly, type RankSalesScope } from './rankSalesDummy';
 
 export type SalesPaceScope = RankSalesScope;
 
@@ -76,12 +76,6 @@ export function calcPaceSummary(series: PacePoint[]): PaceSummary | null {
   };
 }
 
-/** チームの月次確定（円）: 序盤は先行 → 9月に一度ペース割れ → 11月に回復 */
-const TEAM_MONTHLY = [
-  17_000_000, 18_000_000, 16_000_000, 15_000_000, 11_000_000, 12_000_000,
-  17_000_000, 16_500_000, 0, 0, 0, 0,
-];
-
 /** 年間目標（円）。11月時点: 個人 +7.5% 先行 / チーム +2.1% 先行 / 全社 −3.1% 遅れ */
 export const ANNUAL_TARGETS: Record<SalesPaceScope, number> = {
   personal: 48_700_000,
@@ -89,9 +83,9 @@ export const ANNUAL_TARGETS: Record<SalesPaceScope, number> = {
   company: 1_080_000_000,
 };
 
+/** 月次確定売上。ランク別グラフの「契約」と同じ出どころ（getConfirmedMonthly） */
 export function getMonthlyActuals(scope: SalesPaceScope): number[] {
-  if (scope === 'team') return TEAM_MONTHLY;
-  return getRankSalesData(scope).map(r => r.total);
+  return getConfirmedMonthly(scope);
 }
 
 export function getSalesPaceSeries(scope: SalesPaceScope): PacePoint[] {

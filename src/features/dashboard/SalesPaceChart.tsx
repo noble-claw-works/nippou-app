@@ -10,8 +10,8 @@ import {
   type SalesPaceScope, type PacePoint,
 } from './salesPaceDummy';
 
-const COLOR_OK = '#16a34a';
-const COLOR_WARN = '#d97706';
+const COLOR_OK = '#15803d';
+const COLOR_WARN = '#b45309';
 const COLOR_CUM = '#1d4ed8';
 const COLOR_BAR = '#bfdbfe';
 const COLOR_PACE = '#6b7280';
@@ -64,7 +64,7 @@ export function SalesPaceChart({ scope, height = 320 }: { scope: SalesPaceScope;
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-2 mb-2">
         <div>
           <h2 className="text-sm font-bold text-gray-900">{title}</h2>
-          <span className="text-xs text-gray-400">デモ用ダミーデータ・年度順（4月〜3月）</span>
+          <span className="text-xs text-gray-600">デモ用ダミーデータ・年度順（4月〜3月）</span>
         </div>
         {s && (
           <div

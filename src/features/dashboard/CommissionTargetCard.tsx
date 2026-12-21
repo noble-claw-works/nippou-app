@@ -17,8 +17,8 @@ const pct = (v: number) => v.toFixed(2) + '%';
 
 const COLOR_CONFIRMED = '#2563eb';
 const COLOR_FORECAST = '#93c5fd';
-const COLOR_OK = '#16a34a';
-const COLOR_WARN = '#d97706';
+const COLOR_OK = '#15803d';
+const COLOR_WARN = '#b45309';
 
 export function CommissionTargetCard({ scope }: CommissionTargetCardProps) {
   const s = calcCommissionSummary(COMMISSION_DUMMY[scope]);
@@ -90,7 +90,7 @@ export function CommissionTargetCard({ scope }: CommissionTargetCardProps) {
               <div key={k.label} className="rounded-lg bg-gray-50 px-3 py-2">
                 <dt className="text-xs text-gray-500">{k.label}</dt>
                 <dd className="text-lg font-bold text-gray-900 tabular-nums">{k.value}</dd>
-                {k.sub && <div className="text-[11px] text-gray-400">{k.sub}</div>}
+                {k.sub && <div className="text-[11px] text-gray-600">{k.sub}</div>}
               </div>
             ))}
             <div className="rounded-lg px-3 py-2" style={{ backgroundColor: s.achieved ? '#f0fdf4' : '#fffbeb' }}>

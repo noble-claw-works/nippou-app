@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useRef } from "react";
+import { useDialogA11y } from "../../ui/useDialogA11y";
 import { X } from "lucide-react";
 import { BLOCK_COLORS, BLOCK_EMOJIS, BLOCK_LABELS } from "../../../utils";
 import type { TimeBlock } from "../../../types";
@@ -15,14 +16,8 @@ export function BlockDetailModal({
   onClose,
 }: BlockDetailModalProps) {
   const open = block !== null;
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(open, onClose, dialogRef);
 
   if (!block) return null;
 
@@ -35,7 +30,9 @@ export function BlockDetailModal({
       aria-label="ブロック詳細"
     >
       <div
-        className="bg-white rounded-xl shadow-xl w-full max-w-sm mx-4 overflow-hidden"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="bg-white rounded-xl shadow-xl w-full max-w-sm mx-4 overflow-hidden outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ヘッダー */}

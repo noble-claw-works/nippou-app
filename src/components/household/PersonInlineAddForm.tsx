@@ -20,7 +20,6 @@ interface AddPersonForm {
   name: string;
   relation: PersonRelation;
   annualIncome: string; // 入力欄は文字列、保存時に数値変換
-  isContractor: boolean;
 }
 
 interface PersonInlineAddFormProps {
@@ -43,7 +42,7 @@ export function PersonInlineAddForm({
   onCancel,
 }: PersonInlineAddFormProps) {
   const { addPerson, updatePerson, persons, customers, addToast } = useAppStore();
-  const defaultForm: AddPersonForm = { name: '', relation: defaultRelation, annualIncome: '', isContractor: false };
+  const defaultForm: AddPersonForm = { name: '', relation: defaultRelation, annualIncome: '' };
   const [form, setForm] = useState<AddPersonForm>(defaultForm);
   const [submitting, setSubmitting] = useState(false);
 
@@ -68,7 +67,6 @@ export function PersonInlineAddForm({
             name: form.name.trim(),
             nameConfirmed: true,
             annualIncome,
-            ...(form.isContractor ? { isContractor: true } : {}),
           });
           addToast({ type: 'success', message: `仮の世帯主を ${form.name.trim()} に更新しました` });
           setForm(defaultForm);
@@ -81,7 +79,6 @@ export function PersonInlineAddForm({
         relation: form.relation,
         nameConfirmed: true,
         annualIncome,
-        ...(form.isContractor ? { isContractor: true } : {}),
         memo: '',
       });
       addToast({ type: 'success', message: `${form.name.trim()} を追加しました` });
@@ -143,14 +140,6 @@ export function PersonInlineAddForm({
             <span className="text-xs text-gray-500">万円</span>
           </div>
         </div>
-        <label className="flex items-center gap-2 text-xs text-gray-700 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.isContractor}
-            onChange={e => setForm(f => ({ ...f, isContractor: e.target.checked }))}
-          />
-          契約者
-        </label>
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"
