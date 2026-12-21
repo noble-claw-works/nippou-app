@@ -10,7 +10,7 @@ import type { ConfidenceCode, ConfidenceAgg, SalesLine } from './types';
 export const FISCAL_START_MONTH = 4;
 
 /** 既定年度 */
-export const DEFAULT_FISCAL_YEAR = 2025;
+export const DEFAULT_FISCAL_YEAR = 2026;
 
 /**
  * 暦月 (1-12) → 会計月 (1-12)
@@ -58,25 +58,14 @@ export function fiscalMonthRange(periodMode: 'full' | 'h1' | 'h2' | 'single', si
 // ----------------------------------------
 // 確度ラダー定義
 // ----------------------------------------
-export const CONFIDENCE_LIFE_ORDER: ReadonlyArray<'fixed' | 'S' | 'A' | 'B' | 'first'> = [
-  'fixed', 'S', 'A', 'B', 'first',
+// 生保・損保とも S/A/B/C/D の5区分に一本化（旧生保「初見」は D に読み替え）
+export const CONFIDENCE_ORDER: ReadonlyArray<'S' | 'A' | 'B' | 'C' | 'D'> = [
+  'S', 'A', 'B', 'C', 'D',
 ];
+export const CONFIDENCE_LIFE_ORDER = CONFIDENCE_ORDER;
+export const CONFIDENCE_NONLIFE_ORDER = CONFIDENCE_ORDER;
 
-export const CONFIDENCE_NONLIFE_ORDER: ReadonlyArray<'fixed' | 'S' | 'A' | 'B' | 'C' | 'D'> = [
-  'fixed', 'S', 'A', 'B', 'C', 'D',
-];
-
-export const CONFIDENCE_LIFE_LABELS: Record<string, string> = {
-  fixed: '確定',
-  S: 'S',
-  A: 'A',
-  B: 'B',
-  first: '初見',
-  unknown: '不明',
-};
-
-export const CONFIDENCE_NONLIFE_LABELS: Record<string, string> = {
-  fixed: '確定',
+export const CONFIDENCE_LABELS: Record<string, string> = {
   S: 'S',
   A: 'A',
   B: 'B',
@@ -84,33 +73,34 @@ export const CONFIDENCE_NONLIFE_LABELS: Record<string, string> = {
   D: 'D',
   unknown: '不明',
 };
+export const CONFIDENCE_LIFE_LABELS = CONFIDENCE_LABELS;
+export const CONFIDENCE_NONLIFE_LABELS = CONFIDENCE_LABELS;
 
 /** 確度→集約軸マップ */
 export const CONFIDENCE_TO_AGG: Record<ConfidenceCode | 'unknown', ConfidenceAgg | null> = {
-  fixed: 'fixed',
   S: 'fixed_s',
   A: 'fixed_s_a',
   B: null,
   C: null,
   D: null,
-  first: null,
   unknown: null,
 };
 
 /** 集約軸の表示ラベル */
 export const CONFIDENCE_AGG_LABELS: Record<ConfidenceAgg, string> = {
-  fixed: '確定',
-  fixed_s: '確定＋S',
-  fixed_s_a: '確定＋S＋A',
+  fixed: '契約',
+  fixed_s: '契約＋S',
+  fixed_s_a: '契約＋S＋A',
 };
 
 // ----------------------------------------
 // 確度正規化マップ (表記ゆれ対応)
 // ----------------------------------------
-export const CONFIDENCE_NORMALIZE_LIFE: Record<string, 'fixed' | 'S' | 'A' | 'B' | 'first'> = {
-  '確定': 'fixed',
-  'かくてい': 'fixed',
-  'fixed': 'fixed',
+export const CONFIDENCE_NORMALIZE_LIFE: Record<string, 'S' | 'A' | 'B' | 'C' | 'D'> = {
+  // 旧データの「確定」は確度ではなく契約日で判断するため S に読み替える
+  '確定': 'S',
+  'かくてい': 'S',
+  'fixed': 'S',
   'S': 'S',
   's': 'S',
   'エス': 'S',
@@ -120,15 +110,22 @@ export const CONFIDENCE_NORMALIZE_LIFE: Record<string, 'fixed' | 'S' | 'A' | 'B'
   'B': 'B',
   'b': 'B',
   'ビー': 'B',
-  '初見': 'first',
-  'しょけん': 'first',
-  'first': 'first',
+  'C': 'C',
+  'c': 'C',
+  'シー': 'C',
+  'D': 'D',
+  'd': 'D',
+  'ディー': 'D',
+  // 旧生保「初見」は D に読み替える
+  '初見': 'D',
+  'しょけん': 'D',
+  'first': 'D',
 };
 
-export const CONFIDENCE_NORMALIZE_NONLIFE: Record<string, 'fixed' | 'S' | 'A' | 'B' | 'C' | 'D'> = {
-  '確定': 'fixed',
-  'かくてい': 'fixed',
-  'fixed': 'fixed',
+export const CONFIDENCE_NORMALIZE_NONLIFE: Record<string, 'S' | 'A' | 'B' | 'C' | 'D'> = {
+  '確定': 'S',
+  'かくてい': 'S',
+  'fixed': 'S',
   'S': 'S',
   's': 'S',
   'エス': 'S',
@@ -167,4 +164,18 @@ export const LINE_ANNUAL_TARGET: Record<SalesLine, number> = {
 export const FISCAL_MONTH_LABELS: Record<number, string> = {
   1: '4月', 2: '5月', 3: '6月', 4: '7月', 5: '8月', 6: '9月',
   7: '10月', 8: '11月', 9: '12月', 10: '1月', 11: '2月', 12: '3月',
+};
+
+/**
+ * 確度別の積み上げ色（営業実績タブ）。1か所に集約。
+ * ダッシュボードのランク別グラフの色と最終的に合わせる際はここだけを変更する。
+ * 配色はダッシュボード rankSalesDummy.ts の RANKS/CONTRACT と同じ。D は灰系。
+ */
+export const CONFIDENCE_COLORS: Record<string, string> = {
+  fixed: '#7c3aed', // 契約（ダッシュボードのランク別と同じ）
+  S: '#172554',
+  A: '#0e7490',
+  B: '#d97706',
+  C: '#a8607a',
+  D: '#8a8a8a', // 白地 3.45:1、C(#a8607a) との明度比 1.32
 };

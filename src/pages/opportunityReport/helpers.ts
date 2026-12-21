@@ -1,5 +1,6 @@
 import type { Opportunity, OpportunityActivityReport } from "../../types";
 import type { FormState } from "./types";
+import { DEFAULT_CONFIDENCE } from "../../utils/householdBatchEntry";
 
 export function initForm(
   today: string,
@@ -15,7 +16,8 @@ export function initForm(
     nextAction: existing?.nextAction ?? "",
     nextActionDate: existing?.nextActionDate ?? "",
     collected: existing?.collected ?? false,
-    confidence: existing?.confidence,
+    // 新規の報告は C を既定にする。既存報告の未設定はそのまま（書き換えない）
+    confidence: existing ? existing.confidence : DEFAULT_CONFIDENCE,
     deficiencyNote: existing?.deficiencyNote ?? "",
     reachedMilestones: existing?.reachedMilestones ?? {},
   };

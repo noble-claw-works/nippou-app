@@ -168,7 +168,8 @@ export interface DeficiencyItem {
  * ★主上確定 2026-07-08: 統一する。案件ごとに1値設定
  * 生保は運用上 C/D を使わないが型上は許容
  */
-export type ConfidenceUnified = "fixed" | "S" | "A" | "B" | "C" | "D";
+// 「確定」は確度ではなく契約日（契約済み）で判断する。旧データの "fixed" は読込時に S へ読み替える
+export type ConfidenceUnified = "S" | "A" | "B" | "C" | "D";
 
 /**
  * 提案ラウンド。1案件で提案は複数回でき、回ごとに提案日・修正日・提案商品セットを持つ。

@@ -8,14 +8,14 @@ export type RankSalesScope = 'personal' | 'team' | 'company';
 
 /** 顧客ランク定義（名称変更はここ1か所のみ） */
 export const RANKS = [
-  { key: 'S', label: 'Sランク', color: '#2563eb' },
-  { key: 'A', label: 'Aランク', color: '#16a34a' },
-  { key: 'B', label: 'Bランク', color: '#b45309' },
-  { key: 'C', label: 'Cランク', color: '#dc2626' },
+  { key: 'S', label: 'Sランク', color: '#172554' },
+  { key: 'A', label: 'Aランク', color: '#0e7490' },
+  { key: 'B', label: 'Bランク', color: '#d97706' },
+  { key: 'C', label: 'Cランク', color: '#a8607a' },
 ] as const;
 
 /** 契約区分（名称・色の定義はここ1か所）。区分に関わらず契約になった案件はここに入り S〜C には入れない。S の上に積む */
-export const CONTRACT = { key: 'contract', label: '契約', color: '#374151' } as const;
+export const CONTRACT = { key: 'contract', label: '契約', color: '#7c3aed' } as const;
 
 /** 積み上げ順（下→上）: C → B → A → S → 契約 */
 export const STACK_ORDER = [...[...RANKS].reverse(), CONTRACT] as const;

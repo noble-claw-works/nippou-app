@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import type { OpportunityStage, ProductCategory, ProposalProduct, ConfidenceUnified } from '../../types';
 import { useAppStore } from '../../store';
 import { STAGE_META } from './StageBadge';
-import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS } from '../../utils/householdBatchEntry';
+import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS, DEFAULT_CONFIDENCE } from '../../utils/householdBatchEntry';
 import { toggleTargetPerson, autoTitle } from '../../pages/NewOpportunityPage/newOpportunityDraft';
 import { ProposalProductListEditor } from './ProposalProductListEditor';
 
@@ -53,7 +53,7 @@ export function QuickOpportunityModal({ householdId, householdName, onCreated, o
   const [targetPersonIds, setTargetPersonIds] = useState<string[]>([]);
   const [categories, setCategories] = useState<ProductCategory[]>([]);
   const [proposalProducts, setProposalProducts] = useState<ProposalProduct[]>([]);
-  const [confidence, setConfidence] = useState<ConfidenceUnified | ''>('');
+  const [confidence, setConfidence] = useState<ConfidenceUnified | ''>(DEFAULT_CONFIDENCE);
   const [memo, setMemo] = useState('');
   const [error, setError] = useState('');
   const errorSummaryRef = useRef<HTMLDivElement>(null);

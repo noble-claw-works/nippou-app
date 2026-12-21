@@ -27,13 +27,16 @@ interface PersonEditModalProps {
   onSave: (data: Omit<Person, 'id' | 'householdId' | 'createdAt' | 'updatedAt'>) => void;
   initial?: Partial<Person>;
   title?: string;
+  /** 追加時のみ: この世帯にすでに世帯主がいるなら続柄の初期値を空欄にする */
+  householdHasHead?: boolean;
 }
 
-export function PersonEditModal({ open, onClose, onSave, initial, title = '世帯員を追加' }: PersonEditModalProps) {
+export function PersonEditModal({ open, onClose, onSave, initial, title = '世帯員を追加', householdHasHead = false }: PersonEditModalProps) {
+  const [relationTouched, setRelationTouched] = useState(false);
   const [form, setForm] = useState<Omit<Person, 'id' | 'householdId' | 'createdAt' | 'updatedAt'>>({
     name: '',
     kana: '',
-    relation: 'head',
+    relation: (householdHasHead && !initial ? '' : 'head') as PersonRelation,
     birthDate: '',
     gender: undefined,
     occupation: '',
@@ -44,7 +47,8 @@ export function PersonEditModal({ open, onClose, onSave, initial, title = '世�
   });
 
   const handleSave = () => {
-    if (!form.name.trim()) return;
+    setRelationTouched(true);
+    if (!form.name.trim() || !form.relation) return;
     onSave(form);
     onClose();
   };
@@ -70,12 +74,14 @@ export function PersonEditModal({ open, onClose, onSave, initial, title = '世�
           />
         </FormField>
 
-        <FormField label="続柄">
+        <FormField label="続柄" required error={relationTouched && !form.relation ? '続柄を選んでください' : undefined}>
           <select
             value={form.relation}
             onChange={e => setForm(f => ({ ...f, relation: e.target.value as PersonRelation }))}
+            aria-label="続柄"
             className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none"
           >
+            {!form.relation && <option value="">続柄を選んでください</option>}
             {(Object.keys(RELATION_LABELS) as PersonRelation[]).map(r => (
               <option key={r} value={r}>{RELATION_LABELS[r]}</option>
             ))}

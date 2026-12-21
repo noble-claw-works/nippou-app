@@ -30,7 +30,7 @@ export function funnelMetrics(
   const policyCollections = filtered.filter((c) => c.policyCollected).length;
   // 契約世帯数 (ユニーク household)
   const confirmedContracts = filtered.filter(
-    (c) => c.confidenceCode === "fixed",
+    (c) => c.contracted,
   );
   const contractHouseholds = new Set(
     confirmedContracts.map((c) => c.householdId),
@@ -90,7 +90,7 @@ export function ownerFunnelHeat(
     const lifeplans = oc.filter((c) => c.hadLifeplan).length;
     const proposals = oc.filter((c) => c.hadProposal).length;
     const contractHouseholds = new Set(
-      oc.filter((c) => c.confidenceCode === "fixed").map((c) => c.householdId),
+      oc.filter((c) => c.contracted).map((c) => c.householdId),
     ).size;
     return {
       ownerId: uid,

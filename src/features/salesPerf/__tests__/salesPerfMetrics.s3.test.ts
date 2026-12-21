@@ -51,7 +51,7 @@ function makeContract(overrides: Partial<SalesContract> = {}): SalesContract {
     productType: '終身保険',
     monthlyPremium: 30000,
     firstYearCommission: 200000,
-    confidenceCode: 'fixed',
+    confidenceCode: "S", contracted: true,
     confidenceAgg: 'fixed',
     establishedDate: '2025-07-10',
     month: 4,
@@ -84,7 +84,7 @@ describe('funnelMetrics', () => {
   });
 
   it('商談あり・LP なし → LP率 null (分母0ではなく分子0)', () => {
-    const c = makeContract({ hadMeeting: true, hadLifeplan: false, hadProposal: false, policyCollected: false, confidenceCode: 'B', confidenceAgg: null });
+    const c = makeContract({ hadMeeting: true, hadLifeplan: false, hadProposal: false, policyCollected: false, confidenceCode: 'B', contracted: false, confidenceAgg: null });
     const result = funnelMetrics([c], defaultFilter, masters, 'admin', 'u1');
     expect(result.meetings).toBe(1);
     expect(result.lifeplans).toBe(0);
@@ -102,11 +102,11 @@ describe('funnelMetrics', () => {
   it('基本的なファネル計算', () => {
     const contracts: SalesContract[] = [
       // u1: meeting, LP, proposal, fixed contract hh1
-      makeContract({ id: 'c1', ownerId: 'u1', hadMeeting: true, hadLifeplan: true, policyCollected: true, hadProposal: true, confidenceCode: 'fixed', confidenceAgg: 'fixed', householdId: 'hh1', firstYearCommission: 300000 }),
+      makeContract({ id: 'c1', ownerId: 'u1', hadMeeting: true, hadLifeplan: true, policyCollected: true, hadProposal: true, confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', householdId: 'hh1', firstYearCommission: 300000 }),
       // u1: meeting, LP のみ
-      makeContract({ id: 'c2', ownerId: 'u1', hadMeeting: true, hadLifeplan: true, policyCollected: false, hadProposal: false, confidenceCode: 'A', confidenceAgg: 'fixed_s_a', householdId: 'hh2', firstYearCommission: 200000 }),
+      makeContract({ id: 'c2', ownerId: 'u1', hadMeeting: true, hadLifeplan: true, policyCollected: false, hadProposal: false, confidenceCode: 'A', contracted: false, confidenceAgg: 'fixed_s_a', householdId: 'hh2', firstYearCommission: 200000 }),
       // u2: meeting, no LP, proposal, fixed hh1 (同一世帯)
-      makeContract({ id: 'c3', ownerId: 'u2', hadMeeting: true, hadLifeplan: false, policyCollected: false, hadProposal: true, confidenceCode: 'fixed', confidenceAgg: 'fixed', householdId: 'hh1', firstYearCommission: 150000 }),
+      makeContract({ id: 'c3', ownerId: 'u2', hadMeeting: true, hadLifeplan: false, policyCollected: false, hadProposal: true, confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', householdId: 'hh1', firstYearCommission: 150000 }),
     ];
 
     const result = funnelMetrics(contracts, defaultFilter, masters, 'admin', 'u1');
@@ -130,7 +130,7 @@ describe('funnelMetrics', () => {
   });
 
   it('提案0 → 契約率 null', () => {
-    const c = makeContract({ hadProposal: false, confidenceCode: 'fixed', confidenceAgg: 'fixed', householdId: 'hh1' });
+    const c = makeContract({ hadProposal: false, confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', householdId: 'hh1' });
     const result = funnelMetrics([c], defaultFilter, masters, 'admin', 'u1');
     expect(result.contractRate).toBeNull();
   });
@@ -165,7 +165,7 @@ describe('funnelMetrics', () => {
 
   it('契約世帯0 → avgHouseholdValue null', () => {
     // 確定契約なし
-    const c = makeContract({ confidenceCode: 'A', confidenceAgg: 'fixed_s_a' });
+    const c = makeContract({ confidenceCode: 'A', contracted: false, confidenceAgg: 'fixed_s_a' });
     const result = funnelMetrics([c], defaultFilter, masters, 'admin', 'u1');
     expect(result.contracts).toBe(0);
     expect(result.avgHouseholdValue).toBeNull();
@@ -189,8 +189,8 @@ describe('ownerFunnelHeat', () => {
 
   it('担当者ごとに正しく集計', () => {
     const contracts: SalesContract[] = [
-      makeContract({ id: 'c1', ownerId: 'u1', hadMeeting: true, hadLifeplan: true, hadProposal: true, confidenceCode: 'fixed', confidenceAgg: 'fixed', householdId: 'hh1' }),
-      makeContract({ id: 'c2', ownerId: 'u2', hadMeeting: true, hadLifeplan: false, hadProposal: false, confidenceCode: 'B', confidenceAgg: null, householdId: 'hh2' }),
+      makeContract({ id: 'c1', ownerId: 'u1', hadMeeting: true, hadLifeplan: true, hadProposal: true, confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', householdId: 'hh1' }),
+      makeContract({ id: 'c2', ownerId: 'u2', hadMeeting: true, hadLifeplan: false, hadProposal: false, confidenceCode: 'B', contracted: false, confidenceAgg: null, householdId: 'hh2' }),
     ];
 
     const rows = ownerFunnelHeat(contracts, defaultFilter, masters, 'admin', 'u1');
@@ -235,7 +235,7 @@ describe('ownerFunnelHeat', () => {
   });
 
   it('提案0→契約率null', () => {
-    const c = makeContract({ ownerId: 'u1', hadProposal: false, confidenceCode: 'fixed', confidenceAgg: 'fixed' });
+    const c = makeContract({ ownerId: 'u1', hadProposal: false, confidenceCode: "S", contracted: true, confidenceAgg: 'fixed' });
     const rows = ownerFunnelHeat([c], defaultFilter, masters, 'admin', 'u1');
     const u1Row = rows.find(r => r.ownerId === 'u1');
     expect(u1Row!.proposals).toBe(0);
@@ -244,9 +244,9 @@ describe('ownerFunnelHeat', () => {
 
   it('同一世帯の複数契約 → 世帯数は1', () => {
     const contracts: SalesContract[] = [
-      makeContract({ id: 'c1', ownerId: 'u1', confidenceCode: 'fixed', confidenceAgg: 'fixed', householdId: 'hh1' }),
-      makeContract({ id: 'c2', ownerId: 'u1', confidenceCode: 'fixed', confidenceAgg: 'fixed', householdId: 'hh1' }),
-      makeContract({ id: 'c3', ownerId: 'u1', confidenceCode: 'fixed', confidenceAgg: 'fixed', householdId: 'hh2' }),
+      makeContract({ id: 'c1', ownerId: 'u1', confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', householdId: 'hh1' }),
+      makeContract({ id: 'c2', ownerId: 'u1', confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', householdId: 'hh1' }),
+      makeContract({ id: 'c3', ownerId: 'u1', confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', householdId: 'hh2' }),
     ];
     const rows = ownerFunnelHeat(contracts, defaultFilter, masters, 'admin', 'u1');
     const u1Row = rows.find(r => r.ownerId === 'u1');

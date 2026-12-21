@@ -166,10 +166,10 @@ describe('duplicateDraft', () => {
     expect(dup.proposalProducts[0].firstYearCommission).toBeUndefined();
   });
 
-  test('複製時に確度がリセットされること', () => {
+  test('複製時に確度が既定値(C)に戻ること', () => {
     const source = toDraft({ ...baseOpportunity, channelId: 'ch_agency_shinjuku', confidence: 'A' });
     const dup = duplicateDraft(source, {});
-    expect(dup.confidence).toBeUndefined();
+    expect(dup.confidence).toBe('C');
   });
 
   test('複製時にchannelIdが引き継がれること', () => {
@@ -319,9 +319,9 @@ describe('duplicateProduct', () => {
 // 7. 確度ラベル一覧
 // ─────────────────────────────────────────────────────────────
 describe('CONFIDENCE_OPTIONS', () => {
-  test('6種の確度が定義されていること', () => {
-    expect(CONFIDENCE_OPTIONS).toHaveLength(6);
-    expect(CONFIDENCE_OPTIONS).toContain('fixed');
+  test('確度の選択肢に「確定」(fixed) が含まれず S/A/B/C/D の5種であること', () => {
+    expect(CONFIDENCE_OPTIONS).toHaveLength(5);
+    expect(CONFIDENCE_OPTIONS).not.toContain('fixed');
     expect(CONFIDENCE_OPTIONS).toContain('S');
     expect(CONFIDENCE_OPTIONS).toContain('A');
     expect(CONFIDENCE_OPTIONS).toContain('B');

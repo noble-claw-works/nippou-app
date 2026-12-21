@@ -5,7 +5,7 @@ import { milestoneCheckWarning } from "../pages/opportunityReport/helpers";
 
 describe("W10c validateDraftAll", () => {
   it("確度とチャネルが両方未選択なら両方返し、先頭は確度", () => {
-    const d = { ...makeInitialDraft("u1"), title: "案件" };
+    const d = { ...makeInitialDraft("u1"), title: "案件", confidence: "" as never };
     const issues = validateDraftAll(d, "h1");
     expect(issues.map((i) => i.field)).toEqual(["confidence", "channel"]);
     expect(joinDraftIssues(issues)).toBe("確度を選んでください／チャネルを選んでください");

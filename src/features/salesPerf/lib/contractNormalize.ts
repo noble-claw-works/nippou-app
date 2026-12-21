@@ -139,7 +139,11 @@ export function normalizeContract(raw: SalesContractRaw): SalesContract {
   if (confidenceCode === 'unknown' && raw.confidence) {
     issues.push('confidence_unknown');
   }
-  const confidenceAgg = confidenceCode !== 'unknown' ? CONFIDENCE_TO_AGG[confidenceCode] : null;
+  // 「確定」は確度ではなく契約日で判断する（契約日あり＝契約済み）
+  const contracted = confidenceCode !== 'unknown' && !!raw.established_date;
+  const confidenceAgg = confidenceCode === 'unknown'
+    ? null
+    : contracted ? 'fixed' : CONFIDENCE_TO_AGG[confidenceCode];
 
   // 月解決
   const month = resolveMonth(raw.established_date, raw.fiscal_year, issues);
@@ -166,6 +170,7 @@ export function normalizeContract(raw: SalesContractRaw): SalesContract {
     firstYearCommission,
     confidenceCode,
     confidenceAgg,
+    contracted,
     establishedDate,
     month,
     hadMeeting: raw.had_meeting ?? false,

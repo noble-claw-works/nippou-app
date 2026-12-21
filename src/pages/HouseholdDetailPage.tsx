@@ -264,6 +264,7 @@ export function HouseholdDetailPage() {
         open={showAddPerson}
         onClose={() => setShowAddPerson(false)}
         title="世帯員を追加"
+        householdHasHead={householdPersons.some((p) => p.relation === "head")}
         onSave={(data) => {
           addPerson(customerId!, { ...data, nameConfirmed: true });
           addToast({ type: "success", message: "世帯員を追加しました" });

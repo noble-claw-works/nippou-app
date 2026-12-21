@@ -46,7 +46,7 @@ function makeContract(overrides: Partial<SalesContract> = {}): SalesContract {
     productType: '終身保険',
     monthlyPremium: 30000,
     firstYearCommission: 200000,
-    confidenceCode: 'fixed',
+    confidenceCode: "S", contracted: true,
     confidenceAgg: 'fixed',
     establishedDate: '2025-07-10',
     month: 1, // 会計月1 = 4月
@@ -136,9 +136,9 @@ describe('budgetTable', () => {
 
   it('確度シナリオ別集計: actual <= actual_s <= actual_s_a', () => {
     const contracts = [
-      makeContract({ id: 'c1', month: 1, confidenceCode: 'fixed', confidenceAgg: 'fixed',     firstYearCommission: 100000 }),
-      makeContract({ id: 'c2', month: 1, confidenceCode: 'S',     confidenceAgg: 'fixed_s',   firstYearCommission: 80000  }),
-      makeContract({ id: 'c3', month: 1, confidenceCode: 'A',     confidenceAgg: 'fixed_s_a', firstYearCommission: 60000  }),
+      makeContract({ id: 'c1', month: 1, confidenceCode: "S", contracted: true, confidenceAgg: 'fixed',     firstYearCommission: 100000 }),
+      makeContract({ id: 'c2', month: 1, confidenceCode: 'S', contracted: false,     confidenceAgg: 'fixed_s',   firstYearCommission: 80000  }),
+      makeContract({ id: 'c3', month: 1, confidenceCode: 'A', contracted: false,     confidenceAgg: 'fixed_s_a', firstYearCommission: 60000  }),
     ];
     const result = budgetTable(contracts, [], defaultFilter, masters, 'admin', 'u1');
     const row1 = result[0]; // 会計月1
@@ -300,9 +300,9 @@ describe('cumulativeBudgetVsActual', () => {
 
   it('確度シナリオ fixed_s は S まで含む', () => {
     const contracts = [
-      makeContract({ id: 'c1', month: 1, confidenceCode: 'fixed', confidenceAgg: 'fixed',   firstYearCommission: 100000 }),
-      makeContract({ id: 'c2', month: 1, confidenceCode: 'S',     confidenceAgg: 'fixed_s', firstYearCommission: 80000  }),
-      makeContract({ id: 'c3', month: 1, confidenceCode: 'A',     confidenceAgg: 'fixed_s_a', firstYearCommission: 60000 }),
+      makeContract({ id: 'c1', month: 1, confidenceCode: "S", contracted: true, confidenceAgg: 'fixed',   firstYearCommission: 100000 }),
+      makeContract({ id: 'c2', month: 1, confidenceCode: 'S', contracted: false,     confidenceAgg: 'fixed_s', firstYearCommission: 80000  }),
+      makeContract({ id: 'c3', month: 1, confidenceCode: 'A', contracted: false,     confidenceAgg: 'fixed_s_a', firstYearCommission: 60000 }),
     ];
     const result = cumulativeBudgetVsActual(
       contracts,

@@ -7,9 +7,14 @@ import {
 } from 'recharts';
 import { formatMillionYen } from '../salesPerf/lib/format';
 import {
-  RANK_SALES_TITLES, STACK_ORDER, DISPLAY_ORDER, getRankSalesData, isForecastMonthIndex, X_AXIS_INTERVAL, formatMonthTick,
+  RANK_SALES_TITLES, STACK_ORDER, DISPLAY_ORDER, X_AXIS_INTERVAL, formatMonthTick,
   type RankSalesScope,
 } from './rankSalesDummy';
+import { getRankPeriodSeries } from './rankPeriod';
+import { pickTicks, tickText, type Granularity } from './periodSplit';
+import type { PeriodType } from '../../utils/salesPeriod';
+
+const TOTAL_LABEL: Record<Granularity, string> = { month: '月合計', week: '週合計', day: '日合計' };
 
 const FORECAST_OPACITY = 0.35;
 const NARROW_PX = 640;
@@ -26,9 +31,9 @@ function useIsNarrow(): boolean {
 }
 
 interface TooltipEntry { dataKey?: string | number; value?: number }
-interface TipProps { active?: boolean; payload?: TooltipEntry[]; label?: string; forecastMonths?: string[] }
+interface TipProps { active?: boolean; payload?: TooltipEntry[]; label?: string; forecastMonths?: string[]; totalLabel?: string }
 
-function RankTooltip({ active, payload, label, forecastMonths = [] }: TipProps) {
+function RankTooltip({ active, payload, label, forecastMonths = [], totalLabel = '月合計' }: TipProps) {
   if (!active || !payload || payload.length === 0) return null;
   const forecast = label !== undefined && forecastMonths.includes(label);
   const val = (k: string) => payload.find(p => p.dataKey === k)?.value ?? 0;
@@ -51,18 +56,34 @@ function RankTooltip({ active, payload, label, forecastMonths = [] }: TipProps) 
         <span className="font-medium text-gray-800">{formatMillionYen(uncontracted)}</span>
       </div>
       <div className="flex justify-between gap-4">
-        <span className="text-gray-500">月合計</span>
+        <span className="text-gray-500">{totalLabel}</span>
         <span className="font-medium text-gray-800">{formatMillionYen(total)}</span>
       </div>
     </div>
   );
 }
 
-export function RankSalesStackedBar({ scope, height = 300 }: { scope: RankSalesScope; height?: number }) {
-  const data = getRankSalesData(scope);
+interface Props {
+  scope: RankSalesScope;
+  height?: number;
+  /** 期間種別（省略=年間=12か月）。四半期=週別 / 月次=日別 */
+  periodType?: PeriodType;
+  /** 'YYYY-MM' | 'YYYY-Qn' | 'YYYY' */
+  period?: string;
+}
+
+export function RankSalesStackedBar({ scope, height = 300, periodType = 'annual', period = '' }: Props) {
+  const series = getRankPeriodSeries(scope, periodType, period);
+  const data = series.rows;
+  const g = series.granularity;
+  const isForecast = (i: number) => series.forecast[i];
   const title = RANK_SALES_TITLES[scope];
   const narrow = useIsNarrow();
-  const forecastMonths = data.filter((_, i) => isForecastMonthIndex(i)).map(m => m.month);
+  const forecastMonths = data.filter((_, i) => isForecast(i)).map(m => m.month);
+  const ticks = pickTicks({ granularity: g, todayIdx: series.todayIdx, points: data }, narrow);
+  const maxTotal = Math.max(...data.map(d => d.total));
+  const dec = g === 'month' ? 0 : maxTotal < 1_000_000 ? 2 : 1; // 年間は従来どおり整数
+  const subtitle = periodType === 'annual' ? 'デモ用ダミーデータ・年度順（4月〜3月）' : `デモ用ダミーデータ・${series.caption}`;
   return (
     <section
       className="bg-white border border-gray-200 rounded-xl p-4"
@@ -70,7 +91,7 @@ export function RankSalesStackedBar({ scope, height = 300 }: { scope: RankSalesS
     >
       <div className="flex items-baseline justify-between mb-2">
         <h2 className="text-sm font-bold text-gray-900">{title}</h2>
-        <span className="text-xs text-gray-600">デモ用ダミーデータ・年度順（4月〜3月）</span>
+        <span className="text-xs text-gray-600">{subtitle}</span>
       </div>
       <div className="w-full" style={{ height }} role="img" aria-label={title}>
         <ResponsiveContainer width="100%" height="100%">
@@ -78,17 +99,17 @@ export function RankSalesStackedBar({ scope, height = 300 }: { scope: RankSalesS
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
             <XAxis
               dataKey="month"
-              interval={X_AXIS_INTERVAL}
-              tickFormatter={(v: string) => formatMonthTick(v, narrow)}
+              interval={X_AXIS_INTERVAL} ticks={ticks}
+              tickFormatter={(v: string) => (g === 'month' ? formatMonthTick(v, narrow) : tickText(g, v))}
               tick={{ fontSize: narrow ? 10 : 11, fill: '#6b7280' }} tickLine={false} axisLine={{ stroke: '#e5e7eb' }} />
             <YAxis
-              tickFormatter={v => formatMillionYen(Number(v), 0)}
+              tickFormatter={v => formatMillionYen(Number(v), dec)}
               tick={{ fontSize: 11, fill: '#6b7280' }}
               tickLine={false}
               axisLine={false}
               width={72}
             />
-            <Tooltip content={<RankTooltip forecastMonths={forecastMonths} />} />
+            <Tooltip content={<RankTooltip forecastMonths={forecastMonths} totalLabel={TOTAL_LABEL[g]} />} />
             {STACK_ORDER.map((r, i) => (
               <Bar
                 key={r.key}
@@ -99,7 +120,7 @@ export function RankSalesStackedBar({ scope, height = 300 }: { scope: RankSalesS
                 radius={i === STACK_ORDER.length - 1 ? [2, 2, 0, 0] : [0, 0, 0, 0]}
               >
                 {data.map((m, i) => (
-                  <Cell key={m.month} fillOpacity={isForecastMonthIndex(i) ? FORECAST_OPACITY : 1} />
+                  <Cell key={m.month} fillOpacity={isForecast(i) ? FORECAST_OPACITY : 1} />
                 ))}
               </Bar>
             ))}
@@ -121,7 +142,7 @@ export function RankSalesStackedBar({ scope, height = 300 }: { scope: RankSalesS
               />
             ))}
           </span>
-          12月〜3月は見込み
+          {periodType === 'annual' ? '12月〜3月は見込み' : '未確定（契約0）の日・週は見込み'}
         </span>
       </div>
     </section>

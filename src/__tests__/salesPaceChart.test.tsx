@@ -1,10 +1,22 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { cloneElement, type ReactElement } from 'react';
 import { render, screen } from '@testing-library/react';
 import {
   calcPaceSeries, calcPaceSummary, getSalesPaceSeries, getMonthlyActuals, ANNUAL_TARGETS, CLOSED_MONTHS,
   type SalesPaceScope,
 } from '../features/dashboard/salesPaceDummy';
-import { SalesPaceChart } from '../features/dashboard/SalesPaceChart';
+import {
+  SalesPaceChart, BAR_AXIS_ID, LINE_AXIS_ID, BAR_AXIS_HEADROOM, COLOR_BAR, COLOR_CUM,
+} from '../features/dashboard/SalesPaceChart';
+
+// jsdom では ResponsiveContainer の幅が 0 になるため、固定サイズで描画させる
+vi.mock('recharts', async importOriginal => {
+  const orig = await importOriginal<typeof import('recharts')>();
+  return {
+    ...orig,
+    ResponsiveContainer: ({ children }: { children: ReactElement }) => cloneElement(children, { width: 800, height: 320 }),
+  };
+});
 
 class RO { observe() {} unobserve() {} disconnect() {} }
 beforeEach(() => { (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = RO; });
@@ -74,5 +86,48 @@ describe('SalesPaceChart 描画', () => {
     expect(st.textContent).toContain('11月');
     expect(st.textContent).toContain(scope === 'company' ? '遅れ' : '先行');
     expect(st.getAttribute('data-ahead')).toBe(scope === 'company' ? 'false' : 'true');
+  });
+});
+
+describe('2軸化（棒=右軸・折れ線=左軸）', () => {
+  it('軸ID は別・上限倍率は 2.5〜3 倍', () => {
+    expect(BAR_AXIS_ID).not.toBe(LINE_AXIS_ID);
+    expect(BAR_AXIS_HEADROOM).toBeGreaterThanOrEqual(2.5);
+    expect(BAR_AXIS_HEADROOM).toBeLessThanOrEqual(3);
+    expect(COLOR_BAR).not.toBe(COLOR_CUM);
+  });
+  it.each(SCOPES)('%s: Y 軸が左右2本・ラベルと凡例が軸を明記し、棒は右軸スケール', scope => {
+    const { container } = render(<SalesPaceChart scope={scope} />);
+    expect(container.querySelectorAll('.recharts-yAxis')).toHaveLength(2);
+    // 棒は右軸: 上限が月次最大の約2.8倍なので、棒の高さはプロット高（約260px）の半分以下
+    const heights = Array.from(container.querySelectorAll('.recharts-bar-rectangle path')).map(p => Number(p.getAttribute('height')));
+    expect(Math.max(...heights)).toBeLessThan(320 * 0.5);
+    const text = container.textContent ?? '';
+    expect(text).toContain('累積（百万円）');
+    expect(text).toContain('月次（百万円）');
+    expect(text).toContain('月次確定売上（右軸）');
+    expect(text).toContain('累積確定売上（左軸）');
+    expect(text).toContain('目標ペース（累積）');
+    expect(container.querySelectorAll('.recharts-bar-rectangle').length).toBe(8);
+  });
+  it('最新月（11月）の点を強調し値ラベルを出す', () => {
+    const { container } = render(<SalesPaceChart scope="personal" />);
+    const last = container.querySelector('[data-testid="sales-pace-last-point"]');
+    expect(last).toBeTruthy();
+    expect(last!.textContent).toMatch(/^\d+\.\d百万円$/);
+  });
+});
+
+describe('数値の不変', () => {
+  it('ペース比は 個人+7.5% / チーム+2.1% / 全社−3.1%', () => {
+    const r = (sc: SalesPaceScope) => Number(calcPaceSummary(getSalesPaceSeries(sc))!.ratioPct.toFixed(1));
+    expect(r('personal')).toBe(7.5);
+    expect(r('team')).toBe(2.1);
+    expect(r('company')).toBe(-3.1);
+  });
+  it('個人の 11月累積は 34.9百万円・目標は 48.7百万円', () => {
+    const s = getSalesPaceSeries('personal');
+    expect((s[7].cumulative! / 1_000_000).toFixed(1)).toBe('34.9');
+    expect(ANNUAL_TARGETS.personal).toBe(48_700_000);
   });
 });

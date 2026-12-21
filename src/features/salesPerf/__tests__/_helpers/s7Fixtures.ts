@@ -53,7 +53,7 @@ export function makeContract(
     productType: "終身保険",
     monthlyPremium: 30000,
     firstYearCommission: 200000,
-    confidenceCode: "fixed",
+    confidenceCode: "S", contracted: true,
     confidenceAgg: "fixed",
     establishedDate: "2025-07-10",
     month: 4,

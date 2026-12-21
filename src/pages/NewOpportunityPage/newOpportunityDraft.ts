@@ -6,7 +6,7 @@ import type { AppState } from '../../store/_internal/types';
 import { format } from 'date-fns';
 import { normalizeStage, STAGE_MILESTONE_KEY, STAGE_ORDER_7 } from '../../utils/opportunityStage';
 import { PRODUCT_CATEGORY_LABELS } from '../../components/opportunity/proposalProductMeta';
-import { getMilestoneOrderWarnings } from '../../utils/householdBatchEntry';
+import { getMilestoneOrderWarnings, DEFAULT_CONFIDENCE } from '../../utils/householdBatchEntry';
 
 export const INITIAL_STAGES: OpportunityStage[] = [
   'first_consult', 'lifeplan', 'proposed',
@@ -46,7 +46,7 @@ export function makeInitialDraft(ownerId: string): OpportunityDraft {
     targetPersonIds: [],
     categories: [],
     proposalProducts: [],
-    confidence: '',
+    confidence: DEFAULT_CONFIDENCE,
     channelId: '',
     channelTouched: false,
     memo: '',
@@ -98,7 +98,7 @@ export function isDraftDirty(d: OpportunityDraft): boolean {
     d.targetPersonIds.length > 0 ||
     d.categories.length > 0 ||
     d.proposalProducts.length > 0 ||
-    d.confidence !== '' ||
+    (d.confidence !== '' && d.confidence !== DEFAULT_CONFIDENCE) ||
     d.channelTouched ||
     Object.keys(d.milestones).length > 0 ||
     d.memo.trim() !== ''

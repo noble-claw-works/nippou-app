@@ -104,9 +104,9 @@ export function SalesDashboardPage() {
 
       {/* ランク別 月次売上 */}
       <div className="mb-4">
-        <CommissionTargetCard scope="personal" />
-        <SalesPaceChart scope="personal" />
-        <RankSalesStackedBar scope="personal" />
+        <CommissionTargetCard scope="personal" periodType={periodType} period={selectedPeriod} />
+        <SalesPaceChart scope="personal" periodType={periodType} period={selectedPeriod} />
+        <RankSalesStackedBar scope="personal" periodType={periodType} period={selectedPeriod} />
       </div>
 
       {/* 達成カードレーン (最重要 UI) */}

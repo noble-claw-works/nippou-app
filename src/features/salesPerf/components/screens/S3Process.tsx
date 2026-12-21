@@ -202,9 +202,9 @@ export function S3Process() {
           <span className="text-red-500 font-semibold">赤</span>: 転換率が担当者内で最低水準（25%未満相当）
         </p>
         <p>
-          契約世帯: 同一 household_id をユニーク集計 / 契約件数: 確定(fixed)件数の合計
+          契約世帯: 同一 household_id をユニーク集計 / 契約件数: 契約日ありの件数の合計
         </p>
-        <p>確度シナリオはグローバルフィルタに連動（契約カウントは「確定」のみ）</p>
+        <p>確度シナリオはグローバルフィルタに連動（契約カウントは契約日ありのみ）</p>
       </div>
     </div>
   );

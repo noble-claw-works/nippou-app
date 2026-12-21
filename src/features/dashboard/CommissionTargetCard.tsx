@@ -4,12 +4,18 @@ import {
   BarChart, Bar, XAxis, YAxis, ReferenceLine, ResponsiveContainer,
 } from 'recharts';
 import {
-  COMMISSION_DUMMY, COMMISSION_SCOPE_LABEL, calcCommissionSummary,
+  COMMISSION_SCOPE_LABEL, calcCommissionSummary,
   type CommissionScope,
 } from './commissionDummy';
+import { getCommissionInput, COMMISSION_PERIOD_LABEL } from './commissionPeriod';
+import type { PeriodType } from '../../utils/salesPeriod';
 
 export interface CommissionTargetCardProps {
   scope: CommissionScope;
+  /** 期間種別（省略=年間=従来表示）。目標は 月=年間÷12 / 四半期=年間÷4 */
+  periodType?: PeriodType;
+  /** 'YYYY-MM' | 'YYYY-Qn' | 'YYYY' */
+  period?: string;
 }
 
 const yen = (v: number) => '¥' + Math.abs(v).toLocaleString('ja-JP');
@@ -20,8 +26,8 @@ const COLOR_FORECAST = '#93c5fd';
 const COLOR_OK = '#15803d';
 const COLOR_WARN = '#b45309';
 
-export function CommissionTargetCard({ scope }: CommissionTargetCardProps) {
-  const s = calcCommissionSummary(COMMISSION_DUMMY[scope]);
+export function CommissionTargetCard({ scope, periodType = 'annual', period = '' }: CommissionTargetCardProps) {
+  const s = calcCommissionSummary(getCommissionInput(scope, periodType, period));
   const accent = s.achieved ? COLOR_OK : COLOR_WARN;
   const gaugeValue = Math.min(s.achievementRate, 100);
   const barMax = Math.max(s.total, s.target) * 1.08;
@@ -38,9 +44,15 @@ export function CommissionTargetCard({ scope }: CommissionTargetCardProps) {
       className="bg-white border border-gray-200 rounded-xl shadow-sm p-5"
       data-testid="commission-target-card"
       data-scope={scope}
+      data-period-type={periodType}
     >
       <h3 className="text-base font-semibold text-gray-800 mb-4">
         手数料 目標進捗（{COMMISSION_SCOPE_LABEL[scope]}）
+        {periodType !== 'annual' && (
+          <span className="ml-2 text-xs font-normal text-gray-600" data-testid="commission-period">
+            {COMMISSION_PERIOD_LABEL[periodType]} {period}
+          </span>
+        )}
       </h3>
 
       <div className="flex flex-col md:flex-row gap-6 items-center">

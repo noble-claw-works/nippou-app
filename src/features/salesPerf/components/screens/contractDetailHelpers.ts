@@ -16,6 +16,7 @@ import type { SortKey, SortDir } from "./contractDetailTypes";
 // 確度表示ラベル
 // ----------------------------------------
 export function confidenceLabel(c: SalesContract): string {
+  if (c.contracted) return "契約";
   if (c.line === "life") {
     return CONFIDENCE_LIFE_LABELS[c.confidenceCode] ?? c.confidenceCode;
   }

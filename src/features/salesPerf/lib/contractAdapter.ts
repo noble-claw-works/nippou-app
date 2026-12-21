@@ -41,9 +41,10 @@ export function categoryToLine(cat: ProductCategory): SalesLine {
  */
 export function confidenceUnifiedToRaw(c?: ConfidenceUnified): string {
   if (!c) return "B"; // 未設定 → 中間値
-  // seed 表記は日本語: fixed="確定" S="S" A="A" B="B" C="C" D="D" first="初見"
+  // seed 表記は日本語: S="S" A="A" B="B" C="C" D="D"
+  // 旧データの "fixed"（確定）は S に読み替える
+  if ((c as string) === "fixed") return "S";
   const MAP: Record<ConfidenceUnified, string> = {
-    fixed: "確定",
     S: "S",
     A: "A",
     B: "B",
@@ -187,7 +188,7 @@ export function policyToContractRaw(
     product_type: policy.productName || policy.productCategory,
     monthly_premium: policy.monthlyPremium,
     first_year_commission: commission,
-    confidence: "確定",
+    confidence: "S", // 確定は確度ではなく契約日（established_date）で判断
     application_date: undefined,
     established_date: policy.startDate,
     had_meeting: true,

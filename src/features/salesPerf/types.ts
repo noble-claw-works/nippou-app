@@ -11,16 +11,16 @@ export type LineFilter = 'life' | 'nonlife' | 'both';
 // ----------------------------------------
 // 確度型 (生保/損保 別ラダー)
 // ----------------------------------------
-/** 生保確度: 確定/S/A/B/初見 */
-export type ConfidenceLife = 'fixed' | 'S' | 'A' | 'B' | 'first';
+/** 生保確度: 損保と同じ S/A/B/C/D（「確定」は確度ではなく契約日で判断。旧「初見」は D に読み替え） */
+export type ConfidenceLife = 'S' | 'A' | 'B' | 'C' | 'D';
 
-/** 損保確度: 確定/S/A/B/C/D */
-export type ConfidenceNonlife = 'fixed' | 'S' | 'A' | 'B' | 'C' | 'D';
+/** 損保確度: S/A/B/C/D */
+export type ConfidenceNonlife = 'S' | 'A' | 'B' | 'C' | 'D';
 
 /** 共通確度コード (どちらか) */
 export type ConfidenceCode = ConfidenceLife | ConfidenceNonlife;
 
-/** 集約軸3値: 確定 / 確定+S / 確定+S+A */
+/** 集約軸3値: 契約(契約日あり) / 契約+S / 契約+S+A（キー 'fixed' は契約済みの意味） */
 export type ConfidenceAgg = 'fixed' | 'fixed_s' | 'fixed_s_a';
 
 // ----------------------------------------
@@ -70,6 +70,8 @@ export interface SalesContract {
   confidenceCode: ConfidenceCode | 'unknown';
   /** fixed/S/A のいずれか以下に集約 */
   confidenceAgg: ConfidenceAgg | null;
+  /** 契約済み（契約日あり）。「確定」集計の判定はこれで行う */
+  contracted: boolean;
   /** 年度不整合=null (要確認) */
   establishedDate: string | null;
   /** established_date から算出 (会計月 4=1, 3=12) */
@@ -186,7 +188,6 @@ export interface ConfidenceStackPoint {
   B: number;
   C: number;
   D: number;
-  first: number;
 }
 
 export interface OwnerRankRow {

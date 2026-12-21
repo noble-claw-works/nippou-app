@@ -172,6 +172,8 @@ describe('ページ結線（3ペイン）', () => {
     expect(disabledPanes(container)).toBe(0);
     // W7: 案件名は世帯名から自動入力される。確度・チャネルが未選択なら作成できない（エラー表示）
     expect((screen.getByLabelText(/案件名/) as HTMLInputElement).value).toMatch(/保険見直し$/);
+    // 確度の既定値は C。未選択に戻すと作成できない
+    fireEvent.change(screen.getByLabelText(/確度/), { target: { value: '' } });
     const n0 = useAppStore.getState().opportunities.length;
     fireEvent.click(create);
     expect(useAppStore.getState().opportunities.length).toBe(n0);

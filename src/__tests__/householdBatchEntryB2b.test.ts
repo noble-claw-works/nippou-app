@@ -230,9 +230,9 @@ describe('duplicateDraft — B-2bフィールドの非継承', () => {
     expect(dup.channelId).toBe('ch_agency_shinjuku');
   });
 
-  test('複製時に確度はリセットされること', () => {
+  test('複製時に確度は既定値(C)に戻ること', () => {
     const dup = duplicateDraft(sourceWithB2b, {});
-    expect(dup.confidence).toBeUndefined();
+    expect(dup.confidence).toBe('C');
   });
 
   test('複製時に tasks は空配列でリセットされること', () => {

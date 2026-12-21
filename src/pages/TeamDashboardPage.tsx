@@ -130,9 +130,9 @@ export function TeamDashboardPage() {
 
       {/* ランク別 月次売上 */}
       <div className="mb-4">
-        <CommissionTargetCard scope="team" />
-        <SalesPaceChart scope="team" />
-        <RankSalesStackedBar scope="team" />
+        <CommissionTargetCard scope="team" periodType={periodType} period={selectedPeriod} />
+        <SalesPaceChart scope="team" periodType={periodType} period={selectedPeriod} />
+        <RankSalesStackedBar scope="team" periodType={periodType} period={selectedPeriod} />
       </div>
 
       {/* チーム集計 達成カードレーン */}

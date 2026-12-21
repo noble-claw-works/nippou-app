@@ -69,7 +69,7 @@ export function createEmptyDraft(params: {
     // B-2a 拡張フィールド
     contractorPersonId: params.contractorPersonId,
     channelId: params.channelId,
-    confidence: undefined,
+    confidence: DEFAULT_CONFIDENCE,
     // B-2b 拡張フィールド（新規は空で初期化）
     milestones: undefined,
     deficiencies: undefined,
@@ -100,7 +100,7 @@ export function duplicateDraft(
     title: `${source.title} (複製)`,
     proposalProducts: clonedProducts,
     totalMonthlyPremium: undefined,
-    confidence: undefined,
+    confidence: DEFAULT_CONFIDENCE,
     // 継承: contractorPersonId・channelId（ヘッダー優先・引数で上書き可）
     contractorPersonId: params.contractorPersonId ?? source.contractorPersonId,
     channelId: params.channelId ?? source.channelId,
@@ -339,7 +339,6 @@ export function getParentChannelId(
 // 7. 確度ラベル
 // ─────────────────────────────────────────────────────────────
 export const CONFIDENCE_LABELS: Record<ConfidenceUnified, string> = {
-  fixed: "確定",
   S: "S（申込済）",
   A: "A（高見込）",
   B: "B（中見込）",
@@ -347,8 +346,10 @@ export const CONFIDENCE_LABELS: Record<ConfidenceUnified, string> = {
   D: "D（初期接触）",
 };
 
+/** 新しく案件を作るときの確度の既定値（既存データの未設定は書き換えない） */
+export const DEFAULT_CONFIDENCE: ConfidenceUnified = "C";
+
 export const CONFIDENCE_OPTIONS: ConfidenceUnified[] = [
-  "fixed",
   "S",
   "A",
   "B",

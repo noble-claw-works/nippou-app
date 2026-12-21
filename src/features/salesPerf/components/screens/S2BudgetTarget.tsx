@@ -37,9 +37,9 @@ function amountCellClass(actual: number, budget: number): string {
 // ----------------------------------------
 const TABLE_COLS = [
   { key: 'label',       label: '月',            align: 'left'   as const },
-  { key: 'actual',      label: '確定',          align: 'right'  as const },
-  { key: 'actual_s',    label: '確定＋S',       align: 'right'  as const },
-  { key: 'actual_s_a',  label: '確定＋S＋A',   align: 'right'  as const },
+  { key: 'actual',      label: '契約',          align: 'right'  as const },
+  { key: 'actual_s',    label: '契約＋S',       align: 'right'  as const },
+  { key: 'actual_s_a',  label: '契約＋S＋A',   align: 'right'  as const },
   { key: 'progressRate',label: '進捗率',        align: 'right'  as const },
   { key: 'budget',      label: '月次予算',      align: 'right'  as const },
   { key: 'cumBudget',   label: '予算積上げ',    align: 'right'  as const },

@@ -88,7 +88,7 @@ describe('T8 作成', () => {
     expect(validateDraft(d, 'c1')).toBe('案件名は必須です');
     expect(validateDraft({ ...d, title: '見直し', ownerId: '' }, 'c1')).toBe('担当者は必須です');
     expect(validateDraft({ ...d, title: '見直し' }, '')).toBe('世帯を選択してください');
-    expect(validateDraft({ ...d, title: '見直し' }, 'c1')).toBe('確度を選んでください');
+    expect(validateDraft({ ...d, title: '見直し', confidence: '' }, 'c1')).toBe('確度を選んでください');
     expect(validateDraft({ ...d, title: '見直し', confidence: 'A' }, 'c1')).toBe('チャネルを選んでください');
     expect(validateDraft({ ...d, title: '見直し', confidence: 'A', channelId: 'ch_other' }, 'c1')).toBe('チャネルを選んでください');
     expect(validateDraft({ ...d, title: '見直し', confidence: 'A', channelId: 'ch_x' }, 'c1')).toBeNull();
@@ -107,13 +107,23 @@ describe('T8 作成', () => {
   });
 });
 
+describe('新規の確度の既定値', () => {
+  it('新規の確度の既定値が C', () => {
+    expect(makeInitialDraft('u1').confidence).toBe('C');
+    expect(buildOpportunityInput({ ...makeInitialDraft('u1'), title: 't' }, 'c1').confidence).toBe('C');
+  });
+  it('既定値のままなら下書きは未入力扱い', () => {
+    expect(isDraftDirty(makeInitialDraft('u1'))).toBe(false);
+  });
+});
+
 describe('T9 作成値の形', () => {
   it('カテゴリは検討カテゴリ＋提案商品カテゴリの重複なし和集合', () => {
     const d: OpportunityDraft = { ...makeInitialDraft('u1'), title: 't', categories: ['medical', 'life'], proposalProducts: [P1, P2] };
     expect(buildOpportunityInput(d, 'c1').productCategories).toEqual(['medical', 'life']);
   });
   it('確度が空なら confidence キー自体を持たない／ありなら渡す', () => {
-    const d = { ...makeInitialDraft('u1'), title: 't' };
+    const d = { ...makeInitialDraft('u1'), title: 't', confidence: '' as OpportunityDraft['confidence'] };
     expect('confidence' in buildOpportunityInput(d, 'c1')).toBe(false);
     const withConf = buildOpportunityInput({ ...d, confidence: 'A' as OpportunityDraft['confidence'] }, 'c1');
     expect(withConf.confidence).toBe('A');

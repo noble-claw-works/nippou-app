@@ -100,7 +100,7 @@ export function S1Summary() {
   const visibleCodes = useMemo(() => {
     if (filter.confidenceScenario === 'fixed') return ['fixed'];
     if (filter.confidenceScenario === 'fixed_s') return ['fixed', 'S'];
-    return ['fixed', 'S', 'A', 'B', 'C', 'D', 'first'];
+    return ['fixed', 'S', 'A', 'B', 'C', 'D'];
   }, [filter.confidenceScenario]);
 
   return (
@@ -132,7 +132,7 @@ export function S1Summary() {
           />
           {/* 確定手数料 */}
           <KpiCard
-            title="確定手数料"
+            title="確定手数料（契約済み）"
             value={formatAmount(kpi.confirmedCommission, showMillions)}
             icon={<TrendingUp className="w-4 h-4" />}
             variant={progressVariant}
@@ -144,7 +144,7 @@ export function S1Summary() {
             value={formatPercent(kpi.progressRate)}
             icon={<BarChart2 className="w-4 h-4" />}
             variant={progressVariant}
-            subValue="確定累計 ÷ 予算積上げ"
+            subValue="確定のみ（ダッシュボードの対目標と同じ）"
             description="確定手数料 ÷ 年間予算 × 100"
           />
           {/* 目標差額 */}

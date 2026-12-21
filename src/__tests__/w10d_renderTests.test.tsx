@@ -112,6 +112,7 @@ describe("W10b-9 保険商品タブ", () => {
 describe("W10b-6 / W10c クイック作成の作成エラー全件表示と最初の欄へのフォーカス", () => {
   it("確度・チャネルが不足 → 両方並び、フォーカスは確度（案件名ではない）", () => {
     render(<MemoryRouter><QuickOpportunityModal householdId="c1" householdName="テスト世帯" onCreated={() => {}} onClose={() => {}} /></MemoryRouter>);
+    fireEvent.change(document.getElementById("quick-opp-confidence")!, { target: { value: "" } });
     fireEvent.click(screen.getByText("作成して選択"));
     const s = screen.getByTestId("quick-opp-error-summary");
     expect(s.getAttribute("role")).toBe("alert");

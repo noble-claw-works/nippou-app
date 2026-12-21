@@ -14,29 +14,19 @@ import {
 } from 'recharts';
 import type { ConfidenceStackPoint } from '../../types';
 import { formatMillionYen } from '../../lib/format';
-import { FISCAL_MONTH_LABELS } from '../../constants';
+import { FISCAL_MONTH_LABELS, CONFIDENCE_COLORS } from '../../constants';
 
 // ----------------------------------------
 // 確度の色マップ
 // ----------------------------------------
-const CONFIDENCE_COLORS: Record<string, string> = {
-  fixed: '#16a34a',  // 緑: 確定
-  S:     '#2563eb',  // 青: S
-  A:     '#7c3aed',  // 紫: A
-  B:     '#d97706',  // 琥珀: B
-  C:     '#dc2626',  // 赤: C
-  D:     '#6b7280',  // 灰: D
-  first: '#0891b2',  // シアン: 初見
-};
-
+// 色は constants.ts の CONFIDENCE_COLORS に集約（ダッシュボードのランク別と合わせる時はそこだけ直す）
 const CONFIDENCE_LABELS: Record<string, string> = {
-  fixed: '確定',
+  fixed: '契約',
   S: 'S',
   A: 'A',
   B: 'B',
   C: 'C',
   D: 'D',
-  first: '初見',
 };
 
 // ----------------------------------------
@@ -92,7 +82,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 // ----------------------------------------
 export function StackedConfidenceBar({
   data,
-  visibleCodes = ['fixed', 'S', 'A', 'B', 'C', 'D', 'first'],
+  visibleCodes = ['fixed', 'S', 'A', 'B', 'C', 'D'],
   height = 280,
 }: StackedConfidenceBarProps) {
   const chartData = data.map(p => ({

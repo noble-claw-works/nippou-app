@@ -10,6 +10,7 @@ import type {
 } from "../types";
 import { fiscalMonthToCalMonth, FISCAL_MONTH_LABELS } from "../constants";
 import { getScopeUserIds } from "./salePerfScope";
+import { dashboardAlignedS2 } from "./dashboardAlign";
 import {
   applyFilter,
   isInScenario,
@@ -38,6 +39,7 @@ export function budgetTable(
   role: "general" | "manager" | "admin" | "executive",
   currentUserId: string,
 ): BudgetTableRow[] {
+  const alignedS2 = dashboardAlignedS2(role, filter);
   const scopeIds = getScopeUserIds(role, currentUserId, filter, masters);
   const filtered = applyFilter(contracts, filter, scopeIds);
   let cumBudget = 0;
@@ -53,7 +55,8 @@ export function budgetTable(
       )
       .reduce((s, c) => s + validCommission(c), 0);
     const actual_s_a = mc.reduce((s, c) => s + validCommission(c), 0);
-    const budget = sumTargets(
+    const al = alignedS2?.[m - 1];
+    const budget = al ? al.budget : sumTargets(
       targets,
       { ...filter, periodMode: "single", singleMonth: m },
       "all",
@@ -67,12 +70,12 @@ export function budgetTable(
       month: m,
       label: FISCAL_MONTH_LABELS[m],
       calMonth: `${cy}-${String(cm).padStart(2, "0")}`,
-      actual,
-      actual_s,
-      actual_s_a,
+      actual: al ? al.actual : actual,
+      actual_s: al ? al.actual_s : actual_s,
+      actual_s_a: al ? al.actual_s_a : actual_s_a,
       budget,
       cumBudget,
-      progressRate,
+      progressRate: al ? safeDiv(al.actual * 100, cumBudget) : progressRate,
     };
   });
 }
@@ -100,6 +103,7 @@ export function cumulativeBudgetVsActual(
   role: "general" | "manager" | "admin" | "executive",
   currentUserId: string,
 ): CumulativeComboPoint[] {
+  const alignedS2 = dashboardAlignedS2(role, filter);
   const scopeIds = getScopeUserIds(role, currentUserId, filter, masters);
   const filtered = applyFilter(contracts, filter, scopeIds);
 
@@ -110,11 +114,16 @@ export function cumulativeBudgetVsActual(
     const monthContracts = filtered.filter(
       (c) => c.month === m && isInScenario(c, filter.confidenceScenario),
     );
-    const monthlyActual = monthContracts.reduce(
+    const al = alignedS2?.[m - 1];
+    const alActual = al
+      ? filter.confidenceScenario === "fixed" ? al.actual
+        : filter.confidenceScenario === "fixed_s" ? al.actual_s : al.actual_s_a
+      : 0;
+    const monthlyActual = al ? alActual : monthContracts.reduce(
       (s, c) => s + validCommission(c),
       0,
     );
-    const monthlyBudget = sumTargets(
+    const monthlyBudget = al ? al.budget : sumTargets(
       targets,
       { ...filter, periodMode: "single", singleMonth: m },
       "all",

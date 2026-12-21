@@ -44,7 +44,7 @@ function makeContract(overrides: Partial<SalesContract> = {}): SalesContract {
     productType: '終身保険',
     monthlyPremium: 30000,
     firstYearCommission: 200000,
-    confidenceCode: 'fixed',
+    confidenceCode: "S", contracted: true,
     confidenceAgg: 'fixed',
     establishedDate: '2025-07-10',
     month: 4,
@@ -150,10 +150,10 @@ describe('kpiSummary', () => {
 
   it('3集約シナリオ: fixed_s_a は fixed+S+A を含む', () => {
     const contracts = [
-      makeContract({ id: 'c1', confidenceCode: 'fixed', confidenceAgg: 'fixed', firstYearCommission: 100000 }),
-      makeContract({ id: 'c2', confidenceCode: 'S', confidenceAgg: 'fixed_s', firstYearCommission: 80000 }),
-      makeContract({ id: 'c3', confidenceCode: 'A', confidenceAgg: 'fixed_s_a', firstYearCommission: 60000 }),
-      makeContract({ id: 'c4', confidenceCode: 'B', confidenceAgg: null, firstYearCommission: 50000 }),
+      makeContract({ id: 'c1', confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', firstYearCommission: 100000 }),
+      makeContract({ id: 'c2', confidenceCode: 'S', contracted: false, confidenceAgg: 'fixed_s', firstYearCommission: 80000 }),
+      makeContract({ id: 'c3', confidenceCode: 'A', contracted: false, confidenceAgg: 'fixed_s_a', firstYearCommission: 60000 }),
+      makeContract({ id: 'c4', confidenceCode: 'B', contracted: false, confidenceAgg: null, firstYearCommission: 50000 }),
     ];
     const targets = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m =>
       makeTarget({ month: m, amount: 50000 }),
@@ -219,7 +219,7 @@ describe('funnelMetrics', () => {
       hadLifeplan: false,
       hadProposal: false,
       policyCollected: false,
-      confidenceCode: 'B',
+      confidenceCode: 'B', contracted: false,
       confidenceAgg: null,
     });
     const result = funnelMetrics([c], defaultFilter, masters, 'admin', 'u1');
@@ -244,9 +244,9 @@ describe('funnelMetrics', () => {
 
   it('ファネル転換率: proposals=3, contracts=1 → contractRate≈33.3', () => {
     const contracts = [
-      makeContract({ id: 'c1', hadProposal: true, confidenceCode: 'fixed', confidenceAgg: 'fixed', householdId: 'hh1' }),
-      makeContract({ id: 'c2', hadProposal: true, confidenceCode: 'A', confidenceAgg: 'fixed_s_a', householdId: 'hh2' }),
-      makeContract({ id: 'c3', hadProposal: true, confidenceCode: 'B', confidenceAgg: null, householdId: 'hh3' }),
+      makeContract({ id: 'c1', hadProposal: true, confidenceCode: "S", contracted: true, confidenceAgg: 'fixed', householdId: 'hh1' }),
+      makeContract({ id: 'c2', hadProposal: true, confidenceCode: 'A', contracted: false, confidenceAgg: 'fixed_s_a', householdId: 'hh2' }),
+      makeContract({ id: 'c3', hadProposal: true, confidenceCode: 'B', contracted: false, confidenceAgg: null, householdId: 'hh3' }),
     ];
     const result = funnelMetrics(contracts, defaultFilter, masters, 'admin', 'u1');
     // confirmed=1 (fixed のみ), proposals=3

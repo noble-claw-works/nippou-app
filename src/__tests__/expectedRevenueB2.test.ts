@@ -29,13 +29,13 @@ describe("calcExpectedRevenue", () => {
       [
         op({ expectedCloseDate: "2026-12-15", confidence: "S" }, [100000, 50000]),
         op({ expectedCloseDate: "2026-12-20", confidence: "B" }, [10000]),
-        op({ expectedCloseDate: "2027-01-05", confidence: "fixed" }, [20000]),
+        op({ expectedCloseDate: "2027-01-05", confidence: "fixed" as never }, [20000]),
       ],
       ["u1"],
     );
     expect(r.scheduled.map((b) => [b.key, b.amount])).toEqual([
       ["2026-12", 150000 * CONFIDENCE_WEIGHTS.S + 10000 * CONFIDENCE_WEIGHTS.B],
-      ["2027-01", 20000],
+      ["2027-01", 20000 * CONFIDENCE_WEIGHTS.S], // 旧データの fixed は S 扱い
     ]);
     expect(r.undecided.amount).toBe(0);
     expect(r.total).toBe(r.scheduledTotal);

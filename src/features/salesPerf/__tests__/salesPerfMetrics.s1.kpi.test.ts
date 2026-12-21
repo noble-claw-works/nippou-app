@@ -53,19 +53,19 @@ describe("kpiSummary", () => {
       makeContract({
         id: "c1",
         firstYearCommission: 100000,
-        confidenceCode: "fixed",
+        confidenceCode: "S", contracted: true,
         confidenceAgg: "fixed",
       }),
       makeContract({
         id: "c2",
         firstYearCommission: 200000,
-        confidenceCode: "S",
+        confidenceCode: "S", contracted: false,
         confidenceAgg: "fixed_s",
       }),
       makeContract({
         id: "c3",
         firstYearCommission: 300000,
-        confidenceCode: "A",
+        confidenceCode: "A", contracted: false,
         confidenceAgg: "fixed_s_a",
       }),
     ];
@@ -87,19 +87,19 @@ describe("kpiSummary", () => {
       makeContract({
         id: "c1",
         firstYearCommission: 100000,
-        confidenceCode: "fixed",
+        confidenceCode: "S", contracted: true,
         confidenceAgg: "fixed",
       }),
       makeContract({
         id: "c2",
         firstYearCommission: 200000,
-        confidenceCode: "S",
+        confidenceCode: "S", contracted: false,
         confidenceAgg: "fixed_s",
       }),
       makeContract({
         id: "c3",
         firstYearCommission: 300000,
-        confidenceCode: "A",
+        confidenceCode: "A", contracted: false,
         confidenceAgg: "fixed_s_a",
       }),
     ];
@@ -116,19 +116,19 @@ describe("kpiSummary", () => {
       makeContract({
         id: "c1",
         firstYearCommission: 100000,
-        confidenceCode: "fixed",
+        confidenceCode: "S", contracted: true,
         confidenceAgg: "fixed",
       }),
       makeContract({
         id: "c2",
         firstYearCommission: 200000,
-        confidenceCode: "S",
+        confidenceCode: "S", contracted: false,
         confidenceAgg: "fixed_s",
       }),
       makeContract({
         id: "c3",
         firstYearCommission: 300000,
-        confidenceCode: "A",
+        confidenceCode: "A", contracted: false,
         confidenceAgg: "fixed_s_a",
       }),
     ];

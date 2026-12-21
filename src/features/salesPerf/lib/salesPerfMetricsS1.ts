@@ -13,6 +13,7 @@ import type {
   OwnerRankRow,
 } from "../types";
 import { fiscalMonthToCalMonth } from "../constants";
+import { dashboardAlignedKpi, dashboardAlignedMonthly, dashboardAlignedStack } from "./dashboardAlign";
 import { getScopeUserIds, ownerName } from "./salePerfScope";
 import {
   applyFilter,
@@ -69,6 +70,10 @@ export function kpiSummary(
   );
   const yoyRate = safeDiv(confirmedCommission * 100, prevCommission);
 
+  // ダッシュボードの手数料カードと同じ出どころの値に統一（対象範囲のみ）
+  const aligned = dashboardAlignedKpi(role, filter);
+  if (aligned) return aligned;
+
   return {
     annualBudget,
     confirmedCommission,
@@ -89,6 +94,8 @@ export function monthlyCommissionVsBudget(
   role: "general" | "manager" | "admin" | "executive",
   currentUserId: string,
 ): MonthlyPoint[] {
+  const alignedM = dashboardAlignedMonthly(role, filter);
+  if (alignedM) return alignedM;
   const scopeIds = getScopeUserIds(role, currentUserId, filter, masters);
   const filtered = applyFilter(contracts, filter, scopeIds);
   const months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -133,6 +140,8 @@ export function stackedByConfidence(
   role: "general" | "manager" | "admin" | "executive",
   currentUserId: string,
 ): ConfidenceStackPoint[] {
+  const alignedS = dashboardAlignedStack(role, filter);
+  if (alignedS) return alignedS;
   const scopeIds = getScopeUserIds(role, currentUserId, filter, masters);
   const filtered = applyFilter(contracts, filter, scopeIds);
   const months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -141,7 +150,7 @@ export function stackedByConfidence(
     const mc = filtered.filter((c) => c.month === m);
     const sum = (code: string) =>
       mc
-        .filter((c) => c.confidenceCode === code)
+        .filter((c) => (code === "fixed" ? c.contracted : !c.contracted && c.confidenceCode === code))
         .reduce((s, c) => s + validCommission(c), 0);
     const { year: cy, month: cm } = fiscalMonthToCalMonth(m, filter.fiscalYear);
     return {
@@ -153,7 +162,6 @@ export function stackedByConfidence(
       B: sum("B"),
       C: sum("C"),
       D: sum("D"),
-      first: sum("first"),
     };
   });
 }

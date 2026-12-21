@@ -36,13 +36,13 @@ describe("stackedByConfidence", () => {
       makeContract({
         id: "c1",
         month: 1,
-        confidenceCode: "fixed",
+        confidenceCode: "S", contracted: true,
         firstYearCommission: 100000,
       }),
       makeContract({
         id: "c2",
         month: 1,
-        confidenceCode: "S",
+        confidenceCode: "S", contracted: false,
         firstYearCommission: 200000,
       }),
     ];
@@ -62,13 +62,13 @@ describe("stackedByConfidence", () => {
       makeContract({
         id: "c1",
         month: 1,
-        confidenceCode: "fixed",
+        confidenceCode: "S", contracted: true,
         firstYearCommission: 100000,
       }),
       makeContract({
         id: "c2",
         month: 6,
-        confidenceCode: "A",
+        confidenceCode: "A", contracted: false,
         firstYearCommission: 300000,
       }),
     ];
@@ -179,21 +179,21 @@ describe("ownerRanking", () => {
       makeContract({
         id: "c1",
         ownerId: "u1",
-        confidenceCode: "fixed",
+        confidenceCode: "S", contracted: true,
         confidenceAgg: "fixed",
         firstYearCommission: 100000,
       }),
       makeContract({
         id: "c2",
         ownerId: "u1",
-        confidenceCode: "S",
+        confidenceCode: "S", contracted: false,
         confidenceAgg: "fixed_s",
         firstYearCommission: 200000,
       }),
       makeContract({
         id: "c3",
         ownerId: "u1",
-        confidenceCode: "A",
+        confidenceCode: "A", contracted: false,
         confidenceAgg: "fixed_s_a",
         firstYearCommission: 300000,
       }),

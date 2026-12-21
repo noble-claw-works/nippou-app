@@ -10,7 +10,6 @@ export const CONFIDENCE_OPTIONS: Array<{
   { value: "B", label: "B — 中層確度" },
   { value: "C", label: "C — 標準確度" },
   { value: "D", label: "D — 要フォロー" },
-  { value: "fixed", label: "fixed — 確定済" },
 ];
 
 export const ACTIVITY_TYPE_OPTIONS: Array<{

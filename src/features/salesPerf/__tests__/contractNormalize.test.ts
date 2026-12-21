@@ -69,8 +69,8 @@ describe("parseAmount", () => {
 // ----------------------------------------
 describe("normalizeConfidence", () => {
   describe("生保", () => {
-    it('"確定" → fixed', () => {
-      expect(normalizeConfidence("確定", "life")).toBe("fixed");
+    it('旧データの "確定" → S に読み替え', () => {
+      expect(normalizeConfidence("確定", "life")).toBe("S");
     });
     it('"S" → S', () => {
       expect(normalizeConfidence("S", "life")).toBe("S");
@@ -78,8 +78,8 @@ describe("normalizeConfidence", () => {
     it('"s" (小文字) → S', () => {
       expect(normalizeConfidence("s", "life")).toBe("S");
     });
-    it('"初見" → first', () => {
-      expect(normalizeConfidence("初見", "life")).toBe("first");
+    it('旧"初見" → D に読み替え', () => {
+      expect(normalizeConfidence("初見", "life")).toBe("D");
     });
     it('"確定済" (ゆれ) → unknown', () => {
       expect(normalizeConfidence("確定済", "life")).toBe("unknown");
@@ -90,8 +90,8 @@ describe("normalizeConfidence", () => {
   });
 
   describe("損保", () => {
-    it('"確定" → fixed', () => {
-      expect(normalizeConfidence("確定", "nonlife")).toBe("fixed");
+    it('旧データの "確定" → S に読み替え', () => {
+      expect(normalizeConfidence("確定", "nonlife")).toBe("S");
     });
     it('"C" → C', () => {
       expect(normalizeConfidence("C", "nonlife")).toBe("C");
@@ -178,7 +178,8 @@ describe("normalizeContract", () => {
     expect(result._issues).toHaveLength(0);
     expect(result.monthlyPremium).toBe(30000);
     expect(result.firstYearCommission).toBe(216000);
-    expect(result.confidenceCode).toBe("fixed");
+    expect(result.confidenceCode).toBe("S");
+    expect(result.contracted).toBe(true);
     expect(result.confidenceAgg).toBe("fixed");
     expect(result.month).toBe(4); // 7月=会計月4
   });
@@ -230,6 +231,20 @@ describe("normalizeContract", () => {
     const raw = { ...baseRaw, first_year_commission: "" };
     const result = normalizeContract(raw);
     expect(result.firstYearCommission).toBeNull();
+  });
+
+  it("旧データ確定＋契約日なし → S（契約済みにならない）", () => {
+    const result = normalizeContract({ ...baseRaw, established_date: undefined });
+    expect(result.confidenceCode).toBe("S");
+    expect(result.contracted).toBe(false);
+    expect(result.confidenceAgg).toBe("fixed_s");
+  });
+
+  it("確度 S ＋契約日あり → 契約済み集計（確度は S のまま）", () => {
+    const result = normalizeContract({ ...baseRaw, confidence: "S" });
+    expect(result.confidenceCode).toBe("S");
+    expect(result.contracted).toBe(true);
+    expect(result.confidenceAgg).toBe("fixed");
   });
 
   it('確度"確定済" → unknown + confidence_unknown', () => {

@@ -112,7 +112,7 @@ describe("contractRows — 要確認フラグ (_issues)", () => {
       makeContract({
         id: "c1",
         ownerId: "u1",
-        confidenceCode: "unknown",
+        confidenceCode: "unknown", contracted: false,
         _issues: ["confidence_unknown"],
       }),
     ];

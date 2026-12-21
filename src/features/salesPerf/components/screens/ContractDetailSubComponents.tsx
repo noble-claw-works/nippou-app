@@ -68,13 +68,12 @@ export function LineBadge({ line }: { line: SalesContract["line"] }) {
 // 確度バッジ
 // ----------------------------------------
 const CONFIDENCE_COLOR_MAP: Record<string, string> = {
-  確定: "bg-green-100 text-green-700",
+  契約: "bg-green-100 text-green-700",
   S: "bg-blue-100 text-blue-700",
   A: "bg-cyan-100 text-cyan-700",
   B: "bg-yellow-100 text-yellow-700",
   C: "bg-orange-100 text-orange-700",
   D: "bg-red-100 text-red-700",
-  初見: "bg-gray-100 text-gray-600",
   不明: "bg-gray-100 text-gray-400",
 };
 

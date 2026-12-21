@@ -133,8 +133,8 @@ describe("categoryToLine", () => {
 // =====================================================
 
 describe("confidenceUnifiedToRaw", () => {
-  it("fixed → '確定'", () => {
-    expect(confidenceUnifiedToRaw("fixed")).toBe("確定");
+  it("旧データの fixed → 'S'（確定は契約日で判断）", () => {
+    expect(confidenceUnifiedToRaw("fixed" as never)).toBe("S");
   });
 
   it("S → 'S'", () => {
@@ -288,7 +288,7 @@ describe("policyToContractRaw", () => {
     expect(raw.line).toBe("life");
     expect(raw.monthly_premium).toBe(15000);
     expect(raw.established_date).toBe("2025-08-01");
-    expect(raw.confidence).toBe("確定");
+    expect(raw.confidence).toBe("S");
     expect(raw.policy_collected).toBe(true);
   });
 

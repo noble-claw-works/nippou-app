@@ -41,7 +41,7 @@ describe('W7 前段の日付は商談日が既定', () => {
 
 describe('W7 確度・チャネル必須', () => {
   it('順にエラー', () => {
-    const d = { ...makeInitialDraft('u1'), title: 'x' };
+    const d = { ...makeInitialDraft('u1'), title: 'x', confidence: '' as const };
     expect(validateDraft(d, 'c1')).toBe('確度を選んでください');
     expect(validateDraft({ ...d, confidence: 'A' }, 'c1')).toBe('チャネルを選んでください');
     expect(validateDraft({ ...d, confidence: 'A', channelId: 'ch_x' }, 'c1')).toBeNull();

@@ -1,14 +1,13 @@
 // =====================================================
 // expectedRevenue.ts — 見込み収益 = Σ(初年度手数料 × 確度)（B2 / Q4）
 // 対象: 進行中(status=open)の案件の提案商品。成立済み・失注は含めない。
-// 確度は案件単位 Opportunity.confidence（fixed/S/A/B/C/D）。実コードに重みの定義が無いため
+// 確度は案件単位 Opportunity.confidence（S/A/B/C/D。旧データの fixed は S 扱い）。実コードに重みの定義が無いため
 // ここに暫定重みを集約（変更はこの 1 か所）。確度未設定の案件は重み 0（集計外・件数だけ表示）。
 // 成約予定日（Opportunity.expectedCloseDate）が無い案件は月別に混ぜず「期間未定」で別枠。
 // =====================================================
 import type { ConfidenceUnified, Opportunity } from "../types";
 
 export const CONFIDENCE_WEIGHTS: Record<ConfidenceUnified, number> = {
-  fixed: 1,
   S: 0.9,
   A: 0.7,
   B: 0.5,
@@ -51,7 +50,7 @@ export function calcExpectedRevenue(
     if (o.status !== "open" || o.stage === "lost" || o.stage === "issued") continue;
     const products = o.proposalProducts ?? [];
     if (products.length === 0) continue;
-    const weight = o.confidence ? CONFIDENCE_WEIGHTS[o.confidence] : 0;
+    const weight = o.confidence ? (CONFIDENCE_WEIGHTS[o.confidence] ?? CONFIDENCE_WEIGHTS.S) : 0;
     if (!o.confidence) missingConfidenceCount++;
     const month = o.expectedCloseDate ? o.expectedCloseDate.slice(0, 7) : undefined;
     for (const p of products) {
