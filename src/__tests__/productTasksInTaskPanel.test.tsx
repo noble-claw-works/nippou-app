@@ -44,11 +44,29 @@ function Harness() {
   );
 }
 
+const openGroup = () => fireEvent.click(within(screen.getByTestId("task-product-group")).getByRole("button", { name: /介護保険/ }));
+
 describe("商品付帯タスクをタスク管理にも表示", () => {
-  it("タスク管理に商品見出しと付帯タスクが出て、件数が表示件数と一致", () => {
+  it("見出しは「商品名 完了/全数」で既定は閉じ、クリックで開閉。チェックで件数が更新", () => {
     render(<Harness />);
     const group = screen.getByTestId("task-product-group");
-    expect(within(group).getByText("介護保険")).toBeTruthy();
+    const head = within(group).getByRole("button", { name: "介護保険 0/2" });
+    expect(head.getAttribute("aria-expanded")).toBe("false");
+    expect(within(group).queryByText("告知書取得")).toBeNull();
+    fireEvent.click(head);
+    expect(head.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(within(group).getByRole("checkbox", { name: "告知書取得を完了にする" }));
+    expect(within(group).getByRole("button", { name: "介護保険 1/2" })).toBeTruthy();
+    fireEvent.click(within(group).getByRole("button", { name: "介護保険 1/2" }));
+    expect(within(group).queryByText("告知書取得")).toBeNull();
+    expect(screen.getByText(/タスク管理 \(1\/3\)/)).toBeTruthy();
+  });
+
+  it("タスク管理に商品見出しと付帯タスクが出て、件数が表示件数と一致", () => {
+    render(<Harness />);
+    openGroup();
+    const group = screen.getByTestId("task-product-group");
+    expect(within(group).getByText("介護保険 0/2")).toBeTruthy();
     expect(within(group).getByText("告知書取得")).toBeTruthy();
     expect(screen.getByText(/タスク管理 \(0\/3\)/)).toBeTruthy();
     expect(visibleOpportunityTasks(base)).toHaveLength(3);
@@ -58,6 +76,7 @@ describe("商品付帯タスクをタスク管理にも表示", () => {
     render(<Harness />);
     const card = screen.getByTestId("pp-tasks");
     fireEvent.click(within(card).getByRole("checkbox", { name: "告知書取得を完了にする" }));
+    openGroup();
     const group = screen.getByTestId("task-product-group");
     expect((within(group).getByRole("checkbox", { name: "告知書取得を完了にする" }) as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText(/タスク管理 \(1\/3\)/)).toBeTruthy();
@@ -65,6 +84,7 @@ describe("商品付帯タスクをタスク管理にも表示", () => {
 
   it("タスク管理側でチェックすると商品カード側にも反映される", () => {
     render(<Harness />);
+    openGroup();
     const group = screen.getByTestId("task-product-group");
     fireEvent.click(within(group).getByRole("checkbox", { name: "証券回収を完了にする" }));
     const card = screen.getByTestId("pp-tasks");

@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { Plus } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight, Plus } from "lucide-react";
 import type { Opportunity, Task, User } from "../../types";
 import { TaskRow } from "./TaskRow";
 import { DateInput } from "../../components/common/DateInput";
 import {
   opportunityScopeTasks,
   productTaskGroups,
+  type ProductTaskGroup,
   visibleOpportunityTasks,
 } from "../../utils/oppTaskGroups";
 
@@ -16,6 +17,35 @@ interface TasksTabProps {
   onAdd: (task: Omit<Task, "id" | "createdAt" | "updatedAt">) => void;
   onUpdate: (taskId: string, patch: Partial<Task>) => void;
   onRemove: (taskId: string) => void;
+}
+
+/** 商品付帯タスクの折りたたみ見出し「商品名 完了/全数」。既定は閉じる */
+function ProductGroup({ group, children }: { group: ProductTaskGroup; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const done = group.tasks.filter((t) => t.done).length;
+  const Icon = open ? ChevronDown : ChevronRight;
+  return (
+    <section
+      className="pt-2"
+      aria-label={`${group.productName}の商品付帯タスク`}
+      data-testid="task-product-group"
+    >
+      <h3 className="text-xs font-semibold text-gray-700 bg-gray-100 rounded">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="w-full flex items-center gap-1 px-2 py-1 text-left break-words"
+        >
+          <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {group.productName} {done}/{group.tasks.length}
+          </span>
+        </button>
+      </h3>
+      {open && children}
+    </section>
+  );
 }
 
 export function TasksTab({
@@ -171,19 +201,11 @@ export function TasksTab({
             <TaskRow key={task.id} task={task} {...taskRowCommon} />
           ))}
           {groups.map((g) => (
-            <section
-              key={g.productId || "orphan"}
-              className="pt-2"
-              aria-label={`${g.productName}の商品付帯タスク`}
-              data-testid="task-product-group"
-            >
-              <h3 className="text-xs font-semibold text-gray-700 bg-gray-100 rounded px-2 py-1 break-words">
-                {g.productName}
-              </h3>
+            <ProductGroup key={g.productId || "orphan"} group={g}>
               {g.tasks.map((task) => (
                 <TaskRow key={task.id} task={task} {...taskRowCommon} />
               ))}
-            </section>
+            </ProductGroup>
           ))}
         </div>
       )}

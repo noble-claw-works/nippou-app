@@ -32,6 +32,25 @@ const STAGE_BADGE_COLORS: Record<string, string> = {
   lost: "bg-gray-100 text-gray-500",
 };
 
+function PeopleChips({ label, names, testId }: { label: string; names: string[]; testId: string }) {
+  return (
+    <div className="flex items-start gap-1 min-w-0" data-testid={testId}>
+      <span className="text-gray-400 shrink-0">{label}:</span>
+      {names.length === 0 ? (
+        <span className="text-gray-700">—</span>
+      ) : (
+        <ul className="flex flex-wrap gap-1 min-w-0">
+          {names.map((n) => (
+            <li key={n} className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 break-words max-w-full">
+              {n}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function OpportunityCard({
   opp,
   users,
@@ -44,6 +63,10 @@ export function OpportunityCard({
   const [tasksOpen, setTasksOpen] = useState(false);
 
   const party = opportunityPartySummaryWithPolicies(opp, persons, policies);
+  const contractorNames =
+    party.contractorNames.length > 0
+      ? party.contractorNames
+      : [getContractorName(opportunityContractorId(opp), opp)].filter(Boolean);
   const tasks = opp.tasks ?? [];
   const pendingCount = tasks.filter((t) => !t.done).length;
 
@@ -127,17 +150,9 @@ export function OpportunityCard({
               {fcDate ?? "—"}
             </span>
           </div>
-          {/* 契約者 */}
-          <div className="flex items-center gap-1 truncate">
-            <span className="text-gray-400 shrink-0">契約者:</span>
-            <span className="truncate text-gray-700">
-              {party.contractor || getContractorName(opportunityContractorId(opp), opp) || "—"}
-            </span>
-          </div>
-          <div className="flex items-center gap-1 truncate" data-testid="opp-card-insured">
-            <span className="text-gray-400 shrink-0">被保険者:</span>
-            <span className="truncate text-gray-700">{party.insured || "—"}</span>
-          </div>
+          {/* 契約者・被保険者（全員を折り返し表示） */}
+          <PeopleChips label="契約者" names={contractorNames} testId="opp-card-contractor" />
+          <PeopleChips label="被保険者" names={party.insuredNames} testId="opp-card-insured" />
           <div className="col-span-2 flex items-start gap-1 min-w-0" data-testid="opp-card-product">
             <span className="text-gray-400 shrink-0">商品:</span>
             {party.productNames.length === 0 ? (

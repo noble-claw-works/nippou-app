@@ -26,7 +26,7 @@ describe("W10b 朱雀r12", () => {
     expect(opportunityContractorName(opp as never, persons)).toContain("山田 花子");
   });
 
-  it("複数商品は全商品名を出し「ほか」を使わない（契約者は従来どおり）", () => {
+  it("複数商品は全商品名を出し「ほか」を使わない（契約者も全員）", () => {
     const opp = {
       proposalProducts: [
         prod({ productName: "A", contractorPersonId: "p1", insuredPersonId: "p1" }),
@@ -37,7 +37,9 @@ describe("W10b 朱雀r12", () => {
     expect(s.product).toBe("A、B");
     expect(s.productNames).toEqual(["A", "B"]);
     expect(s.product).not.toContain("ほか");
-    expect(s.contractor).toBe("伊藤 和子 ほか1件");
+    expect(s.contractor).toBe("伊藤 和子、伊藤 次郎");
+    expect(s.contractor).not.toContain("ほか");
+    expect(s.contractorNames).toEqual(["伊藤 和子", "伊藤 次郎"]);
   });
 
   it("migration は世帯外契約者の商品に世帯主を補完しない", () => {

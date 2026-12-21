@@ -27,11 +27,9 @@ export function opportunityContractorName(
 
 type Persons = ReadonlyArray<{ id: string; name: string }>;
 
-/** W10b: 一覧カード用の要約。表示名は共通関数経由。複数は先頭 + ほかN件。世帯主フォールバックなし。 */
-function firstWithMore(names: string[]): string {
-  const uniq = Array.from(new Set(names.filter(Boolean)));
-  if (uniq.length === 0) return "";
-  return uniq.length > 1 ? uniq[0] + " ほか" + (uniq.length - 1) + "件" : uniq[0];
+/** 氏名は省略せず全員（重複除外）。「、」区切りの複合表記も分解して1名ずつにする。 */
+function allPeople(names: string[]): string[] {
+  return Array.from(new Set(names.flatMap((n) => (n ?? "").split("、").map((x) => x.trim())).filter(Boolean)));
 }
 
 /** 商品名は省略せず全件（重複除外）。 */
@@ -42,14 +40,20 @@ function allNames(names: string[]): string[] {
 export function opportunityPartySummary(
   opp: Pick<Opportunity, "contractorPersonId" | "proposalProducts">,
   persons: Persons,
-): { contractor: string; insured: string; product: string; productNames: string[] } {
+): { contractor: string; insured: string; product: string; productNames: string[]; contractorNames: string[]; insuredNames: string[] } {
   const products = opp.proposalProducts ?? [];
-  const contractor =
-    firstWithMore(products.map((p) => contractorDisplayName(p, persons))) ||
-    opportunityContractorName(opp, persons);
-  const insured = firstWithMore(products.map((p) => insuredDisplayName(p, persons)));
+  let contractorNames = allPeople(products.map((p) => contractorDisplayName(p, persons)));
+  if (contractorNames.length === 0) contractorNames = allPeople([opportunityContractorName(opp, persons)]);
+  const insuredNames = allPeople(products.map((p) => insuredDisplayName(p, persons)));
   const productNames = allNames(products.map((p) => (p.productName ?? "").trim()));
-  return { contractor, insured, product: productNames.join("、"), productNames };
+  return {
+    contractor: contractorNames.join("、"),
+    insured: insuredNames.join("、"),
+    product: productNames.join("、"),
+    productNames,
+    contractorNames,
+    insuredNames,
+  };
 }
 
 export function opportunityContractorId(
@@ -70,7 +74,7 @@ export function opportunityPartySummaryWithPolicies(
   opp: Pick<Opportunity, "id" | "stage" | "contractorPersonId" | "proposalProducts"> & { status?: string },
   persons: Persons,
   policies: ReadonlyArray<Policy> = [],
-): { contractor: string; insured: string; product: string; productNames: string[] } {
+): { contractor: string; insured: string; product: string; productNames: string[]; contractorNames: string[]; insuredNames: string[] } {
   const base = opportunityPartySummary(opp, persons);
   const isWon = opp.stage === "issued" || opp.status === "won";
   if ((opp.proposalProducts ?? []).length > 0 || !isWon) return base;
@@ -78,14 +82,16 @@ export function opportunityPartySummaryWithPolicies(
     (p) => p.sourceOpportunityId === opp.id || p.reflectionSource?.opportunityId === opp.id,
   );
   if (linked.length === 0) return base;
-  const contractor = firstWithMore(
+  const contractorNames = allPeople(
     linked.map((p) => externalPartyLabel(p.contractorExternal) || persons.find((x) => x.id === p.contractorPersonId)?.name || ""),
   );
-  const insured = firstWithMore(linked.map((p) => policyInsuredDisplayName(p, persons)));
+  const insuredNames = allPeople(linked.map((p) => policyInsuredDisplayName(p, persons)));
   const productNames = allNames(linked.map((p) => (p.productName ?? "").trim()));
   return {
-    contractor: contractor || base.contractor,
-    insured: insured || base.insured,
+    contractor: contractorNames.join("、") || base.contractor,
+    insured: insuredNames.join("、") || base.insured,
+    contractorNames: contractorNames.length ? contractorNames : base.contractorNames,
+    insuredNames: insuredNames.length ? insuredNames : base.insuredNames,
     product: productNames.join("、") || base.product,
     productNames: productNames.length ? productNames : base.productNames,
   };

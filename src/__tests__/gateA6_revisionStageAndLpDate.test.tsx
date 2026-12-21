@@ -8,7 +8,6 @@ import { currentStage } from "../utils/currentStage";
 import { revisingSyncTarget, syncStageWithDates } from "../utils/stageDateSync";
 import { collectOpportunityActivities } from "../utils/opportunityActivities";
 import { StageDatesPanel } from "../components/opportunity/StageDatesPanel";
-import { StageSelector } from "../components/opportunity/StageSelector";
 import { ProposalsTab } from "../pages/OpportunityDetailPage/ProposalsTab";
 import type { Opportunity } from "../types";
 
@@ -140,14 +139,6 @@ describe("GateA6 不具合2: 開いただけで LP提案日に今日が入らな
     expect(screen.getByTestId("stage-date-lifePlanDate").textContent).toContain("—");
     expect(JSON.stringify(live(opp.id))).toBe(snapshot);
     expect(live(opp.id).milestones?.lifePlanDate).toBeUndefined();
-  });
-
-  it("ステージ変更欄を開いても到達日は空・データ不変", () => {
-    const opp = make006();
-    const snapshot = JSON.stringify(live(opp.id));
-    render(<StageSelector opportunity={opp} />);
-    expect((document.getElementById("stage-change-date") as HTMLInputElement).value).toBe("");
-    expect(JSON.stringify(live(opp.id))).toBe(snapshot);
   });
 });
 

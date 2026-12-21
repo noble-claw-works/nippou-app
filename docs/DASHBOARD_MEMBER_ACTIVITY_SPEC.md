@@ -12,7 +12,7 @@
 
 ### 1.2 ダミーデータ（`memberCommissionDummy.ts`）
 - 営業 3 課を想定: t1（u1・u3・u4）／t2（u2・u7・u8）／t3（u9・u10・u11）。seed の `users.ts` に u7〜u11、チーム t3 を追加し t2 の所属を整備。
-- 年間値（目標／確定／合計見込）: u1=20,062,515…（`COMMISSION_DUMMY.personal`）、u3=38M/33M/34.1M、u4=47.165M/44.5M/46.5M、t2=125M/141M/143.7M、t3=132M/136.2M/137.8M ほか。
+- 年間値（目標／確定／合計見込）: u1=`COMMISSION_DUMMY.personal`、u3=38M/33M/34.1M、u4=47.165M/44.5M/46.5M、u2=40M/53.6M/55M、u9=46M/59.3M/60M 等。t1=`COMMISSION_DUMMY.team`、t2=125M/141M/143.7M、t3=132M/136.202M/137.802M。t1・t2・t3 の合計=全社。t2・t3 の月次は「全社−t1」を年間確定比で按分。
 - 整合: **メンバー合計=チーム値、チーム合計=全社値（`COMMISSION_DUMMY`）**。u1=personal、t1=team と一致。月次は 全社→チーム→メンバーの順に最大剰余法（`allocate`）で按分し、月ごとにも合計が一致。
 - 期間は `getCommissionMonthly` と `periodSplit` を共用（月=年÷12、四半期=年÷4）。
 - **未対応**: 達成ペース・ランク別グラフはメンバー／チームに切り替えない（スコープ別の既存ダミーのまま）。

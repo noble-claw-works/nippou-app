@@ -103,3 +103,27 @@
 | TT | `achievementCardRowScroll.test.tsx` | タブ切替で縦スクロールが動かず横だけ動く（未コミット） |
 
 未決: ペアMTGモード・一括変更（726835c・eebb347）の自動テストの有無は本追従で未確認。
+
+## 2026-12-21 追従2（#305・未コミット分）
+
+| 種別 | ファイル | 確認内容 |
+|---|---|---|
+| TT | `memberProgress.test.tsx` | メンバー/チーム進捗の達成率順・合計整合・遷移 |
+| TT | `features/dashboard/__tests__/salesActivity.test.tsx` | 営業活動指標の定義（成約率・平均単価・ファネル単調減少） |
+| TT | `householdMineFilter.test.tsx` | 担当絞込（検索時は全世帯） |
+| TT | `householdMemberView.test.tsx` | 世帯員アコーディオンと編集 |
+| TT | `stageAutoDetermine.test.tsx` | ステージ自動判定・失注にする/取消 |
+| TT | `productDates305.test.tsx` | 商品別日付・MAX 判定・移行 |
+| TT | `productTasksInTaskPanel.test.tsx` | 商品付帯タスク表示・件数一本化 |
+
+未テスト: 案件カードの商品チップ。
+
+## 2026-12-21 追従3（#305・rank_matrix_305／決定1331）
+
+| 種別 | ファイル | 確認内容 |
+|---|---|---|
+| TT | `rankSalesMatrix.test.tsx` | ランク別 グラフ↔表切替・6 行（D=0）・列数（月/週/日）・合計=グラフ系列・見込み淡色 |
+| TT | `decisions1331.test.tsx` | 契約者・被保険者の全員チップ（ほか表記なし）／BlockModal が StageSelector 不使用で自動判定表示 |
+| 更新 | `productTasksInTaskPanel.test.tsx` | 商品見出し「名 n/m」既定閉・開いて表示 |
+| 更新 | `w10bSuzakuR12.test.tsx` | 「ほか1件」→全員表示の期待に変更 |
+| 削除 | `gateA6_revisionStageAndLpDate.test.tsx` の StageSelector 該当 it | StageSelector 廃止に伴う |

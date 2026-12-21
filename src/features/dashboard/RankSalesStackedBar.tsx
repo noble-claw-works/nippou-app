@@ -11,6 +11,7 @@ import {
   type RankSalesScope,
 } from './rankSalesDummy';
 import { getRankPeriodSeries } from './rankPeriod';
+import { RankSalesMatrix } from './RankSalesMatrix';
 import { pickTicks, tickText, type Granularity } from './periodSplit';
 import type { PeriodType } from '../../utils/salesPeriod';
 
@@ -79,6 +80,7 @@ export function RankSalesStackedBar({ scope, height = 300, periodType = 'annual'
   const isForecast = (i: number) => series.forecast[i];
   const title = RANK_SALES_TITLES[scope];
   const narrow = useIsNarrow();
+  const [view, setView] = useState<'chart' | 'table'>('chart');
   const forecastMonths = data.filter((_, i) => isForecast(i)).map(m => m.month);
   const ticks = pickTicks({ granularity: g, todayIdx: series.todayIdx, points: data }, narrow);
   const maxTotal = Math.max(...data.map(d => d.total));
@@ -93,6 +95,15 @@ export function RankSalesStackedBar({ scope, height = 300, periodType = 'annual'
         <h2 className="text-sm font-bold text-gray-900">{title}</h2>
         <span className="text-xs text-gray-600">{subtitle}</span>
       </div>
+      <div className="flex justify-end mb-2" role="group" aria-label="表示切替">
+        {([['chart', 'グラフ'], ['table', '表（マトリックス）']] as const).map(([v, label]) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+            className={`px-2.5 py-1 text-xs border first:rounded-l-md last:rounded-r-md ${view === v ? 'bg-gray-800 text-white border-gray-800' : 'bg-white text-gray-700 border-gray-300'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {view === 'table' ? <RankSalesMatrix series={series} scope={scope} /> : (
       <div className="w-full" style={{ height }} role="img" aria-label={title}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
@@ -127,6 +138,7 @@ export function RankSalesStackedBar({ scope, height = 300, periodType = 'annual'
           </BarChart>
         </ResponsiveContainer>
       </div>
+      )}
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-700" data-testid="rank-sales-legend">
         {DISPLAY_ORDER.map(r => (
           <span key={r.key}><span style={{ color: r.color }}>■</span> {r.label}</span>

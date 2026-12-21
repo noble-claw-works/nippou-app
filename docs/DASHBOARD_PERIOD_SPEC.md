@@ -53,6 +53,15 @@
 - 見込みの月は塗りを薄く（`FORECAST_OPACITY`）、凡例にも薄い色見本。確定月数 `CONFIRMED_MONTH_COUNT`=9（4〜12月）、`isForecastMonthIndex(i)`=i≥9。
 - 12 月（`CURRENT_MONTH_INDEX`=8）は 1〜20 日の確定ダミー＋残りの見込み。年間目標は `ANNUAL_TARGETS`（12月20日時点で個人 +3.8% 先行／チーム −1.9% 遅れ／全社 −6.4% 遅れになる値）。
 
+### 4.1 グラフ／表（マトリックス）切替（rank_matrix_305）
+
+- `RankSalesStackedBar` 右上に「グラフ｜表（マトリックス）」切替（既定=グラフ、`aria-pressed`）。表は `RankSalesMatrix.tsx`、行定義・表示ヘルパは `rankMatrixData.ts`。
+- 数値はグラフと同じ `getRankPeriodSeries` の系列（合計がグラフと一致）。単位は万円（整数・桁区切り）。
+- 行=契約・S・A・B・C・D の 6 行（D はデータが無いため常に 0）。列=年は月／四半期は週／月は日（`COL_UNIT`）。
+- 合計: 右端に行合計、最下行に列合計、右下に総合計（ラベルは年度合計／期間合計／月合計 `TOTAL_LABEL`）。
+- 見込みの列は見出しを淡色（`data-forecast="1"`）。先頭列（ランク）は `sticky left-0` で固定、横スクロールは表の枠内だけ。
+- テスト: `rankSalesMatrix.test.tsx`（既定グラフ・切替／6 行・D=0／列数／合計一致／見込み淡色）。
+
 ## 5. 営業実績タブとダッシュボードの数字合わせ（`dashboardAlign.ts`）
 
 - 出どころ＝`COMMISSION_DUMMY`（主上提供の値・正）。営業実績タブ S1 の KPI（年間予算・確定手数料・進捗率・差額・前年比）を、次の条件のときだけダッシュボードと同値にする。
@@ -71,4 +80,4 @@
 
 ## 7. テスト
 
-`src/__tests__/salesPaceChart.test.tsx` / `salesPacePeriod.test.tsx` / `rankSalesChart.test.tsx` / `rankSalesPeriod.test.tsx` / `commissionTargetCard.test.tsx` / `achievementCardRowScroll.test.tsx` / `localDate.test.ts` / `todoDueDateContrast.test.ts`、`src/features/dashboard/__tests__/rankSalesChart.test.tsx`・`commissionNote.test.tsx`、`src/features/salesPerf/__tests__/dashboardAlign*.test.ts`（Align / AlignMonthly / AlignS2）・`confidenceColors.test.ts`・`confidenceNoFixed.test.ts`・`rankingAxisTicks.test.ts`。
+`src/__tests__/salesPaceChart.test.tsx` / `salesPacePeriod.test.tsx` / `rankSalesMatrix.test.tsx` / `rankSalesChart.test.tsx` / `rankSalesPeriod.test.tsx` / `commissionTargetCard.test.tsx` / `achievementCardRowScroll.test.tsx` / `localDate.test.ts` / `todoDueDateContrast.test.ts`、`src/features/dashboard/__tests__/rankSalesChart.test.tsx`・`commissionNote.test.tsx`、`src/features/salesPerf/__tests__/dashboardAlign*.test.ts`（Align / AlignMonthly / AlignS2）・`confidenceColors.test.ts`・`confidenceNoFixed.test.ts`・`rankingAxisTicks.test.ts`。

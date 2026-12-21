@@ -39,7 +39,6 @@
 - `src/components/opportunity/QuickOpportunityModal.tsx` (324行) — exports: QuickOpportunityModal（W7: 案件名自動・対象者全員選択・確度/チャネル必須）
 - `src/components/opportunity/StageBadge.tsx` (31行) — exports: StageBadge
 - `src/components/opportunity/StageDatesPanel.tsx` (61行) — exports: StageDatesPanel
-- `src/components/opportunity/StageSelector.tsx` (168行) — exports: StageSelector
 - `src/components/opportunity/proposalProductMeta.ts` (164行) — exports: PAYMENT_MODE_LABELS, paymentModeOf, PRODUCT_CATEGORY_LABELS, COMMON_INSURERS, newProposalProductId, emptyProposalProduct, ProposalProductDraft, ProposalProductErrors, PRODUCT_FIELD_ORDER, focusFirstProductError, isDraftProduct, hasAnyPremium, normalizeDraftFlag, validateProposalProduct, effectiveContractorId, effectiveChannelId, premiumLabel, totalFirstYearCommission
 - `src/components/opportunity/stageMeta.ts` (49行) — exports: StageMeta, STAGE_META
 - `src/components/policy/CoverageEditModal.tsx` (203行) — exports: CoverageEditModal
@@ -433,7 +432,7 @@
 - `src/components/opportunityReport/OpportunityReportModal.tsx` (195行) — exports: OpportunityReportModal（W8 活動を記録モーダル・?record= で開閉）
 - `src/components/opportunityReport/useOpportunityReportEditor.tsx` (279行) — exports: SAME_DAY_NOTICE, UseOpportunityReportEditorOptions, useOpportunityReportEditor（モーダル/ページ共通の保存ロジック）
 - `src/components/opportunityReport/ReportAutoSyncNote.tsx` (14行) — exports: ReportAutoSyncNote（日報・案件への自動反映の注記）
-- `src/utils/opportunityContractor.ts` — opportunityContractorName（W10: 一覧の契約者表示・世帯外も対象）。W10e: `opportunityPartySummaryWithPolicies`（成立案件で提案商品が空のとき契約から補完）
+- `src/utils/opportunityContractor.ts` — 全員チップ用 contractorNames/insuredNames（1331）, opportunityContractorName（W10: 一覧の契約者表示・世帯外も対象）。W10e: `opportunityPartySummaryWithPolicies`（成立案件で提案商品が空のとき契約から補完）
 - `src/utils/productLock.ts` — isProductLocked（W10e: 成立・resultPolicyId ありの提案商品は削除不可）
 - テスト: `src/__tests__/w7OpportunityCreate.test.ts`, `src/__tests__/w8_activityRecordModal.test.tsx`, `src/__tests__/w9_activityTimeField.test.tsx`, `src/utils/proposalPartyName.test.ts`（W10 専用の UI テストは未整備）
 
@@ -444,8 +443,13 @@
 - `src/features/dashboard/periodSplit.ts` — 年/四半期/月 → 月・週・日への決定的按分（`allocate` 最大剰余法、`DEMO_TODAY`=2026-12-21、`DATA_FISCAL_YEAR`=2026、確定は前日まで）。仕様: DASHBOARD_PERIOD_SPEC §1
 - `src/features/dashboard/commissionPeriod.ts` — 手数料目標進捗の期間別入力（`getCommissionInput` / `getCommissionMonthly`、月=年÷12・四半期=年÷4）。§3
 - `src/features/dashboard/rankPeriod.ts` — ランク別積み上げの期間別系列（`getRankPeriodSeries`）。§4
-- `src/features/dashboard/SalesPaceChart.tsx`（2軸）/ `CommissionTargetCard.tsx`（メーター）/ `RankSalesStackedBar.tsx`（契約区分・期間切替）/ `rankSalesDummy.ts` / `salesPaceDummy.ts` — 期間切替対応
+- `src/features/dashboard/SalesPaceChart.tsx`（2軸）/ `CommissionTargetCard.tsx`（メーター）/ `RankSalesStackedBar.tsx`（契約区分・期間切替）/ `rankSalesDummy.ts` / `RankSalesMatrix.tsx`+`rankMatrixData.ts`（表切替・行=契約SABCD/列=月週日）/ `salesPaceDummy.ts` — 期間切替対応
 - `src/features/salesPerf/lib/dashboardAlign.ts` — 営業実績タブの数字をダッシュボード（`COMMISSION_DUMMY`）に合わせる。§5
 - `src/components/ui/useDialogA11y.ts` — ダイアログの Esc 閉じ・フォーカス管理（朱雀 3b64）
 - `src/components/sales/PeriodSwitcher` — 期間切替UI（個人・チーム・全社で共用）
 - 詳細は `docs/DASHBOARD_PERIOD_SPEC.md`。
+
+## 2026-12-21 追加分2（#305 メンバー進捗・案件ステージ/商品日付）
+- ダッシュボード: `features/dashboard/memberCommissionDummy.ts`（営業3課のメンバー/チーム値）、`components/sales/TeamProgressTable.tsx`、`TargetProgressCells.tsx`、`progressHelpers.ts`、`features/dashboard/SalesActivityKpis.tsx`＋`salesActivityDummy.ts`。→ `DASHBOARD_MEMBER_ACTIVITY_SPEC.md`
+- 案件: `utils/currentStage.ts`（currentStage/isStageMismatch）、`utils/productDates.ts`、`utils/oppTaskGroups.ts`、`components/opportunity/LostStageAction.tsx`・`ProductDatesSummary.tsx`。→ `OPPORTUNITY_STAGE_PRODUCT_SPEC.md`
+- 新規案件: `NewOpportunityPage/PersonDetailPanel.tsx`、`HouseholdPickPane`（担当絞込）。→ `HOUSEHOLD_SELECT_SPEC.md`

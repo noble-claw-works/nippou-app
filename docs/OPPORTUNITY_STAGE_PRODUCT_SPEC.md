@@ -13,7 +13,7 @@
 - **失注**だけは日付で決まらないため操作を残す: `LostStageAction.tsx`
   - 「失注にする」: 理由（`LostReason` 10 種）・詳細を入力し `changeOpportunityStage(id,"lost",…)`。失注日=`opp.milestones.lostDate`。
   - 「失注を取り消す」: `lostDate` を外し `stageFromMilestones` で日付から段を再導出して戻す（後続日付は消す）。
-- 未解決: ブロック警告モーダルの `StageSelector` は残置（報告のみ）。
+- **決定1331**: 日報 `BlockModal` の `StageSelector`（手動ステージ選択）は削除（`StageSelector.tsx` も削除）。モーダルは**自動判定されたステージの表示のみ**。手動で残る操作は失注（`LostStageAction`）だけ。
 - テスト: `__tests__/stageAutoDetermine.test.tsx`。
 
 ## 2. 商品ごとの日付（product_dates）
@@ -38,8 +38,10 @@
 - 案件詳細「タスク管理」に、案件タスクに加えて**商品付帯タスク**（`scope==="product"`、`productId` で商品に紐づく）を商品ごとにまとめて表示。
 - `src/utils/oppTaskGroups.ts`: `opportunityScopeTasks`（案件タスク）／`productTaskGroups`（提案商品の並び順。商品が消えた孤児は「商品付帯タスク」にまとめ末尾）／`visibleOpportunityTasks`（全件）。
 - **件数の一本化**: タブ・見出しの件数は `visibleOpportunityTasks` を基準にし、表示と一致させる。
+- **決定1331**: 商品の見出しは「商品名 n/m」（n=完了、m=全件）の折りたたみで**既定は閉**（`TasksTab` の ProductGroup）。開閉は見出しクリック。
 - `TaskRow` のチェックに `aria-label="<題名>を完了にする"`。テスト `productTasksInTaskPanel.test.tsx`。
 
 ## 4. 案件カードの商品表示（card_products）
 
 - `pages/opportunities/OpportunityCard.tsx`: 「商品:」を従来の 1 件＋省略から、`party.productNames` **全件のチップ**表示へ（折り返し、2 列分、0 件は「—」）。
+- **決定1331**: 契約者・被保険者も**全員をチップ表示**（「ほかN件」表記なし。要約は重複を除いて全員、`opportunityContractor.ts` の `PeopleChips`/contractorNames/insuredNames）。テスト `decisions1331.test.tsx`。

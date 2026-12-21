@@ -5,7 +5,8 @@ import type { Customer, OpportunityActivityReport, TimeBlock } from '../../types
 import { BLOCK_TYPES } from '../timeline/DragAndChip';
 import { CustomerCombobox } from '../ui/CustomerCombobox';
 import { OpportunityCombobox } from '../opportunity/OpportunityCombobox';
-import { StageSelector } from '../opportunity/StageSelector';
+import { STAGE_META } from '../opportunity/StageBadge';
+import { effectiveStage } from '../../utils/opportunityStage';
 import { QuickOpportunityModal } from '../opportunity/QuickOpportunityModal';
 import { QuickHouseholdModal } from '../household/QuickHouseholdModal';
 import { useAppStore } from '../../store';
@@ -52,7 +53,6 @@ export function BlockModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [showQuickHousehold, setShowQuickHousehold] = useState(false);
-  const [showStageSelector, setShowStageSelector] = useState(false);
 
   // Open opportunities for selected household
   const selectedOpportunities = state.block.customerId
@@ -220,32 +220,16 @@ export function BlockModal({
             value={state.block.opportunityId}
             onChange={opportunityId => {
               onChange(s => ({ ...s, block: { ...s.block, opportunityId } }));
-              setShowStageSelector(false);
             }}
             opportunities={selectedOpportunities}
             disabled={!state.block.customerId}
             onQuickAdd={() => setShowQuickAdd(true)}
           />
-          {/* StageSelector shown when opportunity is selected */}
+          {/* ステージは自動判定の表示のみ（手動変更なし。失注は案件詳細の「失注にする」） */}
           {state.block.opportunityId && selectedOpportunity && (
-            <div className="mt-2">
-              <button
-                type="button"
-                onClick={() => setShowStageSelector(v => !v)}
-                className="text-xs text-blue-600 hover:underline"
-              >
-                {showStageSelector ? 'ステージ変更を閉じる' : `→ ステージを変更する（現在: ${selectedOpportunity ? selectedOpportunity.stage : ''}）`}
-              </button>
-              {showStageSelector && (
-                <div className="mt-2">
-                  <StageSelector
-                    opportunity={selectedOpportunity}
-                    onClose={() => setShowStageSelector(false)}
-                    compact
-                  />
-                </div>
-              )}
-            </div>
+            <p className="mt-2 text-xs text-gray-500" data-testid="block-auto-stage">
+              ステージ（自動判定）: {STAGE_META[effectiveStage(selectedOpportunity)]?.label ?? effectiveStage(selectedOpportunity)}
+            </p>
           )}
           {showMilestoneChecks && (
             <MilestoneChecks reachedChecks={reachedChecks} onChange={onChange} />
