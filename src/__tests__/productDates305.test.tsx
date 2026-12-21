@@ -15,6 +15,7 @@ import { OPP_DATA_1_3 } from "../data/seed/opportunities-1";
 import { OPP_DATA_4_5 } from "../data/seed/opportunities-2";
 import { OPP_DATA_6_8 } from "../data/seed/opportunities-3";
 import { OPP_DATA_9_DEMO1 } from "../data/seed/opportunities-4";
+import { OPP_DATA_MYWORK_DUMMY } from "../data/seed/opportunities-mywork";
 import { buildSalesContractRaws } from "../features/salesPerf/lib/contractAdapter";
 
 const pp = (id: string, milestones?: ProposalProduct["milestones"]): ProposalProduct => ({
@@ -78,7 +79,7 @@ describe("移行（案件単位の3日付 → 全商品）", () => {
 
 describe("集計（ダッシュボード・営業実績の元データ）は移行前後で変わらない", () => {
   it("seed 原本と移行後で SalesContractRaw が一致する", () => {
-    const legacy = [...OPP_DATA_1_3, ...OPP_DATA_4_5, ...OPP_DATA_6_8, ...OPP_DATA_9_DEMO1];
+    const legacy = [...OPP_DATA_1_3, ...OPP_DATA_4_5, ...OPP_DATA_6_8, ...OPP_DATA_9_DEMO1, ...OPP_DATA_MYWORK_DUMMY];
     const ctx = { fiscalYear: 2026, users: [], teams: [] };
     expect(buildSalesContractRaws(OPPORTUNITIES, [], ctx)).toEqual(buildSalesContractRaws(legacy, [], ctx));
   });
