@@ -248,7 +248,7 @@ window.localStorage.setItem('nippou.opportunities.v1', JSON.stringify(updated));
 - `isDraft?: boolean` — 保険料未確定の仮登録。true の間は保険料系の必須検証を免除（`validateProposalProduct`）。保険料を入力すると自動で false に戻る。入力 UI は `ProposalPremiumFields.tsx`。
 
 ### Person.isContractor（G6）
-- `Person.isContractor?: boolean` — 世帯の契約者フラグ（複数可）。商品の契約者既定値の補完に使う（`backfillProposalContractors` / `collectContractorIds`）。世帯員一覧に「契約者」バッジ。
+- `Person.isContractor?: boolean` — 世帯の契約者フラグ（複数可。2026-12-21 から世帯員フォームのチェックボックスは削除、型・既存値・補完のみ残る）。商品の契約者既定値の補完に使う（`backfillProposalContractors` / `collectContractorIds`）。世帯員一覧に「契約者」バッジ。
 - 世帯主氏名を新規世帯登録時に同時入力できる（G5）。`createHouseholdWithHead` の `headName` 未指定時は従来挙動（世帯名=世帯主名のプレースホルダー人物）。プレースホルダー判定は `householdPlaceholder.ts`（`suggestHouseholdName` / `isPlaceholderHead`）。
 
 ### チャネル（G3）
@@ -335,3 +335,8 @@ endTime?: string;    // "HH:mm"（任意）
 - 案件詳細の「活動を記録」はモーダル（`OpportunityReportModal`）。URL クエリ `?record=new` / `?record=<reportId>` で開閉（戻る/リロード/共有で保持）。
 - 保存ロジックは `components/opportunityReport/useOpportunityReportEditor.tsx` に集約（モーダルとページで共用）。
 - `/opportunities/:id/report` `/opportunities/:id/reports/:reportId`（`OpportunityReportPage`）は通知・日報等からのリンク用に**残す**。モーダルでは過去報告一覧（PastReportsList）を出さない。
+
+## 追補（2026-12-21 5e7c26d）: 案件の確度
+
+- 案件の確度 `ConfidenceUnified` は S/A/B/C/D（`types/opportunity.ts`。表示は文字そのまま）。**旧「確定」「初見」の選択肢は廃止**。契約になったかどうかは契約日で判断する。
+- 新規作成時の初期値は `DEFAULT_CONFIDENCE`=**C**（`utils/householdBatchEntry.ts` で定義。`newOpportunityDraft.ts`・`QuickOpportunityModal`・一括登録も同値。下書き判定は初期値 C を「未入力」とみなす）。既存案件の未設定は書き換えない。営業実績側の読み替えは `SALES_PERF_DESIGN.md` 追補。

@@ -2,7 +2,7 @@
 // W6 Q1=案A: 日付は活動（商談活動報告・日報の実績・「ステージを変更」）の結果。ここは表示のみで直接編集しない。
 // 日付を直したいときは元の活動（活動履歴の行）を開いて直す。
 import { format } from "date-fns";
-import type { Opportunity } from "../../types";
+import type { Opportunity, OpportunityStage } from "../../types";
 import {
   getMilestoneOrderHints,
   stageDateFieldId,
@@ -11,8 +11,10 @@ import {
   STAGE_MILESTONE_KEY,
   STAGE_ORDER_7,
   TAB_META,
-  normalizeStage,
 } from "../../utils/opportunityStage";
+
+/** 商品ごとに持つ段（契約予定・契約・成立）。案件単位の日付からは外す */
+const PRODUCT_STAGES: OpportunityStage[] = ["contract_pending", "contract", "issued"];
 
 interface Props {
   opp: Opportunity;
@@ -26,9 +28,8 @@ function formatDate(v: string): string {
 export function StageDatesPanel({ opp }: Props) {
   const today = format(new Date(), "yyyy-MM-dd");
   const m = opp.milestones ?? {};
-  const stage = normalizeStage(opp.stage);
-  const showLost = stage === "lost" || m.lostDate != null;
-  const stages = showLost ? [...STAGE_ORDER_7, "lost" as const] : STAGE_ORDER_7;
+  // 契約予定日・契約日・成立日は商品ごと（商品タブ）。案件の各段の日付は 初回相談〜修正 と 失注日
+  const stages: OpportunityStage[] = [...STAGE_ORDER_7.filter((s) => !PRODUCT_STAGES.includes(s)), "lost"];
   const warnings = getMilestoneOrderHints(opp.milestones, today);
 
   return (
@@ -50,7 +51,7 @@ export function StageDatesPanel({ opp }: Props) {
               data-testid={`stage-date-${key}`}
             >
               <dt className="text-gray-600">{label}日</dt>
-              <dd className={v ? "text-gray-900 tabular-nums" : "text-gray-400"}>
+              <dd className={v ? "text-gray-900 tabular-nums" : "text-gray-600"}>
                 {v ? formatDate(v) : "—"}
               </dd>
             </div>

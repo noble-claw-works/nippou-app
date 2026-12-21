@@ -38,12 +38,12 @@ export function calcCommissionSummary(input: CommissionInput): CommissionSummary
 }
 
 export const COMMISSION_DUMMY: Record<CommissionScope, CommissionInput> = {
-  // 主上の表そのまま: 105.25% / 残 935,889 / 見込 296,436
-  personal: { target: 17_835_000, confirmed: 18_474_453, total: 18_770_889 },
-  // 約5倍・未達 (90.87%)
-  team: { target: 103_000_000, confirmed: 90_200_000, total: 93_600_000 },
-  // 約20倍・ほぼ達成 (98.02%)
-  company: { target: 360_000_000, confirmed: 345_100_000, total: 352_800_000 },
+  // 12月（1〜20日）の確定を加算（11月まで: 確定 18,474,453 / 合計 18,770,889）。見込 296,436 は不変
+  personal: { target: 17_835_000, confirmed: 20_062_515, total: 20_358_951 },
+  // 11月まで: 確定 90.2M / 合計 93.6M。見込 3.4M は不変 (98.02%)
+  team: { target: 103_000_000, confirmed: 97_563_000, total: 100_963_000 },
+  // 11月まで: 確定 345.1M / 合計 352.8M。見込 7.7M は不変 (106.2%)
+  company: { target: 360_000_000, confirmed: 374_765_000, total: 382_465_000 },
 };
 
 export const COMMISSION_SCOPE_LABEL: Record<CommissionScope, string> = {

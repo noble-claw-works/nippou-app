@@ -26,7 +26,7 @@ describe("W10b 朱雀r12", () => {
     expect(opportunityContractorName(opp as never, persons)).toContain("山田 花子");
   });
 
-  it("複数商品は先頭 + ほかN件", () => {
+  it("複数商品は全商品名を出し「ほか」を使わない（契約者は従来どおり）", () => {
     const opp = {
       proposalProducts: [
         prod({ productName: "A", contractorPersonId: "p1", insuredPersonId: "p1" }),
@@ -34,7 +34,9 @@ describe("W10b 朱雀r12", () => {
       ],
     };
     const s = opportunityPartySummary(opp as never, persons);
-    expect(s.product).toBe("A ほか1件");
+    expect(s.product).toBe("A、B");
+    expect(s.productNames).toEqual(["A", "B"]);
+    expect(s.product).not.toContain("ほか");
     expect(s.contractor).toBe("伊藤 和子 ほか1件");
   });
 
@@ -77,6 +79,20 @@ describe("W10b 朱雀r12", () => {
     expect(screen.getByTestId("opp-card-insured").textContent).toContain("伊藤 次郎");
     expect(screen.getByTestId("opp-card-product").textContent).toContain("終身保険");
     expect(document.body.textContent).toContain("山田 花子");
+  });
+
+  it("一覧カードは商品を全件表示し「ほか」を出さない", () => {
+    const names = ["定期保険", "医療保険", "終身保険", "がん保険", "年金保険"];
+    const opp = {
+      id: "o2", householdId: "h", ownerId: "u", title: "t", stage: "first_consult", status: "open",
+      contractorPersonId: "p1", tasks: [], productCategories: [], createdAt: "2026-01-01", updatedAt: "2026-01-01",
+      proposalProducts: names.map((n) => prod({ productName: n, contractorPersonId: "p1", insuredPersonId: "p1" })),
+    };
+    render(<OpportunityCard opp={opp as never} persons={persons} users={[]} getContractorName={() => "伊藤 和子"} onNavigate={() => {}} />);
+    const el = screen.getByTestId("opp-card-product");
+    for (const n of names) expect(el.textContent).toContain(n);
+    expect(el.textContent).not.toContain("ほか");
+    expect(el.querySelectorAll("li").length).toBe(5);
   });
 
   it("契約(Policy)の被保険者は複数・世帯外も共通関数で表示（行・詳細共通）", () => {

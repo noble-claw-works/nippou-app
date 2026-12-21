@@ -8,6 +8,7 @@ import { insurerKindForCategory } from '../../utils/insurerMatch';
 import { InsurerSelect } from '../common/InsurerSelect';
 import { ProposalPremiumFields } from './ProposalPremiumFields';
 import { collectContractorIds } from '../../utils/householdContractors';
+import { PRODUCT_DATE_FIELDS } from '../../utils/productDates';
 import {
   PAYMENT_MODE_LABELS,
   PRODUCT_CATEGORY_LABELS,
@@ -273,6 +274,31 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
       )}
       {errors.firstYearCommission && <p className="text-xs text-red-500 mt-1">{errors.firstYearCommission}</p>}
     </div>
+
+    {/* 商品ごとの契約予定日・契約日・成立日（任意・#305） */}
+    <fieldset className="border border-gray-200 rounded-lg p-3" data-testid="pp-date-fields">
+      <legend className="px-1 text-sm font-medium text-gray-700">日付（任意）</legend>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {PRODUCT_DATE_FIELDS.map(({ key, label }) => (
+          <div key={key}>
+            <label htmlFor={`pp-${key}`} className="block text-sm text-gray-700 mb-1">{label}</label>
+            <input
+              id={`pp-${key}`}
+              type="date"
+              data-testid={`pp-input-${key}`}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={form.milestones?.[key] ?? ''}
+              onChange={e => {
+                const next = { ...(form.milestones ?? {}) };
+                if (e.target.value) next[key] = e.target.value;
+                else delete next[key];
+                set('milestones', Object.keys(next).length > 0 ? next : undefined);
+              }}
+            />
+          </div>
+        ))}
+      </div>
+    </fieldset>
 
     {/* Memo */}
     <div>

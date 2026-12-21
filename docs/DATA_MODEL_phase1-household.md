@@ -138,6 +138,11 @@ c1〜c10 の世帯主および家族 18 件がデフォルト seed として登�
 
 ## 補足: 世帯員の契約者フラグ・プレースホルダー（2026-12-01 7088e13・G5/G6）
 
-- `Person.isContractor?: boolean` — 世帯の契約者（複数可）。商品契約者の既定値補完に使用。世帯詳細の世帯員一覧にバッジ表示、PersonEditModal / PersonInlineAddForm にチェックボックス。
+- `Person.isContractor?: boolean` — 世帯の契約者（複数可）。商品契約者の既定値補完に使用。世帯詳細の世帯員一覧にバッジ表示。（2026-12-21 85c71d3: PersonEditModal / PersonInlineAddForm の契約者チェックボックスは**削除**。型フィールドと既存データ・バッジ・補完は残る）
 - 新規世帯登録時に世帯主氏名を同時入力可能（`createHouseholdWithHead` の `headName`）。未入力時のみプレースホルダー世帯主（世帯名=氏名）を生成。プレースホルダーは `isPlaceholderHead` で判定し、世帯詳細にバナーで改名導線を出す。
 - 新規案件の対象者選択で個別世帯員を選ぶと世帯名プレースホルダーチップを自動解除（F1）。
+
+## 追補（2026-12-21 5e7c26d）: 世帯員追加の続柄の初期値
+
+- 世帯員追加（`PersonEditModal` の新規・`PersonInlineAddForm`）の続柄の初期値は、**世帯主がいる世帯では空欄（必須。空のままだと「続柄を選んでください」で保存不可）**、世帯主がいない世帯では「世帯主（head）」。`householdHasHead` プロップで判定（`HouseholdDetailPage` が渡す）。
+- 編集時は保存済みの値をそのまま出す（世帯主がいても変えない）。テスト: `personRelationDefault.test.tsx`。

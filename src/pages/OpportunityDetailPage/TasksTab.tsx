@@ -3,6 +3,11 @@ import { Plus } from "lucide-react";
 import type { Opportunity, Task, User } from "../../types";
 import { TaskRow } from "./TaskRow";
 import { DateInput } from "../../components/common/DateInput";
+import {
+  opportunityScopeTasks,
+  productTaskGroups,
+  visibleOpportunityTasks,
+} from "../../utils/oppTaskGroups";
 
 interface TasksTabProps {
   opp: Opportunity;
@@ -31,8 +36,9 @@ export function TasksTab({
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [taskEditDraft, setTaskEditDraft] = useState<Partial<Task>>({});
 
-  const oppTasks = opp.tasks ?? [];
-  const doneCount = oppTasks.filter((t) => t.done).length;
+  const visibleTasks = visibleOpportunityTasks(opp);
+  const doneCount = visibleTasks.filter((t) => t.done).length;
+  const groups = productTaskGroups(opp);
 
   const handleAddTask = () => {
     if (!taskDraft.title.trim()) return;
@@ -81,7 +87,7 @@ export function TasksTab({
     <div className="bg-white rounded-xl border border-gray-200 p-5">
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-semibold text-gray-800">
-          タスク管理 ({doneCount}/{oppTasks.length})
+          タスク管理 ({doneCount}/{visibleTasks.length})
         </h2>
         <button
           onClick={() => {
@@ -155,20 +161,32 @@ export function TasksTab({
         </div>
       )}
 
-      {(() => {
-        const oppScopeTasks = oppTasks.filter((t) => t.scope === "opportunity");
-        return oppScopeTasks.length === 0 && !addingTask ? (
-          <p className="text-sm text-gray-400 text-center py-4">
-            タスクがありません。「タスク追加」から自由に追加できます。
-          </p>
-        ) : (
-          <div className="space-y-1">
-            {oppScopeTasks.map((task) => (
-              <TaskRow key={task.id} task={task} {...taskRowCommon} />
-            ))}
-          </div>
-        );
-      })()}
+      {visibleTasks.length === 0 && !addingTask ? (
+        <p className="text-sm text-gray-400 text-center py-4">
+          タスクがありません。「タスク追加」から自由に追加できます。
+        </p>
+      ) : (
+        <div className="space-y-1">
+          {opportunityScopeTasks(opp).map((task) => (
+            <TaskRow key={task.id} task={task} {...taskRowCommon} />
+          ))}
+          {groups.map((g) => (
+            <section
+              key={g.productId || "orphan"}
+              className="pt-2"
+              aria-label={`${g.productName}の商品付帯タスク`}
+              data-testid="task-product-group"
+            >
+              <h3 className="text-xs font-semibold text-gray-700 bg-gray-100 rounded px-2 py-1 break-words">
+                {g.productName}
+              </h3>
+              {g.tasks.map((task) => (
+                <TaskRow key={task.id} task={task} {...taskRowCommon} />
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { getCommissionInput, getCommissionMonthly, commissionTarget } from '../f
 import { COMMISSION_DUMMY, calcCommissionSummary } from '../features/dashboard/commissionDummy';
 import { ANNUAL_TARGETS, getSalesPaceSeries, calcPaceSummary } from '../features/dashboard/salesPaceDummy';
 import { getConfirmedMonthly } from '../features/dashboard/rankSalesDummy';
+import { fiscalPeriodsOfYear, fiscalYearOfPeriod } from '../utils/salesPeriod';
 
 vi.mock('recharts', async importOriginal => {
   const orig = await importOriginal<typeof import('recharts')>();
@@ -49,10 +50,13 @@ describe('按分の合計一致（日→週→月→年）', () => {
       expect(sum(getDailyActuals(sc, 2026, m))).toBe(conf[i]);
     });
   });
-  it.each(SCOPES)('%s: 12か月の日の合計＝年間の確定合計 / 12月は実績なし', sc => {
+  it.each(SCOPES)('%s: 12か月の日の合計＝年間の確定合計 / 12月は1〜20日に実績・21日以降なし', sc => {
     const total = [4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((a, m) => a + sum(getDailyActuals(sc, 2026, m)), 0);
     expect(total).toBe(sum(getConfirmedMonthly(sc)));
-    expect(getDailyActuals(sc, 2026, 12).every(v => v === null)).toBe(true);
+    const dec = getDailyActuals(sc, 2026, 12);
+    expect(dec.slice(0, 20).every(v => v !== null && v > 0)).toBe(true);
+    expect(dec.slice(20).every(v => v === null)).toBe(true);
+    expect(sum(dec)).toBe(getConfirmedMonthly(sc)[8]);
   });
   it.each(SCOPES)('%s: 四半期（7〜9月）の週の合計＝3か月の合計', sc => {
     const s = getPeriodSeries(sc, 'quarterly', '2026-Q3');
@@ -72,11 +76,29 @@ describe('按分の合計一致（日→週→月→年）', () => {
     const w = getPeriodSeries('team', 'quarterly', '2026-Q3');
     expect(w.points[w.points.length - 1].pace).toBeCloseTo(periodTarget('team', 'quarterly'), 6);
   });
-  it('未来の日・週は実績なし（12月は22日以降 null）', () => {
+  it('未来の日・週は実績なし（12月は21日以降 null・20日まで積み上がる）', () => {
     const d = getPeriodSeries('personal', 'monthly', '2026-12');
-    expect(d.points[21].cumulative).toBeNull();
-    const q = getPeriodSeries('personal', 'quarterly', '2027-Q1');
-    expect(q.points.every(p => p.cumulative === null)).toBe(true);
+    expect(d.points[19].cumulative).toBe(getConfirmedMonthly('personal')[8]);
+    expect(d.points[20].cumulative).toBeNull();
+    expect(d.points[30].pace).toBeGreaterThan(0);
+  });
+  it.each(SCOPES)('%s: 四半期 1〜3月は 2027年（2026年度の第4四半期）・確定0・目標線あり', sc => {
+    const q = getPeriodSeries(sc, 'quarterly', '2027-Q1');
+    expect(q.caption).toContain('2026年度 第4四半期');
+    expect(q.caption).toContain('2027年1〜3月');
+    expect(q.points.length).toBeGreaterThanOrEqual(13);
+    expect(q.points.every(p => p.cumulative === null && (p.monthly ?? 0) === 0)).toBe(true);
+    expect(q.points.every(p => p.pace > 0)).toBe(true);
+    expect(q.points[q.points.length - 1].pace).toBeCloseTo(periodTarget(sc, 'quarterly'), 6);
+    const m = getPeriodSeries(sc, 'monthly', '2027-02');
+    expect(m.points).toHaveLength(28);
+    expect(m.points.every(p => p.cumulative === null && p.pace > 0)).toBe(true);
+  });
+  it('年度の選択肢は 2026/4〜2027/3・Q2〜翌Q1', () => {
+    const ms = fiscalPeriodsOfYear(2026, 'monthly');
+    expect([ms[0], ms[8], ms[9], ms[11]]).toEqual(['2026-04', '2026-12', '2027-01', '2027-03']);
+    expect(fiscalPeriodsOfYear(2026, 'quarterly')).toEqual(['2026-Q2', '2026-Q3', '2026-Q4', '2027-Q1']);
+    expect(fiscalYearOfPeriod('quarterly', '2027-Q1')).toBe(2026);
   });
   it.each(SCOPES)('%s: 手数料 12か月の合計＝年間値、四半期＝3か月の合計', sc => {
     const m = getCommissionMonthly(sc);
@@ -94,10 +116,10 @@ describe('年間表示の数値不変', () => {
     expect(getPeriodSeries(sc, 'annual', '2026').points).toEqual(getSalesPaceSeries(sc));
     expect(getCommissionInput(sc, 'annual', '2026')).toBe(COMMISSION_DUMMY[sc]);
   });
-  it('ペース比 +7.5 / +2.1 / −3.1、個人の手数料達成率 105.25%', () => {
+  it('ペース比 +3.8 / −1.9 / −6.4（12月は20日までの確定を含む）、個人の手数料達成率 114.15%', () => {
     const r = (sc: (typeof SCOPES)[number]) => Number(calcPaceSummary(getPeriodSeries(sc, 'annual', '2026').points)!.ratioPct.toFixed(1));
-    expect([r('personal'), r('team'), r('company')]).toEqual([7.5, 2.1, -3.1]);
-    expect(calcCommissionSummary(getCommissionInput('personal', 'annual')).achievementRate).toBeCloseTo(105.25, 1);
+    expect([r('personal'), r('team'), r('company')]).toEqual([3.8, -1.9, -6.4]);
+    expect(calcCommissionSummary(getCommissionInput('personal', 'annual')).achievementRate).toBeCloseTo(114.15, 1);
   });
 });
 

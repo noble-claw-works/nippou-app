@@ -87,7 +87,9 @@ describe("GateA6 不具合1: 修正日でステージが「修正」になる", 
     useAppStore.getState().updateOpportunity(opp.id, {
       milestones: { ...o.milestones, revisionDate: undefined },
     });
-    expect(revisingSyncTarget(live(opp.id))?.to).toBe("proposed");
+    // 段は日付から自動判定（最も進んだ商品/案件）。修正日が無ければ提案に戻り、同期の移し先も不要
+    expect(currentStage(live(opp.id))).toBe("proposed");
+    expect(revisingSyncTarget(live(opp.id))).toBeNull();
   });
 
   it("修正日が提案日より前 → ステージは提案のまま、D-3 の順序警告", () => {

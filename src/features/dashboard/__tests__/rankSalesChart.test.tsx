@@ -26,13 +26,13 @@ function contrast(hex: string): number {
 }
 
 describe("RankSalesStackedBar", () => {
-  it("凡例は 契約,S,A,B,C の順で、12月〜3月は見込みの注記が出る", () => {
+  it("凡例は 契約,S,A,B,C の順で、1月〜3月は見込みの注記が出る", () => {
     render(<RankSalesStackedBar scope="personal" />);
     const legend = screen.getByTestId("rank-sales-legend").textContent ?? "";
     const idx = ["契約", "Sランク", "Aランク", "Bランク", "Cランク"].map((l) => legend.indexOf(l));
     expect(idx.every((i) => i >= 0)).toBe(true);
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
-    expect(screen.getByTestId("rank-sales-forecast-note").textContent).toContain("12月〜3月は見込み");
+    expect(screen.getByTestId("rank-sales-forecast-note").textContent).toContain("1月〜3月は見込み（12月は20日まで確定");
   });
 
   it("積み上げ順は C,B,A,S,契約（契約が最上段）", () => {
@@ -44,7 +44,7 @@ describe("RankSalesStackedBar", () => {
     RANKS.forEach((r) => expect(r.color).not.toBe(CONTRACT.color));
   });
 
-  it.each(SCOPES)("%s: 4〜11月の契約=目標達成ペースの月次確定、12〜3月は契約0", (scope) => {
+  it.each(SCOPES)("%s: 4〜12月の契約=目標達成ペースの月次確定、1〜3月は契約0", (scope) => {
     const d = getRankSalesData(scope);
     const pace = getSalesPaceSeries(scope);
     d.forEach((m, i) => {
@@ -62,7 +62,7 @@ describe("RankSalesStackedBar", () => {
       const un = m.S + m.A + m.B + m.C;
       expect(m.uncontracted).toBe(un);
       expect(m.total).toBe(m.contract + un);
-      if (!isForecastMonthIndex(i)) expect(un).toBeLessThanOrEqual(m.contract * 0.2);
+      if (!isForecastMonthIndex(i) && i !== 8) expect(un).toBeLessThanOrEqual(m.contract * 0.2);
     });
   });
 
@@ -71,9 +71,14 @@ describe("RankSalesStackedBar", () => {
     RANKS.forEach((r) => expect(contrast(r.color)).toBeGreaterThanOrEqual(3));
   });
 
-  it("12月以降（index 8〜）が見込み", () => {
-    expect(isForecastMonthIndex(7)).toBe(false);
-    expect(isForecastMonthIndex(8)).toBe(true);
+  it("1月以降（index 9〜）が見込み・12月（index 8）は確定あり＋残りの見込み", () => {
+    expect(isForecastMonthIndex(8)).toBe(false);
+    expect(isForecastMonthIndex(9)).toBe(true);
+    for (const sc of SCOPES) {
+      const dec = getRankSalesData(sc)[8];
+      expect(dec.contract).toBeGreaterThan(0);
+      expect(dec.uncontracted).toBeGreaterThan(0);
+    }
   });
 
   it("見込みの見本は 契約・S・A・B・C の色の淡色の四角", () => {

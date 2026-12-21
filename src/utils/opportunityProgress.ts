@@ -21,6 +21,7 @@ import {
 } from "./opportunityStage";
 import { applyStageMilestones } from "./stageMilestones";
 import { currentStage } from "./currentStage";
+import { moveOppContractDatesToProducts } from "./productDates";
 import { generateTasksOnStageReached } from "./taskGenerator";
 
 export type ProgressSource = "stage_selector" | "activity_report";
@@ -163,7 +164,11 @@ export function computeOpportunityProgress(
   }
 
   // 3. 段変化
-  let next: Opportunity = { ...opp, milestones, proposalProducts: products };
+  let next: Opportunity = moveOppContractDatesToProducts({
+    ...opp,
+    milestones,
+    proposalProducts: products,
+  });
   let newTasks: Task[] = [];
   if (changed) {
     let status = opp.status;

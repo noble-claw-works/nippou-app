@@ -291,10 +291,10 @@ describe("タブ件数カウント — seed 実値確認", () => {
     expect(tabOf(opp9!)).toBe("contract");
   });
 
-  it('opp_demo1 は "proposed" タブに分類される（proposalDate あり・複数商品）', () => {
+  it('opp_demo1 は "contract_pending" タブ（生命に契約予定日あり＝最も進んだ商品で判定）', () => {
     const demo = OPPORTUNITIES.find((o) => o.id === "opp_demo1");
     expect(demo).toBeDefined();
-    expect(tabOf(demo!)).toBe("proposed");
+    expect(tabOf(demo!)).toBe("contract_pending");
   });
 
   it("opp_demo1 は isRagged かつ isActiveOpp", () => {

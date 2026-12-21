@@ -18,6 +18,7 @@ import { uid } from "../_internal/constants";
 import { toChangedAt } from "../../utils/opportunityProgress";
 import { recordCreatedActivity } from "../../utils/opportunityCreation";
 import { format } from "date-fns";
+import { moveOppContractDatesToProducts } from "../../utils/productDates";
 import {
   generateTasksOnOpportunityCreated,
   generateTasksOnProductAdded,
@@ -126,7 +127,11 @@ export const createOpportunitySlice: StateCreator<
     set((s) => {
       const updated = s.opportunities.map((o) => {
         if (o.id !== id) return o;
-        const merged = { ...o, ...patch, updatedAt: new Date().toISOString() };
+        const merged = moveOppContractDatesToProducts({
+          ...o,
+          ...patch,
+          updatedAt: new Date().toISOString(),
+        });
         // 自動計算: totalMonthlyPremium / 商品追加・削除のタスク連動
         if (patch.proposalProducts !== undefined) {
           applyProposalProductsChange(o, merged, masters, today);

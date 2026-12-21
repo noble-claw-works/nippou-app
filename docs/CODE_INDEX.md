@@ -440,3 +440,12 @@
 
 - 2026-12-21 store 分割: `src/store/_slices/opportunityHelpers.ts` / `opportunityReflection.ts`（`planOpportunityReflection`）は opportunitySlice から、`renewalHelpers.ts` は renewalSlice から分割（上記の行数は分割前）。pages/today の分割先は `docs/COMPONENT_GUIDE.md`「400 行分割の構成」参照。
 
+## 2026-12-21 追加分（5e7c26d ほか・doc_keeper 追従）
+- `src/features/dashboard/periodSplit.ts` — 年/四半期/月 → 月・週・日への決定的按分（`allocate` 最大剰余法、`DEMO_TODAY`=2026-12-21、`DATA_FISCAL_YEAR`=2026、確定は前日まで）。仕様: DASHBOARD_PERIOD_SPEC §1
+- `src/features/dashboard/commissionPeriod.ts` — 手数料目標進捗の期間別入力（`getCommissionInput` / `getCommissionMonthly`、月=年÷12・四半期=年÷4）。§3
+- `src/features/dashboard/rankPeriod.ts` — ランク別積み上げの期間別系列（`getRankPeriodSeries`）。§4
+- `src/features/dashboard/SalesPaceChart.tsx`（2軸）/ `CommissionTargetCard.tsx`（メーター）/ `RankSalesStackedBar.tsx`（契約区分・期間切替）/ `rankSalesDummy.ts` / `salesPaceDummy.ts` — 期間切替対応
+- `src/features/salesPerf/lib/dashboardAlign.ts` — 営業実績タブの数字をダッシュボード（`COMMISSION_DUMMY`）に合わせる。§5
+- `src/components/ui/useDialogA11y.ts` — ダイアログの Esc 閉じ・フォーカス管理（朱雀 3b64）
+- `src/components/sales/PeriodSwitcher` — 期間切替UI（個人・チーム・全社で共用）
+- 詳細は `docs/DASHBOARD_PERIOD_SPEC.md`。

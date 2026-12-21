@@ -84,3 +84,22 @@
 - TT-W10-02（世帯外 Policy 引き継ぎ reflectionPolicyFactory）: 今回の対象外。W10 専用 UI テスト未整備のまま。
 - D-4 案A「承認後に追記」の印: 実装あり（BlockBar.tsx の appended-after-approval）。文書・台帳への反映は今回未対応（①外部仕様・別タスク）。
 - X2 確認文言の引用符: 裁定文は『{label}』、実装は「{label}」。どちらに揃えるか主上・朱雀の確認待ち。
+
+## 2026-12-21 追従（doc_keeper・5e7c26d まで）
+
+自動テスト（vitest）の追加分。台帳番号は振り直さず、ファイル単位で記す。手動受入は朱雀の品質ゲート（r13〜r24a・c157・3b64）で実施済み。
+
+| 種別 | ファイル | 確認内容 |
+|---|---|---|
+| TT | `personRelationDefault.test.tsx` | 世帯主ありは続柄空・必須、なしは世帯主、編集は保存値 |
+| TT | `salesPaceChart.test.tsx` / `salesPacePeriod.test.tsx` | 達成ペース2軸・期間別（年=月/四半期=週/月=日）、合計が年間値と一致 |
+| TT | `rankSalesChart.test.tsx` / `rankSalesPeriod.test.tsx` | ランク別の積み順・契約区分・期間切替 |
+| TT | `commissionTargetCard.test.tsx` | メーター100%頭打ち・目標÷12/÷4・確定/見込 |
+| TT | `salesPerf/__tests__/dashboardAlign*.test.ts` | 営業実績とダッシュボードの数字一致（通期・契約・条件外は従来集計） |
+| TT | `confidenceColors.test.ts` / `confidenceNoFixed.test.ts` | 配色・確度に「確定」「初見」が無い・旧表記の読み替え |
+| TT | `rankingAxisTicks.test.ts` | ランキング x 軸が整数目盛（朱雀 r20a） |
+| TT | `localDate.test.ts` | 「今日」が端末日付（UTC ずれなし・r14b） |
+| TT | `todoDueDateContrast.test.ts` | 期限日の文字色 4.5:1 以上（Tailwind v4 実測色・r22a/r24a） |
+| TT | `achievementCardRowScroll.test.tsx` | タブ切替で縦スクロールが動かず横だけ動く（未コミット） |
+
+未決: ペアMTGモード・一括変更（726835c・eebb347）の自動テストの有無は本追従で未確認。

@@ -13,6 +13,8 @@ import { UnderTargetAlert } from '../components/sales/UnderTargetAlert';
 import { SalesFunnelPanel } from '../components/sales/SalesFunnelPanel';
 import { TargetEditModal } from '../components/sales/TargetEditModal';
 import { RankSalesStackedBar } from '../features/dashboard/RankSalesStackedBar';
+import { getTeamCommissionInput } from "../features/dashboard/memberCommissionDummy";
+import { SalesActivityKpis } from "../features/dashboard/SalesActivityKpis";
 import { CommissionTargetCard } from "../features/dashboard/CommissionTargetCard";
 import { SalesPaceChart } from "../features/dashboard/SalesPaceChart";
 import { toPeriod } from '../utils/salesPeriod';
@@ -107,6 +109,7 @@ export function TeamDashboardPage() {
       {/* ヘッダー */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <h1 className="text-lg font-bold text-gray-900">📈 チーム進捗</h1>
+        <span className="text-sm font-semibold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" data-testid="team-subject">{selectedTeam.name}</span>
         <div className="flex-1" />
         <PeriodSwitcher
           year={year}
@@ -130,7 +133,14 @@ export function TeamDashboardPage() {
 
       {/* ランク別 月次売上 */}
       <div className="mb-4">
-        <CommissionTargetCard scope="team" periodType={periodType} period={selectedPeriod} />
+        <CommissionTargetCard
+          scope="team"
+          periodType={periodType}
+          period={selectedPeriod}
+          input={getTeamCommissionInput(selectedTeamId, periodType, selectedPeriod) ?? undefined}
+          subject={selectedTeam.name}
+        />
+        <div className="mt-4"><SalesActivityKpis scope="team" periodType={periodType} period={selectedPeriod} input={getTeamCommissionInput(selectedTeamId, periodType, selectedPeriod) ?? undefined} subject={selectedTeam.name} /></div>
         <SalesPaceChart scope="team" periodType={periodType} period={selectedPeriod} />
         <RankSalesStackedBar scope="team" periodType={periodType} period={selectedPeriod} />
       </div>

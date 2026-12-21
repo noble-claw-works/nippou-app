@@ -44,20 +44,39 @@ describe('ランク別グラフの期間切替', () => {
     const mm = getRankSalesData(sc);
     expect(sum(q.map(r => r.S))).toBe(mm[3].S + mm[4].S + mm[5].S);
   });
-  it('12月は契約0・全日が見込み（未契約の予定のみ）。年度外は 0', () => {
-    const d = getRankPeriodSeries('personal', 'monthly', '2026-12');
+  it.each(SCOPES)('%s: 12月は1〜20日に契約・21日以降は0（見込みのみ）。日合計＝月値・週合計＝月値', sc => {
+    const d = getRankPeriodSeries(sc, 'monthly', '2026-12');
+    const m = getRankSalesData(sc)[8];
     expect(d.rows).toHaveLength(31);
-    expect(d.rows.every(r => r.contract === 0 && r.uncontracted >= 0)).toBe(true);
-    expect(d.forecast.every(Boolean)).toBe(true);
-    expect(sum(d.rows.map(r => r.uncontracted))).toBe(getRankSalesData('personal')[8].uncontracted);
-    expect(getRankPeriodSeries('personal', 'quarterly', '2026-Q1').rows.every(r => r.total === 0)).toBe(true);
+    expect(d.rows.slice(0, 20).every(r => r.contract > 0 && r.uncontracted === 0)).toBe(true);
+    expect(d.rows.slice(20).every(r => r.contract === 0 && r.total === r.uncontracted)).toBe(true);
+    expect(d.forecast).toEqual(d.rows.map(r => r.contract === 0));
+    for (const k of ['contract', 'S', 'A', 'B', 'C'] as const) expect(sum(d.rows.map(r => r[k]))).toBe(m[k]);
+    expect(sum(d.rows.map(r => r.contract))).toBe(getConfirmedMonthly(sc)[8]);
+    const q = getRankPeriodSeries(sc, 'quarterly', '2026-Q4').rows;
+    const mm = getRankSalesData(sc);
+    expect(sum(q.map(r => r.contract))).toBe(mm[6].contract + mm[7].contract + mm[8].contract);
   });
-  it('描画本数: 年間12・四半期（Q4）14週・月次（11月）30日', () => {
+  it.each(SCOPES)('%s: 四半期 1〜3月は 2027年（2026年度Q4）。契約0・見込みのみ・空にならない', sc => {
+    const q = getRankPeriodSeries(sc, 'quarterly', '2027-Q1');
+    expect(q.rows.length).toBeGreaterThanOrEqual(13);
+    expect(q.rows.every(r => r.contract === 0)).toBe(true);
+    expect(sum(q.rows.map(r => r.total))).toBe([9, 10, 11].reduce((a, i) => a + getRankSalesData(sc)[i].total, 0));
+    expect(q.forecast.every(Boolean)).toBe(true);
+    const m = getRankPeriodSeries(sc, 'monthly', '2027-02');
+    expect(m.rows).toHaveLength(28);
+    expect(sum(m.rows.map(r => r.total))).toBe(getRankSalesData(sc)[10].total);
+    expect(getRankPeriodSeries(sc, 'quarterly', '2026-Q1').rows.every(r => r.total === 0)).toBe(true);
+  });
+  it('描画本数: 年間12・四半期（Q4）14週（契約は12週）・月次（11月）30日', () => {
     const a = render(<RankSalesStackedBar scope="personal" />);
     expect(barCount(a.container)).toBe(12);
     a.unmount();
     const q = render(<RankSalesStackedBar scope="team" periodType="quarterly" period="2026-Q4" />);
-    expect(barCount(q.container)).toBe(getRankPeriodSeries('team', 'quarterly', '2026-Q4').rows.length);
+    // recharts は高さ0の棒を描かない。契約の棒は契約>0の週（12月21日以降の見込み週を除く）
+    const qRows = getRankPeriodSeries('team', 'quarterly', '2026-Q4').rows;
+    expect(qRows).toHaveLength(14);
+    expect(barCount(q.container)).toBe(qRows.filter(r => r.contract > 0).length);
     expect(q.container.textContent).toContain('契約');
     q.unmount();
     const m = render(<RankSalesStackedBar scope="company" periodType="monthly" period="2026-11" />);

@@ -33,6 +33,8 @@ export const fiscalYearOf = (y: number, m: number) => (m >= 4 ? y : y - 1);
 export const daysInMonth = (y: number, m: number) => new Date(y, m, 0).getDate();
 const key = (y: number, m: number, d: number) => y * 10000 + m * 100 + d;
 const TODAY_KEY = key(DEMO_TODAY.y, DEMO_TODAY.m, DEMO_TODAY.d);
+/** 基準日（今日）以降の日か＝まだ確定していない日（確定は前日まで） */
+export const isFutureDay = (y: number, m: number, d: number) => key(y, m, d) >= TODAY_KEY;
 
 /** 期間の目標（円）。年間÷12 / 年間÷4 / 年間そのまま */
 export function periodTarget(scope: SalesPaceScope, type: PeriodType): number {
@@ -51,7 +53,7 @@ export function allocate(total: number, weights: number[]): number[] {
   return out;
 }
 
-/** 月の確定売上が存在するか（データ年度内で、確定済みの4〜11月のみ） */
+/** 月の確定売上が存在するか（データ年度内で、確定が入っている4〜12月のみ。12月は 1〜20 日の途中確定） */
 function monthActual(scope: SalesPaceScope, y: number, m: number): number | null {
   if (fiscalYearOf(y, m) !== DATA_FISCAL_YEAR || fiscalIdx(m) >= CLOSED_MONTHS) return null;
   return getConfirmedMonthly(scope)[fiscalIdx(m)];
@@ -70,7 +72,9 @@ export function getDailyActuals(scope: SalesPaceScope, y: number, m: number): (n
   const n = daysInMonth(y, m);
   const total = monthActual(scope, y, m);
   if (total === null) return Array(n).fill(null);
-  return allocate(total, dayWeights(y, m)).map((v, i) => (key(y, m, i + 1) > TODAY_KEY ? null : v));
+  // 未来日は重み 0 で按分 → 当月は「今日まで」の日の合計＝月の値
+  const w = dayWeights(y, m).map((x, i) => (key(y, m, i + 1) >= TODAY_KEY ? 0 : x));
+  return allocate(total, w).map((v, i) => (key(y, m, i + 1) >= TODAY_KEY ? null : v));
 }
 
 /** 累積・ペース・差分・塗りを付けて PacePoint 化（null=実績なし。ペースは等間隔の直線） */
@@ -121,6 +125,13 @@ export function groupWeeks(days: Day[]): { label: string; value: number | null; 
   return weeks;
 }
 
+/** 四半期の見出し: 年度基準（1〜3月は前の暦年の年度の第4四半期）。例「2026年度 第4四半期（2027年1〜3月・週別）」 */
+export function quarterCaption(y: number, m: number): string {
+  const fy = fiscalYearOf(y, m);
+  const q = Math.floor(fiscalIdx(m) / 3) + 1;
+  return `${fy}年度 第${q}四半期（${y}年${m}〜${m + 2}月・週別・月曜始まり）`;
+}
+
 export function getPeriodSeries(scope: SalesPaceScope, type: PeriodType, period: string): PeriodSeries {
   if (type === 'annual') {
     return { granularity: 'month', points: getSalesPaceSeries(scope), target: ANNUAL_TARGETS[scope], todayIdx: -1, caption: '年度順（4月〜3月）' };
@@ -138,7 +149,7 @@ export function getPeriodSeries(scope: SalesPaceScope, type: PeriodType, period:
   }
   const weeks = groupWeeks(days);
   return {
-    granularity: 'week', target, caption: `${y}年 第${(m - 1) / 3 + 1}四半期（週別・月曜始まり）`,
+    granularity: 'week', target, caption: quarterCaption(y, m),
     points: buildSeries(target, weeks.map(w => w.label), weeks.map(w => w.value)),
     todayIdx: weeks.findIndex(w => w.keys.includes(TODAY_KEY)),
   };

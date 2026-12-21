@@ -22,8 +22,14 @@ export const STACK_ORDER = [...[...RANKS].reverse(), CONTRACT] as const;
 /** 凡例・tooltip 順（上→下）: 契約 → S → A → B → C */
 export const DISPLAY_ORDER = [CONTRACT, ...RANKS] as const;
 
-/** 確定済みの最終月（当日 2026-12 時点で 11 月まで確定）。これより後は見込み */
-export const CONFIRMED_MONTH_COUNT = 8; // 4月〜11月
+/** 確定が入っている月数（4月〜12月。12月は 1〜20 日の途中確定）。これより後は見込み */
+export const CONFIRMED_MONTH_COUNT = 9;
+/** 12月（年度index 8）。当月で、確定（1〜20日）＋残りの見込みが同居する */
+export const CURRENT_MONTH_INDEX = 8;
+/** 12月の確定（個人・円）。他月（個人平均 約 449 万）の約2/3 */
+const DEC_CONFIRMED_PERSONAL = 3_000_000;
+/** 12月の確定（チーム・円）。他月（平均 約 1,531 万）の約2/3 */
+const DEC_CONFIRMED_TEAM = 10_000_000;
 
 export const isForecastMonthIndex = (i: number) => i >= CONFIRMED_MONTH_COUNT;
 
@@ -44,7 +50,7 @@ export interface RankSalesMonth {
   total: number;
 }
 
-/** 個人の月次（円）: 4月→3月。確定月は契約、12月以降は見込み（未契約）の基準額 */
+/** 個人の月次（円）: 4月→3月。確定月は契約、1月以降は見込み（未契約）の基準額。12月は確定＋残り日数の見込み */
 const PERSONAL_TOTALS = [
   3_200_000, 3_600_000, 4_100_000, 4_800_000, 3_900_000, 5_200_000,
   5_600_000, 4_500_000, 5_900_000, 2_400_000, 3_000_000, 5_400_000,
@@ -66,6 +72,7 @@ const SCOPE_MULTIPLIER: Record<RankSalesScope, number> = {
 export function getConfirmedMonthly(scope: RankSalesScope): number[] {
   return Array.from({ length: 12 }, (_, i) => {
     if (isForecastMonthIndex(i)) return 0;
+    if (i === CURRENT_MONTH_INDEX) return scope === 'team' ? DEC_CONFIRMED_TEAM : DEC_CONFIRMED_PERSONAL * SCOPE_MULTIPLIER[scope];
     return scope === 'team' ? TEAM_CONFIRMED[i] : PERSONAL_TOTALS[i] * SCOPE_MULTIPLIER[scope];
   });
 }
@@ -88,9 +95,12 @@ export function getRankSalesData(scope: RankSalesScope): RankSalesMonth[] {
   const confirmed = getConfirmedMonthly(scope);
   return PERSONAL_TOTALS.map((base, i) => {
     const contract = confirmed[i];
+    // 12月: 残り日数の見込みとして月基準額の約1/3、他の確定月: 契約予定日超過の未契約
     const uncontracted = isForecastMonthIndex(i)
       ? base * mult
-      : Math.round((contract * OVERDUE_RATIO) / STEP) * STEP;
+      : i === CURRENT_MONTH_INDEX
+        ? Math.round((base * mult) / 3 / STEP) * STEP
+        : Math.round((contract * OVERDUE_RATIO) / STEP) * STEP;
     const [s, a, b] = shares(i);
     const S = Math.round((uncontracted * s) / STEP) * STEP;
     const A = Math.round((uncontracted * a) / STEP) * STEP;

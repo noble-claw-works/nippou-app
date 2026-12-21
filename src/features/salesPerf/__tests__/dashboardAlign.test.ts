@@ -18,7 +18,7 @@ describe('営業実績タブとダッシュボードの数字の一致', () => {
     const d = calcCommissionSummary(COMMISSION_DUMMY.personal);
     const k = kpiSummary([], [], filter(), masters, 'general', 'u1');
     expect(k.annualBudget).toBe(17_835_000);
-    expect(k.confirmedCommission).toBe(18_474_453);
+    expect(k.confirmedCommission).toBe(20_062_515);
     expect(k.annualBudget).toBe(d.target);
     expect(k.confirmedCommission).toBe(d.confirmed);
     expect(k.progressRate).toBeCloseTo(d.confirmedRate, 6);

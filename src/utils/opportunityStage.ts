@@ -215,7 +215,7 @@ export function effectiveStage(opp: Opportunity): OpportunityStage {
     // 失注は最優先（律速不要）
     if (oppStage === "lost") return "lost";
 
-    // 商品個別 milestones がある場合、律速計算（milestones ベース）
+    // 商品ごとの契約予定日・契約日・成立日（2026-12-21）: 最も進んだ商品で判定する（律速ではない）
     const productDateStages = opp.proposalProducts
       .filter((p) => p.milestones != null && p.stage !== "lost") // H: 失注商品は律速に含めない
       .map((p) => stageFromMilestones(opp, p.milestones));
@@ -230,7 +230,7 @@ export function effectiveStage(opp: Opportunity): OpportunityStage {
     if (rankable.length === 0) return oppStage;
 
     return rankable.reduce((acc, s) =>
-      funnelIndex(s) < funnelIndex(acc) ? s : acc,
+      funnelIndex(s) > funnelIndex(acc) ? s : acc,
     );
   }
 

@@ -146,11 +146,13 @@ describe("ファネル = タブ", () => {
 });
 
 describe("StageDatesPanel", () => {
-  it("各段の日付欄が出て、失注日は失注時のみ表示される", () => {
+  it("各段の日付欄は 初回相談〜修正 と 失注日（契約予定日・契約日・成立日は商品ごと）", () => {
     const { unmount } = render(createElement(StageDatesPanel, { opp: mk({}), onChange: () => {} }));
     expect(screen.getByText("初回相談日")).toBeTruthy();
-    expect(screen.getByText("契約予定日")).toBeTruthy();
-    expect(screen.queryByText("失注日")).toBeNull();
+    expect(screen.queryByText("契約予定日")).toBeNull();
+    expect(screen.queryByText("契約日")).toBeNull();
+    expect(screen.queryByText("成立日")).toBeNull();
+    expect(screen.getByText("失注日")).toBeTruthy();
     unmount();
     render(createElement(StageDatesPanel, { opp: mk({ stage: "lost", milestones: { lostDate: "2026-10-01" } }), onChange: () => {} }));
     expect(screen.getByText("失注日")).toBeTruthy();

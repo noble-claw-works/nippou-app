@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import type { Opportunity, User, Task } from "../../types";
 import { TasksTab } from "./TasksTab";
+import { visibleOpportunityTasks } from "../../utils/oppTaskGroups";
 
 interface OpportunityTasksHandlers {
   opp: Opportunity;
@@ -53,7 +54,7 @@ export function OpportunityTasksMobile(props: OpportunityTasksHandlers) {
 
 /** 中央カラム: タスク (lg以上) */
 export function OpportunityTasksAside(props: OpportunityTasksHandlers) {
-  const oppTasks = props.opp.tasks ?? [];
+  const oppTasks = visibleOpportunityTasks(props.opp);
   const doneTaskCount = oppTasks.filter((t) => t.done).length;
   return (
       <aside className="hidden lg:flex lg:flex-col w-72 shrink-0 border-l border-gray-200 bg-white overflow-y-auto min-h-0">

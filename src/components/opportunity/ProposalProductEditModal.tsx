@@ -49,6 +49,7 @@ export function ProposalProductEditModal({ product, householdId, onClose, onSave
     monthlyPremium: product?.monthlyPremium ?? 0,
     faceAmount: product?.faceAmount,
     memo: product?.memo ?? '',
+    milestones: product?.milestones,
   });
   const [errors, setErrors] = useState<ProposalProductErrors>({});
   // r3 ⑤: ×・キャンセル・Esc・背景クリックのどれで閉じても、未保存なら確認を出す

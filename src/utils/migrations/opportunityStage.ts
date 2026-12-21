@@ -6,10 +6,16 @@
 // =====================================================
 import type { Opportunity, OpportunityStage, TaskTemplate } from "../../types";
 import { isLegacyStage, normalizeStage } from "../opportunityStage";
+import { moveOppContractDatesToProducts } from "../productDates";
 
 const conv = (s: OpportunityStage | undefined) => (s === undefined ? s : normalizeStage(s));
 
 export function migrateOpportunityStage(o: Opportunity): Opportunity {
+  // 案件単位の契約予定日・契約日・成立日は商品ごとへ移す（冪等）
+  return moveOppContractDatesToProducts(migrateLegacyStageNames(o));
+}
+
+function migrateLegacyStageNames(o: Opportunity): Opportunity {
   const stageLegacy = isLegacyStage(o.stage);
   const histLegacy = (o.stageHistory ?? []).some((h) => isLegacyStage(h.stage));
   const prodLegacy = (o.proposalProducts ?? []).some((p) => p.stage !== undefined && isLegacyStage(p.stage));

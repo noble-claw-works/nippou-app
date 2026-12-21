@@ -6,10 +6,12 @@ import { OPP_DATA_1_3 } from "./opportunities-1";
 import { OPP_DATA_4_5 } from "./opportunities-2";
 import { OPP_DATA_6_8 } from "./opportunities-3";
 import { OPP_DATA_9_DEMO1 } from "./opportunities-4";
+import { moveOppContractDatesToProducts } from "../../utils/productDates";
 
+// 案件単位の契約予定日・契約日・成立日は商品ごとに持つ（2026-12-21）。seed 原本の案件側の値は商品へ移して公開する
 export const OPPORTUNITIES: Opportunity[] = [
   ...OPP_DATA_1_3,
   ...OPP_DATA_4_5,
   ...OPP_DATA_6_8,
   ...OPP_DATA_9_DEMO1,
-];
+].map(moveOppContractDatesToProducts);

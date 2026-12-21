@@ -105,7 +105,7 @@ describe("effectiveStage（ADR-B4 v2 日付駆動版）", () => {
     expect(effectiveStage(opp)).toBe("lost");
   });
 
-  it("商品個別 milestones で律速（生命=contractDate/医療=proposalDate → proposal に律速）", () => {
+  it("商品個別 milestones は最も進んだ商品で判定（生命=contractDate/医療=proposalDate → contract）", () => {
     const opp = mkOpp({
       id: "es6",
       householdId: "c1",
@@ -149,8 +149,8 @@ describe("effectiveStage（ADR-B4 v2 日付駆動版）", () => {
         },
       ],
     });
-    // 生命=underwriting(contractDate), 医療=proposal(proposalDateまで) → proposal に律速
-    expect(effectiveStage(opp)).toBe("proposed");
+    // 生命=contractDate あり → 最も進んだ商品で contract（律速ではない）
+    expect(effectiveStage(opp)).toBe("contract");
   });
 
   it("商品個別 milestones なし・商品 stage あり → legacy 律速（B3 互換）", () => {

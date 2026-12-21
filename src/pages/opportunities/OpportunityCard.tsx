@@ -138,9 +138,19 @@ export function OpportunityCard({
             <span className="text-gray-400 shrink-0">被保険者:</span>
             <span className="truncate text-gray-700">{party.insured || "—"}</span>
           </div>
-          <div className="flex items-center gap-1 truncate" data-testid="opp-card-product">
+          <div className="col-span-2 flex items-start gap-1 min-w-0" data-testid="opp-card-product">
             <span className="text-gray-400 shrink-0">商品:</span>
-            <span className="truncate text-gray-700">{party.product || "—"}</span>
+            {party.productNames.length === 0 ? (
+              <span className="text-gray-700">—</span>
+            ) : (
+              <ul className="flex flex-wrap gap-1 min-w-0">
+                {party.productNames.map((n) => (
+                  <li key={n} className="px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 break-words max-w-full">
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           {/* 期日 */}
           <div className="flex items-center gap-1 truncate">

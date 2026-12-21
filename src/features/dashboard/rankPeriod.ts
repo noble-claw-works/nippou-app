@@ -2,13 +2,13 @@
 // rankPeriod.ts — ランク別売上の期間別系列（年間=12か月 / 四半期=週 / 月次=日）
 // 契約（確定）は periodSplit の日次確定と同じ重みで按分 → 達成ペースの確定と必ず一致。
 // 未契約 S/A/B/C も同じ重みで月値を日へ按分し、週は日の合計。年間は getRankSalesData そのまま。
-// 契約が 0 の点（未確定月・12月以降）は見込み（淡色）。
+// 契約が 0 の点（未確定月・12月の21日以降）は見込み（淡色）。12月は 1〜20 日が契約、21 日以降が未契約の見込み。
 // =====================================================
 import type { PeriodType } from '../../utils/salesPeriod';
-import { RANKS, getRankSalesData, isForecastMonthIndex, type RankSalesMonth, type RankSalesScope } from './rankSalesDummy';
+import { CURRENT_MONTH_INDEX, RANKS, getRankSalesData, isForecastMonthIndex, type RankSalesMonth, type RankSalesScope } from './rankSalesDummy';
 import {
   DATA_FISCAL_YEAR, allocate, dayWeights, daysInMonth, fiscalIdx, fiscalYearOf, getPeriodSeries,
-  parseRange, type Granularity,
+  isFutureDay, parseRange, type Granularity,
 } from './periodSplit';
 
 export interface RankPeriodSeries {
@@ -30,7 +30,10 @@ function monthDays(scope: RankSalesScope, y: number, m: number): Part[] {
   if (fiscalYearOf(y, m) !== DATA_FISCAL_YEAR) return Array.from({ length: n }, () => ZERO);
   const row = getRankSalesData(scope)[fiscalIdx(m)];
   const w = dayWeights(y, m);
-  const split = Object.fromEntries(KEYS.map(k => [k, allocate(row[k], w)])) as Record<(typeof KEYS)[number], number[]>;
+  // 当月（12月）: 契約は今日まで、未契約（見込み）は明日以降の日へ。他月は全日で按分
+  const cur = fiscalIdx(m) === CURRENT_MONTH_INDEX;
+  const wFor = (k: (typeof KEYS)[number]) => (cur ? w.map((x, i) => (isFutureDay(y, m, i + 1) === (k !== 'contract') ? x : 0)) : w);
+  const split = Object.fromEntries(KEYS.map(k => [k, allocate(row[k], wFor(k))])) as Record<(typeof KEYS)[number], number[]>;
   return Array.from({ length: n }, (_, i) => ({ S: split.S[i], A: split.A[i], B: split.B[i], C: split.C[i], contract: split.contract[i] }));
 }
 

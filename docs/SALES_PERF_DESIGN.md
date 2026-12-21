@@ -84,10 +84,10 @@ export type SalesLine = 'life' | 'nonlife';          // 生保/損保
 export type LineFilter = 'life' | 'nonlife' | 'both'; // フィルタ: 両方あり
 
 // 確度: 生保/損保で別ラダー。共通集約軸は3値
-export type ConfidenceLife    = 'fixed' | 'S' | 'A' | 'B' | 'first'; // 確定/S/A/B/初見
+export type ConfidenceLife    = 'S' | 'A' | 'B' | 'C' | 'D'; // 2026-12-21(5e7c26d)〜: 損保と同じ S/A/B/C/D に統一。「確定」は確度でなく契約日で判断、旧「初見」は D に読み替え
 export type ConfidenceNonlife = 'fixed' | 'S' | 'A' | 'B' | 'C' | 'D';
 export type ConfidenceCode = ConfidenceLife | ConfidenceNonlife;
-export type ConfidenceAgg = 'fixed' | 'fixed_s' | 'fixed_s_a'; // 確定 / 確定+S / 確定+S+A
+export type ConfidenceAgg = 'fixed' | 'fixed_s' | 'fixed_s_a'; // 契約 / 契約＋S / 契約＋S＋A（キー 'fixed' は「契約済み＝契約日あり」の意味）
 
 export interface SalesContractRaw {   // seed の生データ(汚れを含む)
   id: string;
@@ -300,3 +300,13 @@ P4 (P3後):      T4-1 → T4-2(doc)
 > 作業前に `projects/305.../STATUS.md` と本書 §2〜4 を読め。`ui-design-standards`/`testing-standards` 必読。
 > 既存 `src/types/index.ts`・`src/store/index.ts`・`/dashboard` 系は **触るな**(隔離)。
 > 集計は純関数、分母0→null→"−"。憶測禁止・実コードで裏取り。DB変更なし。
+
+## 追補（2026-12-21 5e7c26d）: 確度の統一と営業実績・ダッシュボードの整合
+
+- **確度は S/A/B/C/D の 5 値に統一**（生保・損保共通。`CONFIDENCE_LIFE_LABELS` と `CONFIDENCE_NONLIFE_LABELS` は同一の `CONFIDENCE_LABELS`、順序は `CONFIDENCE_ORDER`）。
+- 「確定」は確度から外し、**契約日の有無**（`contracted`）で判断する。集計ラベルは「契約」「契約＋S」「契約＋S＋A」（`CONFIDENCE_AGG_LABELS`）。確度→集約（`CONFIDENCE_TO_AGG`）は S→契約＋S、A→契約＋S＋A、B/C/D は集約なし。
+- 旧データの表記ゆれ（`CONFIDENCE_NORMALIZE_LIFE`）: 「確定」「かくてい」「fixed」→ **S**（旧 first「初見」→ **D**）。旧データを書き換えず読み替えるだけ。
+- 新規案件の確度の初期値は **C**（`DEFAULT_CONFIDENCE`＝`utils/householdBatchEntry.ts`、案件の側。`CONFIDENCE_NORMALIZE_NONLIFE` も同様に S/A/B/C/D へ）。既存データの未設定は書き換えない。
+- 配色 `CONFIDENCE_COLORS`: 契約 #7c3aed／S #172554／A #0e7490／B #d97706／C #a8607a／D #8a8a8a（ダッシュボードのランク別と同じ）。
+- 営業実績タブの数字はダッシュボードと同じ出どころにそろえた（`lib/dashboardAlign.ts`。条件・按分は `DASHBOARD_PERIOD_SPEC.md` §5）。
+- ランキング x 軸は整数目盛、seed 目標の個人・チーム ID は本体 ID に写像（朱雀 r20a・r14e）。

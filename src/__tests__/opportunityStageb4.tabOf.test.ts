@@ -213,7 +213,7 @@ describe("tabOf（ADR-B4 v2 7タブ確定真理値表）", () => {
     expect(tabOf(opp)).toBe("proposed");
   });
 
-  it("律速で contract_pending になる（生命=contractDate/医療=applicationDate のみ）", () => {
+  it("最も進んだ商品で contract になる（生命=contractDate/医療=applicationDate のみ）", () => {
     const opp = mkOpp({
       id: "tab13",
       householdId: "c1",
@@ -258,8 +258,8 @@ describe("tabOf（ADR-B4 v2 7タブ確定真理値表）", () => {
         },
       ],
     });
-    // 生命=underwriting(contractDate), 医療=application → application(contract_pending)に律速
-    expect(tabOf(opp)).toBe("contract_pending");
+    // 生命=contractDate あり → 最も進んだ商品で contract
+    expect(tabOf(opp)).toBe("contract");
     expect(isRagged(opp)).toBe(true); // contractDate が商品間で不揃い
   });
 });

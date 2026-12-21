@@ -1,7 +1,7 @@
 import { Plus, Edit2, Trash2, CheckSquare, Square } from "lucide-react";
 import type { Opportunity, Person, ProposalProduct } from "../../types";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
-import { ReflectionControl } from "../../components/policy/ReflectionControl";
+import { ProductDatesSummary } from "../../components/opportunity/ProductDatesSummary";
 import { premiumLabel, totalFirstYearCommission } from "../../components/opportunity/proposalProductMeta";
 import { contractorDisplayName, insuredDisplayName } from "../../utils/proposalPartyName";
 import { isProductLocked } from "../../utils/productLock";
@@ -91,7 +91,7 @@ export function ProductsTab({
 
                 {/* 縦積み: 上=基本情報、下=付帯タスク（3ペインの狭い列で2列にすると1文字ずつ折り返すため・KPT3 S3-2） */}
                 <div className="grid grid-cols-1 gap-3" data-testid="pp-body">
-                  {/* 左列: 基本情報 + 反映方法 */}
+                  {/* 左列: 基本情報 + 商品ごとの日付 */}
                   <div className="space-y-1.5">
                     <div className="text-sm text-gray-500">
                       {pp.insurer}
@@ -124,8 +124,8 @@ export function ProductsTab({
                     {pp.memo && (
                       <div className="text-xs text-gray-400">{pp.memo}</div>
                     )}
-                    {/* 反映方法select */}
-                    <ReflectionControl opp={opp} pp={pp} />
+                    {/* 契約予定日・契約日・成立日（商品ごと・編集は✎から） */}
+                    <ProductDatesSummary pp={pp} />
                   </div>
 
                   {/* 下段: 商品付帯タスク */}
@@ -141,10 +141,14 @@ export function ProductsTab({
                             className="flex items-center gap-2 text-sm"
                           >
                             <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={task.done}
+                              aria-label={`${task.title}を完了にする`}
                               onClick={() =>
                                 onToggleTask?.(task.id, !task.done)
                               }
-                              className="shrink-0 text-gray-400 hover:text-blue-500"
+                              className="shrink-0 text-gray-500 hover:text-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-400 rounded"
                             >
                               {task.done ? (
                                 <CheckSquare className="w-4 h-4 text-green-500" />
@@ -162,7 +166,7 @@ export function ProductsTab({
                               {task.title}
                             </span>
                             {task.dueDate && (
-                              <span className="shrink-0 whitespace-nowrap text-xs text-gray-400" title="タスクの期限（自動作成時は作成日からの既定日数）">
+                              <span className="shrink-0 whitespace-nowrap text-xs text-gray-600" title="タスクの期限（自動作成時は作成日からの既定日数）">
                                 期限 {task.dueDate}
                               </span>
                             )}

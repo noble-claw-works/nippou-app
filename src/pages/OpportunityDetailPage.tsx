@@ -54,7 +54,6 @@ export function OpportunityDetailPage() {
 
   const opp = opportunities.find((o) => o.id === id);
   const [tab, setTab] = useState<Tab>("overview");
-  const [editingStage, setEditingStage] = useState(false);
   const [editProduct, setEditProduct] = useState<
     ProposalProduct | null | undefined
   >(undefined);
@@ -213,9 +212,6 @@ export function OpportunityDetailPage() {
             opp={opp}
             household={household}
             owner={owner}
-            editingStage={editingStage}
-            onToggleEditingStage={() => setEditingStage((v) => !v)}
-            onCloseStageSelector={() => setEditingStage(false)}
             onShowQuickIssue={() => setShowQuickIssue(true)}
             onDelete={handleDelete}
           />

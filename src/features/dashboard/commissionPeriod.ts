@@ -10,8 +10,9 @@ import { getConfirmedMonthly } from './rankSalesDummy';
 import { CLOSED_MONTHS } from './salesPaceDummy';
 import { allocate, fiscalIdx, parseRange } from './periodSplit';
 
-/** 見込の按分（12月・1月・2月・3月） */
+/** 見込の按分（12月・1月・2月・3月）。12月は 1〜20 日の確定＋残りの見込みが同居する */
 const FORECAST_SHARE = [40, 30, 20, 10];
+const FORECAST_START = 8; // 12月の年度index
 
 /** 年度の月index(0=4月)ごとの { 確定, 見込 }（円・12要素）。合計は COMMISSION_DUMMY と一致 */
 export function getCommissionMonthly(scope: CommissionScope): { confirmed: number; forecast: number }[] {
@@ -21,7 +22,7 @@ export function getCommissionMonthly(scope: CommissionScope): { confirmed: numbe
   const fc = allocate(d.total - d.confirmed, FORECAST_SHARE);
   return Array.from({ length: 12 }, (_, i) => ({
     confirmed: i < CLOSED_MONTHS ? conf[i] : 0,
-    forecast: i >= CLOSED_MONTHS ? fc[i - CLOSED_MONTHS] : 0,
+    forecast: i >= FORECAST_START ? fc[i - FORECAST_START] : 0,
   }));
 }
 

@@ -34,17 +34,22 @@ function firstWithMore(names: string[]): string {
   return uniq.length > 1 ? uniq[0] + " ほか" + (uniq.length - 1) + "件" : uniq[0];
 }
 
+/** 商品名は省略せず全件（重複除外）。 */
+function allNames(names: string[]): string[] {
+  return Array.from(new Set(names.filter(Boolean)));
+}
+
 export function opportunityPartySummary(
   opp: Pick<Opportunity, "contractorPersonId" | "proposalProducts">,
   persons: Persons,
-): { contractor: string; insured: string; product: string } {
+): { contractor: string; insured: string; product: string; productNames: string[] } {
   const products = opp.proposalProducts ?? [];
   const contractor =
     firstWithMore(products.map((p) => contractorDisplayName(p, persons))) ||
     opportunityContractorName(opp, persons);
   const insured = firstWithMore(products.map((p) => insuredDisplayName(p, persons)));
-  const product = firstWithMore(products.map((p) => (p.productName ?? "").trim()));
-  return { contractor, insured, product };
+  const productNames = allNames(products.map((p) => (p.productName ?? "").trim()));
+  return { contractor, insured, product: productNames.join("、"), productNames };
 }
 
 export function opportunityContractorId(
@@ -65,7 +70,7 @@ export function opportunityPartySummaryWithPolicies(
   opp: Pick<Opportunity, "id" | "stage" | "contractorPersonId" | "proposalProducts"> & { status?: string },
   persons: Persons,
   policies: ReadonlyArray<Policy> = [],
-): { contractor: string; insured: string; product: string } {
+): { contractor: string; insured: string; product: string; productNames: string[] } {
   const base = opportunityPartySummary(opp, persons);
   const isWon = opp.stage === "issued" || opp.status === "won";
   if ((opp.proposalProducts ?? []).length > 0 || !isWon) return base;
@@ -77,6 +82,11 @@ export function opportunityPartySummaryWithPolicies(
     linked.map((p) => externalPartyLabel(p.contractorExternal) || persons.find((x) => x.id === p.contractorPersonId)?.name || ""),
   );
   const insured = firstWithMore(linked.map((p) => policyInsuredDisplayName(p, persons)));
-  const product = firstWithMore(linked.map((p) => (p.productName ?? "").trim()));
-  return { contractor: contractor || base.contractor, insured: insured || base.insured, product: product || base.product };
+  const productNames = allNames(linked.map((p) => (p.productName ?? "").trim()));
+  return {
+    contractor: contractor || base.contractor,
+    insured: insured || base.insured,
+    product: productNames.join("、") || base.product,
+    productNames: productNames.length ? productNames : base.productNames,
+  };
 }

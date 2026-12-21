@@ -142,7 +142,7 @@ export function RankSalesStackedBar({ scope, height = 300, periodType = 'annual'
               />
             ))}
           </span>
-          {periodType === 'annual' ? '12月〜3月は見込み' : '未確定（契約0）の日・週は見込み'}
+          {periodType === 'annual' ? '1月〜3月は見込み（12月は20日まで確定・以降は見込み）' : '未確定（契約0）の日・週は見込み'}
         </span>
       </div>
     </section>

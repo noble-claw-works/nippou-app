@@ -141,7 +141,7 @@ export function ReportForm({
         {Object.values(form.reachedMilestones).some(Boolean) && (
           <p className="mt-2 text-xs text-blue-600 bg-blue-50 rounded-lg px-3 py-1.5">
             ✅
-            チェックした局面は報告日の日付で案件と各商品に記録され、ステージが先へ進みます（ステージを戻す場合は案件詳細の［ステージを変更］から）
+            チェックした局面は報告日の日付で案件と各商品に記録され、ステージは日付から自動で決まります
           </p>
         )}
       </div>

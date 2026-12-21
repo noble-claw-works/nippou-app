@@ -89,6 +89,7 @@ export function TaskRow({
       <input
         type="checkbox"
         checked={task.done}
+        aria-label={`${task.title}を完了にする`}
         onChange={(e) => onToggle(task.id, e.target.checked)}
         className="w-4 h-4 accent-blue-500 rounded flex-shrink-0"
       />

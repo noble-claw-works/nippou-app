@@ -90,6 +90,27 @@ export function periodsOfYear(year: number, type: PeriodType): string[] {
   return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
 }
 
+/**
+ * 年度（4月始まり）の period 一覧。year=2026 → 月次は 2026-04〜2027-03、四半期は 2026-Q2,Q3,Q4,2027-Q1。
+ * period 文字列の形式は暦年のまま（2027-01 / 2027-Q1）。
+ */
+export function fiscalPeriodsOfYear(year: number, type: PeriodType): string[] {
+  if (type === 'annual') return [`${year}`];
+  if (type === 'quarterly') return [`${year}-Q2`, `${year}-Q3`, `${year}-Q4`, `${year + 1}-Q1`];
+  return Array.from({ length: 12 }, (_, i) => {
+    const m = ((i + 3) % 12) + 1;
+    return `${m >= 4 ? year : year + 1}-${String(m).padStart(2, '0')}`;
+  });
+}
+
+/** 暦の period が属する年度（月次 YYYY-MM / 四半期 YYYY-Qn。4月始まり） */
+export function fiscalYearOfPeriod(type: PeriodType, period: string): number {
+  const y = Number(period.slice(0, 4));
+  if (type === 'annual') return y;
+  const m = type === 'quarterly' ? (Number(period.slice(period.indexOf('-Q') + 2)) - 1) * 3 + 1 : Number(period.slice(5, 7));
+  return m >= 4 ? y : y - 1;
+}
+
 /** period ラベル表示用文字列 */
 export function periodLabel(type: PeriodType, period: string): string {
   if (type === 'monthly') {

@@ -13,6 +13,8 @@ import { SalesFunnelPanel } from '../components/sales/SalesFunnelPanel';
 import { RecentPoliciesPanel } from '../components/sales/RecentPoliciesPanel';
 import { TargetEditModal } from '../components/sales/TargetEditModal';
 import { RankSalesStackedBar } from '../features/dashboard/RankSalesStackedBar';
+import { getMemberCommissionInput } from "../features/dashboard/memberCommissionDummy";
+import { SalesActivityKpis } from "../features/dashboard/SalesActivityKpis";
 import { CommissionTargetCard } from "../features/dashboard/CommissionTargetCard";
 import { SalesPaceChart } from "../features/dashboard/SalesPaceChart";
 import { getScopeUsers } from '../utils/salesMetrics';
@@ -86,7 +88,9 @@ export function SalesDashboardPage() {
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <h1 className="text-lg font-bold text-gray-900">🎯 営業進捗</h1>
         {targetUser && (
-          <span className="text-sm text-gray-500">{targetUser.name}</span>
+          <span className="text-sm font-semibold text-blue-700 bg-blue-50 rounded-full px-2.5 py-0.5" data-testid="personal-subject">
+            {targetUser.name}さん{validUserId === currentUserId ? '（本人）' : ''}
+          </span>
         )}
         <div className="flex-1" />
         <PeriodSwitcher
@@ -104,7 +108,14 @@ export function SalesDashboardPage() {
 
       {/* ランク別 月次売上 */}
       <div className="mb-4">
-        <CommissionTargetCard scope="personal" periodType={periodType} period={selectedPeriod} />
+        <CommissionTargetCard
+          scope="personal"
+          periodType={periodType}
+          period={selectedPeriod}
+          input={getMemberCommissionInput(validUserId, periodType, selectedPeriod) ?? undefined}
+          subject={targetUser ? `${targetUser.name}さん` : undefined}
+        />
+        <div className="mt-4"><SalesActivityKpis scope="personal" periodType={periodType} period={selectedPeriod} input={getMemberCommissionInput(validUserId, periodType, selectedPeriod) ?? undefined} subject={targetUser ? `${targetUser.name}さん` : undefined} /></div>
         <SalesPaceChart scope="personal" periodType={periodType} period={selectedPeriod} />
         <RankSalesStackedBar scope="personal" periodType={periodType} period={selectedPeriod} />
       </div>

@@ -32,7 +32,7 @@ describe('calcPaceSeries', () => {
     expect(s[0].pace).toBe(100);
     expect(s[11].pace).toBe(1_200);
   });
-  it('累積は確定の累積和、12月以降は null', () => {
+  it('累積は確定の累積和、確定月数より後は null', () => {
     const a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 9];
     const s = calcPaceSeries(120, a, 8);
     expect(s[7].cumulative).toBe(36);
@@ -47,31 +47,31 @@ describe('calcPaceSeries', () => {
 
 describe('scope 別の先行/遅れ', () => {
   const sum = (scope: SalesPaceScope) => calcPaceSummary(getSalesPaceSeries(scope))!;
-  it('確定は8か月・最新月は11月', () => {
-    expect(CLOSED_MONTHS).toBe(8);
-    for (const sc of SCOPES) expect(sum(sc).month).toBe('11月');
+  it('確定は9か月（12月は1〜20日の途中確定）・最新月は12月', () => {
+    expect(CLOSED_MONTHS).toBe(9);
+    for (const sc of SCOPES) expect(sum(sc).month).toBe('12月');
   });
-  it('個人: +5〜10% 先行', () => {
-    expect(sum('personal').ratioPct).toBeGreaterThanOrEqual(5);
-    expect(sum('personal').ratioPct).toBeLessThanOrEqual(10);
+  it('個人: +2〜6% 先行', () => {
+    expect(sum('personal').ratioPct).toBeGreaterThanOrEqual(2);
+    expect(sum('personal').ratioPct).toBeLessThanOrEqual(6);
   });
-  it('チーム: 途中で一度下回り、11月時点でわずかに上回る', () => {
+  it('チーム: 途中で一度下回り、12月（20日まで）時点で少し遅れ', () => {
     const s = getSalesPaceSeries('team');
     const below = s.filter(p => p.diff !== null && p.diff < 0);
-    expect(below).toHaveLength(1);
-    expect(sum('team').ahead).toBe(true);
-    expect(sum('team').ratioPct).toBeLessThan(5);
+    expect(below).toHaveLength(2);
+    expect(sum('team').ahead).toBe(false);
+    expect(sum('team').ratioPct).toBeGreaterThanOrEqual(-4);
   });
-  it('全社: -2〜-4% 遅れ', () => {
+  it('全社: -5〜-8% 遅れ', () => {
     expect(sum('company').ahead).toBe(false);
-    expect(sum('company').ratioPct).toBeLessThanOrEqual(-2);
-    expect(sum('company').ratioPct).toBeGreaterThanOrEqual(-4);
+    expect(sum('company').ratioPct).toBeLessThanOrEqual(-5);
+    expect(sum('company').ratioPct).toBeGreaterThanOrEqual(-8);
   });
   it('累積=月次確定の和・目標は年間目標に一致', () => {
     for (const sc of SCOPES) {
       const s = getSalesPaceSeries(sc);
-      const expected = getMonthlyActuals(sc).slice(0, 8).reduce((a, b) => a + b, 0);
-      expect(s[7].cumulative).toBe(expected);
+      const expected = getMonthlyActuals(sc).slice(0, 9).reduce((a, b) => a + b, 0);
+      expect(s[8].cumulative).toBe(expected);
       expect(s[11].pace).toBe(ANNUAL_TARGETS[sc]);
     }
   });
@@ -83,9 +83,9 @@ describe('SalesPaceChart 描画', () => {
     expect(screen.getByTestId(`sales-pace-${scope}`)).toBeTruthy();
     expect(screen.getByRole('heading').textContent).toContain('売上 目標達成ペース');
     const st = screen.getByTestId('sales-pace-status');
-    expect(st.textContent).toContain('11月');
-    expect(st.textContent).toContain(scope === 'company' ? '遅れ' : '先行');
-    expect(st.getAttribute('data-ahead')).toBe(scope === 'company' ? 'false' : 'true');
+    expect(st.textContent).toContain('12月');
+    expect(st.textContent).toContain(scope === 'personal' ? '先行' : '遅れ');
+    expect(st.getAttribute('data-ahead')).toBe(scope === 'personal' ? 'true' : 'false');
   });
 });
 
@@ -108,9 +108,9 @@ describe('2軸化（棒=右軸・折れ線=左軸）', () => {
     expect(text).toContain('月次確定売上（右軸）');
     expect(text).toContain('累積確定売上（左軸）');
     expect(text).toContain('目標ペース（累積）');
-    expect(container.querySelectorAll('.recharts-bar-rectangle').length).toBe(8);
+    expect(container.querySelectorAll('.recharts-bar-rectangle').length).toBe(9);
   });
-  it('最新月（11月）の点を強調し値ラベルを出す', () => {
+  it('最新月（12月）の点を強調し値ラベルを出す', () => {
     const { container } = render(<SalesPaceChart scope="personal" />);
     const last = container.querySelector('[data-testid="sales-pace-last-point"]');
     expect(last).toBeTruthy();
@@ -119,15 +119,16 @@ describe('2軸化（棒=右軸・折れ線=左軸）', () => {
 });
 
 describe('数値の不変', () => {
-  it('ペース比は 個人+7.5% / チーム+2.1% / 全社−3.1%', () => {
+  it('ペース比は 個人+3.8% / チーム−1.9% / 全社−6.4%（12月は20日までの確定を含む）', () => {
     const r = (sc: SalesPaceScope) => Number(calcPaceSummary(getSalesPaceSeries(sc))!.ratioPct.toFixed(1));
-    expect(r('personal')).toBe(7.5);
-    expect(r('team')).toBe(2.1);
-    expect(r('company')).toBe(-3.1);
+    expect(r('personal')).toBe(3.8);
+    expect(r('team')).toBe(-1.9);
+    expect(r('company')).toBe(-6.4);
   });
-  it('個人の 11月累積は 34.9百万円・目標は 48.7百万円', () => {
+  it('個人の 11月累積は 34.9百万円・12月（20日まで）で 37.9百万円・目標は 48.7百万円', () => {
     const s = getSalesPaceSeries('personal');
     expect((s[7].cumulative! / 1_000_000).toFixed(1)).toBe('34.9');
+    expect((s[8].cumulative! / 1_000_000).toFixed(1)).toBe('37.9');
     expect(ANNUAL_TARGETS.personal).toBe(48_700_000);
   });
 });

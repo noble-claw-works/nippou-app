@@ -19,11 +19,14 @@ export function DashboardPage() {
     canSeeTeam && (raw === 'team' || raw === 'company') ? raw : 'personal';
 
   const setTab = (t: Tab) =>
-    setSearchParams(p => {
-      const n = new URLSearchParams(p);
-      n.set('tab', t);
-      return n;
-    });
+    setSearchParams(
+      p => {
+        const n = new URLSearchParams(p);
+        n.set('tab', t);
+        return n;
+      },
+      { preventScrollReset: true },
+    );
 
   return (
     <div className="flex flex-col h-full">

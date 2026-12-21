@@ -3,24 +3,30 @@
 // 期間切替（月次/四半期/年間）で手数料カードと目標達成ペースの集計単位を切り替える
 // =====================================================
 import { useSearchParams } from 'react-router-dom';
+import { useAppStore } from '../store';
+import { TeamProgressTable } from '../components/sales/TeamProgressTable';
 import { PeriodSwitcher } from '../components/sales/PeriodSwitcher';
-import type { PeriodType } from '../utils/salesPeriod';
+import { fiscalPeriodsOfYear, type PeriodType } from '../utils/salesPeriod';
 import { RankSalesStackedBar } from '../features/dashboard/RankSalesStackedBar';
+import { SalesActivityKpis } from "../features/dashboard/SalesActivityKpis";
 import { CommissionTargetCard } from "../features/dashboard/CommissionTargetCard";
 import { SalesPaceChart } from "../features/dashboard/SalesPaceChart";
 
 /** 年・期間種別 → 表示する period 文字列（当月/当四半期を基準に、年だけ差し替える） */
 function companyPeriod(year: number, pt: PeriodType, rawPeriod: string | null): string {
   if (pt === 'annual') return String(year);
-  if (rawPeriod && rawPeriod.startsWith(String(year)) && (pt === 'quarterly') === rawPeriod.includes('-Q')) return rawPeriod;
+  // year は年度。選択肢は年度内（月次 4月〜翌3月 / 四半期 Q2〜翌Q1）
+  const options = fiscalPeriodsOfYear(year, pt);
+  if (rawPeriod && options.includes(rawPeriod)) return rawPeriod;
   const now = new Date();
-  const m = now.getMonth() + 1;
-  return pt === 'monthly'
-    ? `${year}-${String(m).padStart(2, '0')}`
-    : `${year}-Q${Math.floor((m - 1) / 3) + 1}`;
+  const cur = pt === 'monthly'
+    ? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    : `${now.getFullYear()}-Q${Math.floor(now.getMonth() / 3) + 1}`;
+  return options.includes(cur) ? cur : options[0];
 }
 
 export function CompanyDashboardPage() {
+  const teams = useAppStore(s => s.teams);
   const [searchParams, setSearchParams] = useSearchParams();
   const year = Number(searchParams.get('year') ?? new Date().getFullYear());
   const pt = ((searchParams.get('pt') as PeriodType) ?? 'monthly');
@@ -34,9 +40,7 @@ export function CompanyDashboardPage() {
       n.set('period', companyPeriod(year, next, null));
       return n;
     });
-  const monthOptions = pt === 'monthly'
-    ? Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`)
-    : [1, 2, 3, 4].map(q => `${year}-Q${q}`);
+  const monthOptions = fiscalPeriodsOfYear(year, pt);
 
   return (
     <div className="w-full px-4 py-4">
@@ -62,6 +66,8 @@ export function CompanyDashboardPage() {
         />
       </div>
       <CommissionTargetCard scope="company" periodType={pt} period={period} />
+      <TeamProgressTable teams={teams} periodType={pt} period={period} />
+      <div className="mt-4"><SalesActivityKpis scope="company" periodType={pt} period={period} /></div>
       <SalesPaceChart scope="company" periodType={pt} period={period} />
       <RankSalesStackedBar scope="company" periodType={pt} period={period} />
     </div>

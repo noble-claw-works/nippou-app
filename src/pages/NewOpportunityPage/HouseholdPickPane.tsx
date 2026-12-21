@@ -14,6 +14,8 @@ interface Props {
   onCreated: (id: string) => void;
   /** 直前に新規登録した世帯 id（世帯員フォームの自動オープン用） */
   justCreatedId?: string | null;
+  /** 「自分の担当のみ」チェックを出す（既定 true。false なら従来どおり全世帯） */
+  mineFilter?: boolean;
 }
 
 export function HouseholdPickPane({
@@ -21,15 +23,21 @@ export function HouseholdPickPane({
   onSelect,
   onCreated,
   justCreatedId = null,
+  mineFilter = true,
 }: Props) {
-  const { customers, persons, users, currentRole } = useAppStore();
+  const { customers, persons, users, currentRole, currentUserId } = useAppStore();
+  const [mineOnly, setMineOnly] = useState(true);
   const [search, setSearch] = useState("");
   const [showNew, setShowNew] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const q = search.trim();
   const active = customers.filter((c) => c.status === "active");
-  const visible = active.filter((c) => c.name.includes(q));
+  // 検索中は担当に関係なく全世帯から探す
+  const useMine = mineFilter && mineOnly && !q;
+  const visible = active.filter(
+    (c) => c.name.includes(q) && (!useMine || c.primaryUserId === currentUserId),
+  );
   const userName = (id: string) => users.find((u) => u.id === id)?.name ?? "";
   const memberCount = (hid: string) =>
     persons.filter((p) => p.householdId === hid).length;
@@ -78,6 +86,26 @@ export function HouseholdPickPane({
           )}
         </div>
 
+        {mineFilter && (
+          <div className="px-3 py-1.5 border-b border-gray-100 shrink-0 text-xs text-gray-600">
+            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+              <input
+                id="no-household-mine"
+                type="checkbox"
+                checked={mineOnly}
+                onChange={(e) => setMineOnly(e.target.checked)}
+                className="h-4 w-4 rounded border-gray-300 focus:ring-1 focus:ring-blue-400"
+              />
+              自分の担当のみ
+            </label>
+            {q && mineOnly && (
+              <p data-testid="household-mine-note" className="mt-0.5 text-gray-500">
+                検索中は全員の担当から探します
+              </p>
+            )}
+          </div>
+        )}
+
         {showNew && (
           <div data-testid="household-new-form" className="shrink-0">
             <QuickHouseholdInlineForm
@@ -101,7 +129,9 @@ export function HouseholdPickPane({
             <p className="px-3 py-6 text-sm text-gray-400 text-center">
               {q
                 ? "該当する世帯がありません。＋ 新規世帯 で登録できます"
-                : "世帯が登録されていません"}
+                : useMine
+                  ? "担当の世帯はありません。「自分の担当のみ」のチェックを外すと全世帯を表示します"
+                  : "世帯が登録されていません"}
             </p>
           ) : (
             <ul className="divide-y divide-gray-100">

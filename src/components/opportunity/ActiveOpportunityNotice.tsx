@@ -36,7 +36,7 @@ export function ActiveOpportunityNotice({ householdId, draft, onNavigate }: Prop
                 進捗を報告する
               </Link>
               <Link to={`/opportunities/${opp.id}`} onClick={onNavigate} className="text-blue-600 underline">
-                ステージを変更
+                案件を開く
               </Link>
             </span>
           </li>

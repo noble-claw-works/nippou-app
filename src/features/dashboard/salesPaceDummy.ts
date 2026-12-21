@@ -7,8 +7,8 @@ import { getConfirmedMonthly, type RankSalesScope } from './rankSalesDummy';
 
 export type SalesPaceScope = RankSalesScope;
 
-/** デモ当日: 2026年12月 = 年度9か月目。確定済みは4月〜11月の8か月 */
-export const CLOSED_MONTHS = 8;
+/** デモ当日: 2026年12月 = 年度9か月目。確定が入っているのは4月〜12月（12月は1〜20日の途中確定） */
+export const CLOSED_MONTHS = 9;
 
 export interface PacePoint {
   month: string;
@@ -76,7 +76,7 @@ export function calcPaceSummary(series: PacePoint[]): PaceSummary | null {
   };
 }
 
-/** 年間目標（円）。11月時点: 個人 +7.5% 先行 / チーム +2.1% 先行 / 全社 −3.1% 遅れ */
+/** 年間目標（円）。12月（20日まで）時点: 個人 +3.8% 先行 / チーム −1.9% 遅れ / 全社 −6.4% 遅れ */
 export const ANNUAL_TARGETS: Record<SalesPaceScope, number> = {
   personal: 48_700_000,
   team: 180_000_000,

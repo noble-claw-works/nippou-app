@@ -4,7 +4,7 @@ import type { Opportunity, Customer, User } from "../../types";
 import { StageBadge } from "../../components/opportunity/StageBadge";
 import { currentStage } from "../../utils/currentStage";
 import { StageDatesPanel } from "../../components/opportunity/StageDatesPanel";
-import { StageSelector } from "../../components/opportunity/StageSelector";
+import { LostStageAction } from "../../components/opportunity/LostStageAction";
 import {
   canQuickIssue,
   showQuickIssue as isQuickIssueStage,
@@ -16,9 +16,6 @@ interface OpportunityHeaderCardProps {
   opp: Opportunity;
   household: Customer | undefined;
   owner: User | undefined;
-  editingStage: boolean;
-  onToggleEditingStage: () => void;
-  onCloseStageSelector: () => void;
   onShowQuickIssue: () => void;
   onDelete: () => void;
 }
@@ -27,9 +24,6 @@ export function OpportunityHeaderCard({
   opp,
   household,
   owner,
-  editingStage,
-  onToggleEditingStage,
-  onCloseStageSelector,
   onShowQuickIssue,
   onDelete,
 }: OpportunityHeaderCardProps) {
@@ -67,12 +61,9 @@ export function OpportunityHeaderCard({
         </div>
         <div className="mt-4 flex items-center gap-3 flex-wrap">
           <StageBadge stage={currentStage(opp)} size="lg" />
-          <button
-            onClick={onToggleEditingStage}
-            className="text-sm text-blue-600 hover:underline"
-          >
-            {editingStage ? "キャンセル" : "ステージを変更"}
-          </button>
+          <span className="text-xs text-gray-600" data-testid="stage-auto-note">
+            活動の記録から自動で決まります
+          </span>
           {isQuickIssueStage(opp) && (
             <span className="flex items-center gap-2">
               <button
@@ -105,14 +96,9 @@ export function OpportunityHeaderCard({
           )}
         </div>
         <StageDatesPanel opp={opp} />
-        {editingStage && (
-          <div className="mt-3">
-            <StageSelector
-              opportunity={opp}
-              onClose={onCloseStageSelector}
-            />
-          </div>
-        )}
+        <div className="mt-3">
+          <LostStageAction opp={opp} />
+        </div>
       </div>
   );
 }
