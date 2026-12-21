@@ -125,6 +125,7 @@ export type SuperInsuranceLossStatus = "not_started" | "in_progress" | "done";
 export interface RenewalPairMtgSurvey {
   plannedMethod?: RenewalMethod; // 予定手続き手段
   superInsuranceLoss?: SuperInsuranceLossStatus; // 超保険化提案（旧「超保険化損」から項目名変更・値/union据え置き）
+  notes?: string; // 留意事項（任意・後方互換）
 }
 
 /** 証券回収ステータス */

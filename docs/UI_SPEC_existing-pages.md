@@ -568,4 +568,8 @@ interface TimelinePanelProps {
 - **Option**: value に `'15'/'30'/'60'` を明示、テキスト表示は「15分」「30分」「1時間」
 - **onChange**: `e => setSnapUnit(e.target.value as '15' | '30' | '60')`
 
+### RenewalListPage — ペアMTGモード (`src/pages/RenewalListPage.tsx`)
 
+- 入力ビュー切替は「閲覧 / 編集 / ペアMTG」の3つ。ペアMTGモードでは編集用4列（手続日/更改保険料/手続き手段/状況）の代わりに「予定手続き手段」「超保険化提案」「留意事項」の3列を表示（総列数は増えない）。
+- プルダウン2つは選択時に即自動保存、留意事項は1行入力で blur / Enter 時に値が変わっていれば保存（長文は truncate・title で全文）。注記は「ペアMTGモード: 変更は自動保存されます」。行クリックで詳細へ遷移するのは閲覧モードのみ。
+- 詳細のペアMTGタブ（編集→保存式）にも留意事項 textarea を追加（同じ `survey.pairMtg.notes`）。

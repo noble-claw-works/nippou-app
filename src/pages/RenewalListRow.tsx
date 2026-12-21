@@ -33,6 +33,8 @@ import type {
   RenewalRowView,
 } from "../utils/renewalListView";
 import { DateInput } from "../components/common/DateInput";
+import { RenewalListPairMtgCells } from "./RenewalListPairMtgCells";
+import type { RenewalPairMtgSurvey } from "../types/renewal";
 
 import { stickyCellBg } from "../utils/stickyCellBg";
 
@@ -51,6 +53,7 @@ export interface RenewalListRowProps {
     patch: { procedureDate?: string; renewedPremium?: number; renewalMethod?: RenewalMethod },
   ) => void;
   changeStatus: (id: string, status: RenewalStatus) => void;
+  savePairMtg?: (id: string, patch: Partial<RenewalPairMtgSurvey>) => void;
   onError: (message: string) => void;
 }
 
@@ -65,9 +68,10 @@ export function RenewalListRow({
   onNavigate,
   saveSurvey,
   changeStatus,
+  savePairMtg,
   onError,
 }: RenewalListRowProps) {
-  const editing = mode === "edit";
+  const editing = mode !== "view";
 
   // 編集ドラフト（store 値を初期値に。store が外部更新されたら同期）
   const [procedureDate, setProcedureDate] = useState(
@@ -279,6 +283,10 @@ export function RenewalListRow({
           );
         })()}
       </td>
+      {mode === "pairMtg" && savePairMtg ? (
+        <RenewalListPairMtgCells rc={rc} savePairMtg={savePairMtg} onError={onError} />
+      ) : (
+      <>
       {/* 手続日（編集可） */}
       <td className="px-3 py-3 whitespace-nowrap" onClick={go}>
         {editing ? (
@@ -384,6 +392,8 @@ export function RenewalListRow({
           </span>
         )}
       </td>
+      </>
+      )}
     </tr>
   );
 }

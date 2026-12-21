@@ -5,13 +5,13 @@
 // §5 T5-02/T5-03:
 //   - 日数は renewalDays util に統一（二重表示禁止）。本日基点=主表示 /
 //     FC日基点=FC日横に併記（buildRenewalRowView で算出・入力不可列）。
-//   - 入力ビュー切替（閲覧/編集）。編集では 手続日/更改保険料/手続き手段/状況 を
+//   - 入力ビュー切替（閲覧/編集/ペアMTG）。編集では 手続日/更改保険料/手続き手段/状況 を
 //     行内で直接入力し、行単位 debounce で自動保存（RenewalListRow が担当）。
 // 満期日昇順・60日以内強調・閲覧時は行クリックで /renewals/:id。
 // =====================================================
 import { useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { AlertTriangle, RefreshCw, Upload, Eye, Pencil, Filter, X } from "lucide-react";
+import { AlertTriangle, RefreshCw, Upload, Eye, Pencil, Users, Filter, X } from "lucide-react";
 import { useShallow } from "zustand/shallow";
 import { useAppStore } from "../store";
 import { RENEWAL_NEAR_DAYS } from "../utils/filterRenewalPolicies";
@@ -173,6 +173,18 @@ export function RenewalListPage() {
               <Pencil className="w-4 h-4" />
               編集
             </button>
+            <button
+              type="button"
+              onClick={() => setMode("pairMtg")}
+              className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors ${
+                mode === "pairMtg"
+                  ? "bg-blue-600 text-white"
+                  : "bg-white text-gray-600 hover:bg-gray-50"
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              ペアMTG
+            </button>
           </div>
           {/* M3: インポート導線 */}
           <Link
@@ -280,9 +292,10 @@ export function RenewalListPage() {
             <span className="inline-block w-3 h-3 rounded-full bg-red-100 border border-red-300" />
             期限切れ
           </span>
-          {mode === "edit" && (
+          {mode !== "view" && (
             <span className="text-blue-600">
-              編集モード: 変更は自動保存されます
+              {mode === "pairMtg" ? "ペアMTGモード" : "編集モード"}:
+              変更は自動保存されます
             </span>
           )}
         </div>
@@ -340,12 +353,22 @@ export function RenewalListPage() {
                 <th className="text-right px-3 py-3 text-gray-600 font-medium whitespace-nowrap">
                   前年比
                 </th>
-                <th className={TH_CLS}>手続日</th>
-                <th className="text-right px-3 py-3 text-gray-600 font-medium whitespace-nowrap">
-                  更改保険料
-                </th>
-                <th className={`${TH_CLS} min-w-[10rem]`}>手続き手段</th>
-                <th className={`${TH_CLS} min-w-[9rem]`}>状況</th>
+                {mode === "pairMtg" ? (
+                  <>
+                    <th className={`${TH_CLS} min-w-[10rem]`}>予定手続き手段</th>
+                    <th className={`${TH_CLS} min-w-[10rem]`}>超保険化提案</th>
+                    <th className={`${TH_CLS} min-w-[12rem]`}>留意事項</th>
+                  </>
+                ) : (
+                  <>
+                    <th className={TH_CLS}>手続日</th>
+                    <th className="text-right px-3 py-3 text-gray-600 font-medium whitespace-nowrap">
+                      更改保険料
+                    </th>
+                    <th className={`${TH_CLS} min-w-[10rem]`}>手続き手段</th>
+                    <th className={`${TH_CLS} min-w-[9rem]`}>状況</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -361,6 +384,9 @@ export function RenewalListPage() {
                     saveRenewalSurvey(id, { consult: patch })
                   }
                   changeStatus={changeRenewalStatus}
+                  savePairMtg={(id, patch) =>
+                    saveRenewalSurvey(id, { pairMtg: patch })
+                  }
                   onError={onError}
                 />
               ))}

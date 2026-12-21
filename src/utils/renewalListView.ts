@@ -10,8 +10,8 @@ import type { RenewalCase } from "../types";
 import { daysFromToday, daysFromFirstContact, formatDayCount } from "./renewalDays";
 import { RENEWAL_NEAR_DAYS } from "./filterRenewalPolicies";
 
-/** 一覧の入力ビュー。view=閲覧 / edit=行直接入力 */
-export type RenewalListViewMode = "view" | "edit";
+/** 一覧の入力ビュー。view=閲覧 / edit=行直接入力 / pairMtg=ペアMTG時入力 */
+export type RenewalListViewMode = "view" | "edit" | "pairMtg";
 
 /** 1行分の算出済み表示モデル（算出列は入力不可＝ここで確定） */
 export interface RenewalRowView {

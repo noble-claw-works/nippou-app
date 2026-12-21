@@ -805,3 +805,7 @@ setRole: (role) => {
 案件・商品・世帯員・マスタの追加項目は分冊を参照:
 - [DATA_MODEL_phase2-opportunity.md](DATA_MODEL_phase2-opportunity.md) — `revising`/`revisionDate`、`isDraft`、`channelOtherText`、`ch_existing`/`ch_other`、`ic_16`/`ic_17`、タスクテンプレ2件、日報→案件同期（`computeOpportunityProgress`）
 - [DATA_MODEL_phase1-household.md](DATA_MODEL_phase1-household.md) — `Person.isContractor`、プレースホルダー世帯主
+
+### RenewalPairMtgSurvey.notes (ペアMTG 留意事項)
+
+`RenewalCase.survey.pairMtg` に `notes?: string`（留意事項）を追加。任意項目で後方互換（既存データは未設定のまま動作）。保存は `saveRenewalSurvey` の pairMtg merge 経由で、他キーは保持される。DB/migration なし（localStorage モック）。
