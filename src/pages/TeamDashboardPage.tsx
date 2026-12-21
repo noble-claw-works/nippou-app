@@ -10,7 +10,6 @@ import { AchievementCardRow } from '../components/sales/AchievementCardRow';
 import { TeamSummaryCard } from '../components/sales/TeamSummaryCard';
 import { MemberRankingTable } from '../components/sales/MemberRankingTable';
 import { UnderTargetAlert } from '../components/sales/UnderTargetAlert';
-import { SalesFunnelPanel } from '../components/sales/SalesFunnelPanel';
 import { TargetEditModal } from '../components/sales/TargetEditModal';
 import { RankSalesStackedBar } from '../features/dashboard/RankSalesStackedBar';
 import { getTeamCommissionInput } from "../features/dashboard/memberCommissionDummy";
@@ -27,7 +26,6 @@ export function TeamDashboardPage() {
     users,
     teams,
     policies,
-    opportunities,
     salesTargets,
     getTarget,
   } = useAppStore();
@@ -190,11 +188,6 @@ export function TeamDashboardPage() {
           period={selectedPeriod}
         />
 
-        {/* チームファネル */}
-        <SalesFunnelPanel
-          opportunities={opportunities}
-          ownerIds={memberIds}
-        />
       </div>
 
       {/* 目標設定モーダル */}

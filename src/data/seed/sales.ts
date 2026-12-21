@@ -14,6 +14,7 @@ import { LIFE_CATEGORIES, NONLIFE_CATEGORIES } from "../../types";
 import { _lastWeekday, _oarDate2, _oarDate3, d, f } from "./helpers";
 import { pol1, pol5 } from "./policies-1";
 import { pol10, pol13 } from "./policies-2";
+import { buildDummyMonthlyTargets } from "./monthly-dummy";
 
 const _salesNow = new Date().toISOString();
 const _P = {
@@ -65,6 +66,8 @@ export const SALES_TARGETS: SalesTarget[] = [
   mkTarget("tgt_t2_m", "team", "t2", "monthly", _P.m, 2, 25000, "u5"),
   mkTarget("tgt_t2_q", "team", "t2", "quarterly", _P.q, 6, 75000, "u5"),
 ];
+// 月別達成カード用ダミー目標(2026年度 4〜3月・既存と重複するものは除外)
+SALES_TARGETS.push(...buildDummyMonthlyTargets(SALES_TARGETS));
 
 export const POLICY_STATUS_HISTORY: PolicyStatusHistory[] = [
   {

@@ -64,7 +64,6 @@
 - `src/components/sales/PeriodSwitcher.tsx` (63行) — exports: PeriodSwitcher
 - `src/components/sales/PersonSelector.tsx` (33行) — exports: PersonSelector
 - `src/components/sales/RecentPoliciesPanel.tsx` (109行) — exports: RecentPoliciesPanel
-- `src/components/sales/SalesFunnelPanel.tsx` (74行) — exports: SalesFunnelPanel
 - `src/components/sales/TargetEditModal.tsx` (273行) — exports: TargetEditModal
 - `src/components/sales/TargetProgressCard.tsx` (185行) — exports: TargetProgressCard
 - `src/components/sales/TeamSummaryCard.tsx` (131行) — exports: TeamSummaryCard

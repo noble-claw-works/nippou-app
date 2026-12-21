@@ -291,7 +291,7 @@
 | 2 | PeriodSwitcher で「月次」「四半期」「年間」を切り替える | 表示期間が変わり、各パネルの数値が再計算される |
 | 3 | PersonSelector（あれば）で任意のユーザーを選択 | 選択ユーザーの実績データが表示される（executiveは全ユーザー選択可） |
 | 4 | AchievementCardRow でKPI（成約件数・保険料額・目標達成率等）を確認 | カード内に数値が表示される |
-| 5 | SalesFunnelPanel でステージ別の商談数を確認 | 9段階のファネルが表示される（approach→…→issued/lost） |
+| 5 | （旧 SalesFunnelPanel は 2026-12-21 削除）見込み収益カードで確認 | 9段階のファネルが表示される（approach→…→issued/lost） |
 | 6 | RecentPoliciesPanel で最近の成約契約を確認 | 直近のPolicy（inforce）が一覧表示される |
 | 7 | 「チーム」タブをクリック → TeamDashboardPage | TeamSummaryCard・MemberRankingTable・UnderTargetAlertが表示される |
 | 8 | `/opportunities` を開く | 全担当者・全ステージの Opportunity が全社分表示される |

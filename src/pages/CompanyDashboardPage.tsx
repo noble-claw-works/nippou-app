@@ -66,10 +66,11 @@ export function CompanyDashboardPage() {
         />
       </div>
       <CommissionTargetCard scope="company" periodType={pt} period={period} />
-      <TeamProgressTable teams={teams} periodType={pt} period={period} />
       <div className="mt-4"><SalesActivityKpis scope="company" periodType={pt} period={period} /></div>
       <SalesPaceChart scope="company" periodType={pt} period={period} />
       <RankSalesStackedBar scope="company" periodType={pt} period={period} />
+      {/* チーム数が増えると縦に伸びるため最下段に置く */}
+      <TeamProgressTable teams={teams} periodType={pt} period={period} />
     </div>
   );
 }

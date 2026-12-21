@@ -5,9 +5,8 @@ import {
   rollupAchievements,
   checkTargetRollup,
   getScopeUsers,
-  calcFunnel,
 } from '../utils/salesMetrics';
-import type { Policy, User, Team, Opportunity } from '../types';
+import type { Policy, User, Team } from '../types';
 
 // =====================================================
 // フィクスチャ
@@ -240,46 +239,3 @@ describe('getScopeUsers', () => {
   });
 });
 
-// =====================================================
-// calcFunnel
-// =====================================================
-describe('calcFunnel', () => {
-  const opps: Opportunity[] = [
-    {
-      id: 'o1', householdId: 'c1', ownerId: 'u1', title: 'テスト商談1',
-      targetPersonIds: [], stage: 'proposed', status: 'open',
-      productCategories: [], proposalProducts: [],
-      needsAnalysisDone: false, illustrationProvided: false,
-      stageHistory: [], tags: [], memo: '',
-      createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
-    },
-    {
-      id: 'o2', householdId: 'c2', ownerId: 'u1', title: 'テスト商談2',
-      targetPersonIds: [], stage: 'proposed', status: 'open',
-      productCategories: [], proposalProducts: [],
-      needsAnalysisDone: false, illustrationProvided: false,
-      stageHistory: [], tags: [], memo: '',
-      createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
-    },
-    {
-      id: 'o3', householdId: 'c3', ownerId: 'u2', title: '他者商談',
-      targetPersonIds: [], stage: 'first_consult', status: 'open',
-      productCategories: [], proposalProducts: [],
-      needsAnalysisDone: false, illustrationProvided: false,
-      stageHistory: [], tags: [], memo: '',
-      createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
-    },
-  ];
-
-  it('ownerIds でフィルタして集計', () => {
-    const funnel = calcFunnel(opps, ['u1']);
-    expect(funnel.proposed).toBe(2);
-    expect(funnel.first_consult).toBe(0);  // u2 のは含まない
-  });
-
-  it('複数 ownerIds で合算', () => {
-    const funnel = calcFunnel(opps, ['u1', 'u2']);
-    expect(funnel.first_consult).toBe(1);
-    expect(funnel.proposed).toBe(2);
-  });
-});

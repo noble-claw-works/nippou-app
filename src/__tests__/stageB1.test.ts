@@ -1,4 +1,4 @@
-// B1: ステージ7段化 — 日付自動記録 / 戻し / 移行(冪等) / ファネル=タブ一致
+// B1: ステージ7段化 — 日付自動記録 / 戻し / 移行(冪等)
 import { describe, it, expect, beforeEach } from "vitest";
 import { createElement } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
@@ -7,8 +7,6 @@ import {
   migrateOpportunitiesStage,
   migrateTaskTemplatesStage,
 } from "../utils/migrations/opportunityStage";
-import { calcFunnel } from "../utils/salesMetrics";
-import { tabOf } from "../utils/opportunityStage";
 import { StageDatesPanel } from "../components/opportunity/StageDatesPanel";
 import { useAppStore } from "../store";
 import { TASK_TEMPLATES } from "../data/seed";
@@ -127,21 +125,6 @@ describe("旧9段 → 7段 移行（冪等）", () => {
     for (const t of migrateTaskTemplatesStage(TASK_TEMPLATES)) {
       if (t.triggerStage) expect(ok.has(t.triggerStage)).toBe(true);
     }
-  });
-});
-
-describe("ファネル = タブ", () => {
-  it("calcFunnel の件数は tabOf の件数と一致する", () => {
-    const opps = [
-      mk({ id: "a", stage: "first_consult" }),
-      mk({ id: "b", stage: "proposed", milestones: { firstConsultDate: "2026-09-01", proposalDate: "2026-09-02" } }),
-      mk({ id: "c", stage: "lifeplan", milestones: { lifePlanDate: "2026-09-02" } }),
-      mk({ id: "d", stage: "lost", milestones: { lostDate: "2026-09-02" } }),
-    ];
-    const f = calcFunnel(opps, ["u1"]);
-    const byTab: Record<string, number> = {};
-    for (const o of opps) byTab[tabOf(o)] = (byTab[tabOf(o)] ?? 0) + 1;
-    for (const k of Object.keys(f)) expect(f[k as keyof typeof f]).toBe(byTab[k] ?? 0);
   });
 });
 

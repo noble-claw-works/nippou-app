@@ -1,9 +1,7 @@
 // =====================================================
-// salesMetrics.ts — 達成率・ファネル・権限算出（純関数）
+// salesMetrics.ts — 達成率・権限算出（純関数）
 // =====================================================
-import type { Policy, Opportunity, User, Team } from '../types';
-import type { OpportunityStage } from '../types';
-import { STAGE_ORDER_7, tabOf } from './opportunityStage';
+import type { Policy, User, Team } from '../types';
 import { dateInPeriod, childPeriods, type PeriodType } from './salesPeriod';
 import { getSubordinatesOf } from './orgChart';
 import type { Role } from '../types';
@@ -56,22 +54,6 @@ export function calcAchievement(
 export function achievementRate(actual: number, target: number): number {
   if (target <= 0) return actual > 0 ? 100 : 0;
   return Math.round((actual / target) * 100);
-}
-
-// ファネル集計: タブ(tabOf)と同じ基準で数える＝件数がタブと一致する（B1）
-export function calcFunnel(
-  opps: Opportunity[],
-  ownerIds: string[],
-): Record<OpportunityStage, number> {
-  const mine = opps.filter(o => ownerIds.includes(o.ownerId));
-  const base = Object.fromEntries(
-    [...STAGE_ORDER_7, 'lost'].map(s => [s, 0]),
-  ) as Record<OpportunityStage, number>;
-  for (const o of mine) {
-    const t = tabOf(o);
-    base[t] = (base[t] ?? 0) + 1;
-  }
-  return base;
 }
 
 /** 上位 period の下位内訳を返す(ロールアップ表示用) */

@@ -5,6 +5,7 @@ import type { Policy } from "../../types";
 import { pid, cid, mkPolicy, mkCoverage } from "./policies-helpers";
 import { d, f } from "./helpers";
 import { pol1, pol2, pol3, pol4, pol5, pol6, pol7, pol8 } from "./policies-1";
+import { DUMMY_MONTHLY_POLICIES } from "./monthly-dummy";
 
 // ── c6: 鈴木 花代 世帯 ─────────────────────────────
 export const pol9 = mkPolicy(pid(), {
@@ -325,4 +326,5 @@ export const POLICIES: Policy[] = [
   pol15,
   pol16,
   pol17,
+  ...DUMMY_MONTHLY_POLICIES, // 月別達成カード用ダミー(2026年度)
 ];
