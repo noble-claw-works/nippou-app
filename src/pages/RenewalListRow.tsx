@@ -179,6 +179,8 @@ export function RenewalListRow({
         : ""
   } ${editing ? "" : "hover:bg-blue-50/50 cursor-pointer"}`;
 
+  // ペアMTGモードは 3 入力列を初期表示に収めるため、必要の薄い列を隠す（列総数は増やさない）
+  const hid = mode === "pairMtg" ? " hidden" : "";
   const go = () => {
     if (!editing) onNavigate(rc.id);
   };
@@ -195,7 +197,7 @@ export function RenewalListRow({
         {rc.contractorName || <span className="text-gray-300">—</span>}
       </td>
       {/* 団体名 */}
-      <td className="px-3 py-3 text-gray-600 whitespace-nowrap" onClick={go}>
+      <td className={`px-3 py-3 text-gray-600 whitespace-nowrap${hid}`} onClick={go}>
         {rc.groupName ? (
           <span>{rc.groupName}</span>
         ) : (
@@ -207,7 +209,7 @@ export function RenewalListRow({
         {ownerName}
       </td>
       {/* 保険会社 */}
-      <td className="px-3 py-3 text-gray-700 whitespace-nowrap" onClick={go}>
+      <td className={`px-3 py-3 text-gray-700 whitespace-nowrap${hid}`} onClick={go}>
         {rc.insurer}
       </td>
       {/* 満期日 + 本日基点残日数（主表示・算出/読取） */}
@@ -242,7 +244,7 @@ export function RenewalListRow({
         </span>
       </td>
       {/* FC日 + FC日基点日数（算出/読取） */}
-      <td className="px-3 py-3 whitespace-nowrap text-gray-600" onClick={go}>
+      <td className={`px-3 py-3 whitespace-nowrap text-gray-600${hid}`} onClick={go}>
         {view.fcDate ? (
           <>
             <span className="text-gray-700">{view.fcDate}</span>
@@ -260,7 +262,7 @@ export function RenewalListRow({
       </td>
       {/* 前年保険料（読取） */}
       <td
-        className="px-3 py-3 text-right text-gray-700 whitespace-nowrap tabular-nums"
+        className={`px-3 py-3 text-right text-gray-700 whitespace-nowrap tabular-nums${hid}`}
         onClick={go}
       >
         {rc.prevYearPremium != null ? (

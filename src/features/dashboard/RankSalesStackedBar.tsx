@@ -2,24 +2,27 @@
 // RankSalesStackedBar — ランク別・月別売上の積み上げ棒グラフ
 // =====================================================
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
 import { formatMillionYen } from '../salesPerf/lib/format';
 import {
-  RANKS, RANK_SALES_TITLES, getRankSalesData,
+  RANKS, RANK_SALES_TITLES, getRankSalesData, isForecastMonthIndex,
   type RankSalesScope,
 } from './rankSalesDummy';
 
 interface TooltipEntry { dataKey?: string | number; value?: number }
-interface TipProps { active?: boolean; payload?: TooltipEntry[]; label?: string }
+interface TipProps { active?: boolean; payload?: TooltipEntry[]; label?: string; forecastMonths?: string[] }
 
-function RankTooltip({ active, payload, label }: TipProps) {
+function RankTooltip({ active, payload, label, forecastMonths = [] }: TipProps) {
   if (!active || !payload || payload.length === 0) return null;
+  const forecast = label !== undefined && forecastMonths.includes(label);
   const total = payload.reduce((s, e) => s + (e.value ?? 0), 0);
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-lg px-3 py-2 text-xs">
-      <p className="font-medium text-gray-700 mb-1">{label}</p>
-      {[...RANKS].reverse().map(r => {
+      <p className="font-medium text-gray-700 mb-1">
+        {label}{forecast && <span className="ml-1 text-gray-600">（見込み）</span>}
+      </p>
+      {RANKS.map(r => {
         const e = payload.find(p => p.dataKey === r.key);
         return (
           <div key={r.key} className="flex items-center gap-2">
@@ -40,6 +43,7 @@ function RankTooltip({ active, payload, label }: TipProps) {
 export function RankSalesStackedBar({ scope, height = 300 }: { scope: RankSalesScope; height?: number }) {
   const data = getRankSalesData(scope);
   const title = RANK_SALES_TITLES[scope];
+  const forecastMonths = data.filter((_, i) => isForecastMonthIndex(i)).map(m => m.month);
   return (
     <section
       className="bg-white border border-gray-200 rounded-xl p-4"
@@ -61,8 +65,7 @@ export function RankSalesStackedBar({ scope, height = 300 }: { scope: RankSalesS
               axisLine={false}
               width={72}
             />
-            <Tooltip content={<RankTooltip />} />
-            <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }} />
+            <Tooltip content={<RankTooltip forecastMonths={forecastMonths} />} />
             {RANKS.map((r, i) => (
               <Bar
                 key={r.key}
@@ -71,10 +74,22 @@ export function RankSalesStackedBar({ scope, height = 300 }: { scope: RankSalesS
                 stackId="rank"
                 fill={r.color}
                 radius={i === RANKS.length - 1 ? [2, 2, 0, 0] : [0, 0, 0, 0]}
-              />
+              >
+                {data.map((m, i) => (
+                  <Cell key={m.month} fillOpacity={isForecastMonthIndex(i) ? 0.35 : 1} />
+                ))}
+              </Bar>
             ))}
           </BarChart>
         </ResponsiveContainer>
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-gray-700" data-testid="rank-sales-legend">
+        {RANKS.map(r => (
+          <span key={r.key}><span style={{ color: r.color }}>■</span> {r.label}</span>
+        ))}
+        <span className="text-gray-600" data-testid="rank-sales-forecast-note">
+          <span style={{ opacity: 0.35 }}>■</span> 12月〜3月は見込み
+        </span>
       </div>
     </section>
   );

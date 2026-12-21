@@ -28,7 +28,7 @@ export function CommissionTargetCard({ scope }: CommissionTargetCardProps) {
 
   const kpis: { label: string; value: string; sub?: string }[] = [
     { label: '目標', value: yen(s.target) },
-    { label: '確定', value: yen(s.confirmed), sub: '対目標 ' + pct(s.confirmedRate) },
+    { label: '確定', value: yen(s.confirmed), sub: '対目標 ' + pct(s.confirmedRate) + '（確定のみ）' },
     { label: '見込', value: yen(s.forecast), sub: '合計 − 確定' },
     { label: '合計(見込有)', value: yen(s.total) },
   ];
@@ -66,11 +66,12 @@ export function CommissionTargetCard({ scope }: CommissionTargetCardProps) {
               background={{ fill: '#f1f5f9' }}
             />
           </RadialBarChart>
-          <div className="absolute inset-x-0 bottom-1 text-center">
+          <div className="absolute inset-x-0 bottom-0 text-center">
             <div className="text-3xl font-bold tabular-nums" style={{ color: accent }} data-testid="commission-rate">
               {pct(s.achievementRate)}
             </div>
             <div className="text-xs text-gray-500">対目標比</div>
+            <div className="text-[11px] text-gray-500" data-testid="commission-rate-note">合計（見込み含む）÷目標</div>
           </div>
         </div>
 

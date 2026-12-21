@@ -22,7 +22,7 @@ export function RenewalListModeToggle({
           key={value}
           type="button"
           onClick={() => onChange(value)}
-          className={`flex items-center gap-1 px-3 py-2 text-sm font-medium transition-colors ${
+          className={`flex items-center gap-1 whitespace-nowrap px-3 py-2 text-sm font-medium transition-colors ${
             mode === value
               ? "bg-blue-600 text-white"
               : "bg-white text-gray-600 hover:bg-gray-50"

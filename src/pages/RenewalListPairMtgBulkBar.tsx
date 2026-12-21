@@ -45,6 +45,13 @@ export function RenewalListPairMtgBulkBar({
   }, [done]);
 
   const count = selectedIds.length;
+
+  // 選択し直したら（1件以上）前回の適用完了メッセージは消す。選択を全部外した場合も残さない
+  const [prevCount, setPrevCount] = useState(count);
+  if (prevCount !== count) {
+    setPrevCount(count);
+    if (count > 0 && done !== null) setDone(null);
+  }
   const hasInput = method !== "" || loss !== "" || notes !== "";
 
   const apply = () => {

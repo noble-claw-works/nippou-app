@@ -10,9 +10,14 @@ export type RankSalesScope = 'personal' | 'team' | 'company';
 export const RANKS = [
   { key: 'S', label: 'Sランク', color: '#2563eb' },
   { key: 'A', label: 'Aランク', color: '#16a34a' },
-  { key: 'B', label: 'Bランク', color: '#f59e0b' },
+  { key: 'B', label: 'Bランク', color: '#b45309' },
   { key: 'C', label: 'Cランク', color: '#dc2626' },
 ] as const;
+
+/** 確定済みの最終月（当日 2026-12 時点で 11 月まで確定）。これより後は見込み */
+export const CONFIRMED_MONTH_COUNT = 8; // 4月〜11月
+
+export const isForecastMonthIndex = (i: number) => i >= CONFIRMED_MONTH_COUNT;
 
 export type RankKey = (typeof RANKS)[number]['key'];
 

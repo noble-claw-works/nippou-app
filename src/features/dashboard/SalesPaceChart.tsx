@@ -96,7 +96,7 @@ export function SalesPaceChart({ scope, height = 320 }: { scope: SalesPaceScope;
               width={72}
             />
             <Tooltip content={<PaceTooltip />} />
-            <Legend iconSize={8} wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }} />
+            <Legend iconSize={8} formatter={(v: string) => <span style={{ color: '#374151' }}>{v}</span>} wrapperStyle={{ fontSize: '11px', paddingTop: '4px' }} />
             {/* 先行区間（累積 > ペース）を淡い緑で塗る: 透明ベース + 差分の積み上げ */}
             <Area dataKey="base" stackId="gap" stroke="none" fill="transparent" legendType="none" isAnimationActive={false} connectNulls={false} />
             <Area dataKey="lead" stackId="gap" stroke="none" fill={COLOR_OK} fillOpacity={0.15} legendType="none" isAnimationActive={false} connectNulls={false} />

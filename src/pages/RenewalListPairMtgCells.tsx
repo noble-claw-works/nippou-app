@@ -97,7 +97,7 @@ export function RenewalListPairMtgCells({
           ))}
         </select>
       </td>
-      <td className="px-3 py-3 min-w-[12rem] max-w-[16rem]">
+      <td className="px-3 py-3 min-w-[10rem] max-w-[16rem]">
         <input
           type="text"
           aria-label="留意事項"

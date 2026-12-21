@@ -118,6 +118,7 @@ export function RenewalListPage() {
   // ペアMTGモードの行選択（絞り込み後の表示行のみ対象）
   const sel = useRowSelection(useMemo(() => rows.map((r) => r.rc.id), [rows]));
   const pairMtg = mode === "pairMtg";
+  const hid = pairMtg ? " hidden" : "";
   const changeMode = (m: RenewalListViewMode) => {
     setMode(m);
     sel.clear();
@@ -325,13 +326,13 @@ export function RenewalListPage() {
                 <th className={`${TH_CLS} sticky left-0 z-20 bg-gray-50 px-4`}>
                   契約者
                 </th>
-                <th className={TH_CLS}>団体名</th>
+                <th className={`${TH_CLS}${hid}`}>団体名</th>
                 <th className={TH_CLS}>担当者</th>
-                <th className={TH_CLS}>保険会社</th>
+                <th className={`${TH_CLS}${hid}`}>保険会社</th>
                 <th className={TH_CLS}>満期日 / 残日数</th>
-                <th className={TH_CLS}>FC日 / FC基点</th>
+                <th className={`${TH_CLS}${hid}`}>FC日 / FC基点</th>
                 <th className={TH_CLS}>種目</th>
-                <th className="text-right px-3 py-3 text-gray-600 font-medium whitespace-nowrap">
+                <th className={`text-right px-3 py-3 text-gray-600 font-medium whitespace-nowrap${hid}`}>
                   前年保険料
                 </th>
                 <th className="text-right px-3 py-3 text-gray-600 font-medium whitespace-nowrap">
@@ -341,7 +342,7 @@ export function RenewalListPage() {
                   <>
                     <th className={`${TH_CLS} min-w-[10rem]`}>予定手続き手段</th>
                     <th className={`${TH_CLS} min-w-[10rem]`}>超保険化提案</th>
-                    <th className={`${TH_CLS} min-w-[12rem]`}>留意事項</th>
+                    <th className={`${TH_CLS} min-w-[10rem]`}>留意事項</th>
                   </>
                 ) : (
                   <>

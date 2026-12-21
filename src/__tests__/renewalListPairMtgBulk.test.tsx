@@ -131,4 +131,28 @@ describe("RenewalListPage ペアMTG一括変更", () => {
     expect((screen.getByLabelText("甲を選択") as HTMLInputElement).checked).toBe(false);
     expect(screen.queryByText(/件選択中/)).toBeNull();
   });
+
+  it("適用後に選び直して全部外すと「N件に適用しました」は消える", () => {
+    setup();
+    toPairMtg();
+    fireEvent.click(screen.getByLabelText("甲を選択"));
+    const sel = screen.getByLabelText("一括: 予定手続き手段");
+    fireEvent.change(sel, { target: { value: firstOptionValue(sel) } });
+    fireEvent.click(screen.getByRole("button", { name: "選択した行に適用" }));
+    expect(screen.getByText("1件に適用しました")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("乙を選択"));
+    expect(screen.queryByText(/件に適用しました/)).toBeNull();
+    fireEvent.click(screen.getByLabelText("乙を選択"));
+    expect(screen.queryByText(/件に適用しました/)).toBeNull();
+    expect(screen.queryByTestId("pairmtg-bulk-bar")).toBeNull();
+  });
+
+  it("ペアMTGモードでは3入力列が表示され、必要の薄い列は隠れる。モードボタンは折り返さない", () => {
+    setup();
+    expect(screen.getByRole("button", { name: /ペアMTG/ }).className).toContain("whitespace-nowrap");
+    toPairMtg();
+    const hidden = screen.getAllByRole("columnheader", { hidden: true }).filter((th) => th.className.includes("hidden"));
+    expect(hidden.map((th) => th.textContent)).toEqual(["団体名", "保険会社", "FC日 / FC基点", "前年保険料"]);
+    expect(screen.getAllByLabelText("留意事項").length).toBeGreaterThan(0);
+  });
 });
