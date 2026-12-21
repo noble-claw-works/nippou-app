@@ -12,6 +12,8 @@ import { ExpectedRevenueCard } from '../components/sales/ExpectedRevenueCard';
 import { SalesFunnelPanel } from '../components/sales/SalesFunnelPanel';
 import { RecentPoliciesPanel } from '../components/sales/RecentPoliciesPanel';
 import { TargetEditModal } from '../components/sales/TargetEditModal';
+import { RankSalesStackedBar } from '../features/dashboard/RankSalesStackedBar';
+import { CommissionTargetCard } from "../features/dashboard/CommissionTargetCard";
 import { getScopeUsers } from '../utils/salesMetrics';
 import { toPeriod } from '../utils/salesPeriod';
 import type { PeriodType } from '../utils/salesPeriod';
@@ -97,6 +99,12 @@ export function SalesDashboardPage() {
           selectedUserId={validUserId}
           onChange={setTargetUser}
         />
+      </div>
+
+      {/* ランク別 月次売上 */}
+      <div className="mb-4">
+        <CommissionTargetCard scope="personal" />
+        <RankSalesStackedBar scope="personal" />
       </div>
 
       {/* 達成カードレーン (最重要 UI) */}

@@ -5,8 +5,9 @@ import { useSearchParams } from 'react-router-dom';
 import { useAppStore } from '../store';
 import { SalesDashboardPage } from './SalesDashboardPage';
 import { TeamDashboardPage } from './TeamDashboardPage';
+import { CompanyDashboardPage } from './CompanyDashboardPage';
 
-type Tab = 'personal' | 'team';
+type Tab = 'personal' | 'team' | 'company';
 
 export function DashboardPage() {
   const currentRole = useAppStore(s => s.currentRole);
@@ -14,7 +15,8 @@ export function DashboardPage() {
   const canSeeTeam = currentRole !== 'general';
 
   const raw = searchParams.get('tab');
-  const tab: Tab = (raw === 'team' && canSeeTeam) ? 'team' : 'personal';
+  const tab: Tab =
+    canSeeTeam && (raw === 'team' || raw === 'company') ? raw : 'personal';
 
   const setTab = (t: Tab) =>
     setSearchParams(p => {
@@ -52,12 +54,24 @@ export function DashboardPage() {
             >
               チーム
             </button>
+            <button
+              onClick={() => setTab('company')}
+              className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
+                tab === 'company'
+                  ? 'bg-white text-blue-700 font-medium shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              全社
+            </button>
           </div>
         )}
       </div>
       {/* コンテンツ（全幅） */}
       <div className="flex-1 overflow-auto">
-        {tab === 'personal' ? <SalesDashboardPage /> : <TeamDashboardPage />}
+        {tab === 'personal' && <SalesDashboardPage />}
+        {tab === 'team' && <TeamDashboardPage />}
+        {tab === 'company' && <CompanyDashboardPage />}
       </div>
     </div>
   );
