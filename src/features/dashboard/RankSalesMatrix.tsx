@@ -25,7 +25,7 @@ export function RankSalesMatrix({ series, scope }: Props) {
               <th className={stickyHead + ' bg-gray-50'} scope="col">ランク</th>
               {rows.map((r, i) => (
                 <th key={r.month} scope="col" data-forecast={forecast[i] ? '1' : '0'}
-                  className={`px-2 py-1 text-right font-medium whitespace-nowrap ${forecast[i] ? 'text-gray-500' : ''}`}>
+                  className={`px-2 py-1 text-right font-medium whitespace-nowrap ${forecast[i] ? 'text-gray-600' : ''}`}>
                   {r.month}
                 </th>
               ))}
@@ -40,7 +40,7 @@ export function RankSalesMatrix({ series, scope }: Props) {
                 </th>
                 {rows.map((r, i) => (
                   <td key={r.month} data-forecast={forecast[i] ? '1' : '0'}
-                    className={num + (forecast[i] ? ' bg-gray-50 text-gray-400' : ' text-gray-800')}>
+                    className={num + (forecast[i] ? ' bg-gray-50 text-gray-600' : ' text-gray-800')}>
                     {manYen(cellValue(r, rk.key))}
                   </td>
                 ))}
@@ -52,7 +52,7 @@ export function RankSalesMatrix({ series, scope }: Props) {
             <tr className="border-t-2 border-gray-300 bg-gray-50 font-bold" data-testid="matrix-total-row">
               <th scope="row" className={stickyHead + ' bg-gray-50'}>{TOTAL_LABEL[g]}</th>
               {rows.map((r, i) => (
-                <td key={r.month} className={num + (forecast[i] ? ' text-gray-400' : '')}>{manYen(colTotal(r))}</td>
+                <td key={r.month} className={num + (forecast[i] ? ' text-gray-600' : '')}>{manYen(colTotal(r))}</td>
               ))}
               <td className={num + ' border-l border-gray-200'} data-testid="matrix-grand-total">{manYen(grand)}</td>
             </tr>

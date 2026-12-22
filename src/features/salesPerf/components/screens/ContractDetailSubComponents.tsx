@@ -41,7 +41,7 @@ export function SortHeader({
       onClick={() => onSort(sortKey)}
     >
       {label}
-      {arrow && <span className="text-blue-500 text-[10px]">{arrow}</span>}
+      {arrow && <span className="text-blue-700 text-[10px]">{arrow}</span>}
     </th>
   );
 }
@@ -74,12 +74,12 @@ const CONFIDENCE_COLOR_MAP: Record<string, string> = {
   B: "bg-yellow-100 text-yellow-700",
   C: "bg-orange-100 text-orange-700",
   D: "bg-red-100 text-red-700",
-  不明: "bg-gray-100 text-gray-400",
+  不明: "bg-gray-100 text-gray-600",
 };
 
 export function ConfidenceBadge({ contract }: { contract: SalesContract }) {
   const label = confidenceLabel(contract);
-  const cls = CONFIDENCE_COLOR_MAP[label] ?? "bg-gray-100 text-gray-500";
+  const cls = CONFIDENCE_COLOR_MAP[label] ?? "bg-gray-100 text-gray-600";
   return (
     <span
       className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ${cls}`}
@@ -99,7 +99,7 @@ export function CsvExportButton() {
       disabled
       aria-disabled="true"
       title="CSV エクスポートは将来実装予定"
-      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded border border-gray-200 text-gray-400 bg-gray-50 cursor-not-allowed opacity-60"
+      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded border border-gray-200 text-gray-600 bg-gray-50 cursor-not-allowed opacity-60"
     >
       <svg
         className="w-3.5 h-3.5"
@@ -116,7 +116,7 @@ export function CsvExportButton() {
         />
       </svg>
       CSV エクスポート
-      <span className="text-[9px] text-gray-300 ml-0.5">(将来)</span>
+      <span className="text-[9px] text-gray-600 ml-0.5">(将来)</span>
     </button>
   );
 }
@@ -126,7 +126,7 @@ export function CsvExportButton() {
 // ----------------------------------------
 export function EmptyState() {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+    <div className="flex flex-col items-center justify-center py-16 text-gray-600">
       <svg
         className="w-10 h-10 mb-3 opacity-30"
         fill="none"
@@ -142,7 +142,7 @@ export function EmptyState() {
         />
       </svg>
       <p className="text-sm">該当する契約データがありません</p>
-      <p className="text-xs mt-1 text-gray-300">
+      <p className="text-xs mt-1 text-gray-600">
         フィルタ条件を確認してください
       </p>
     </div>

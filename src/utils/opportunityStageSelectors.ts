@@ -10,6 +10,7 @@ import {
 } from "./opportunityStage";
 import type { OpportunityStage } from "../types";
 import { currentStage } from "./currentStage";
+import { opportunityOutcome } from "./opportunityOutcome";
 
 function funnelIndex(stage: OpportunityStage): number {
   return FUNNEL_ORDER.indexOf(stage);
@@ -21,11 +22,8 @@ function funnelIndex(stage: OpportunityStage): number {
  * status ∈ {open, on_hold} かつ stage != 'lost' かつ effectiveStage != 'issued'
  */
 export function isActiveOpp(opp: Opportunity): boolean {
-  if (opp.status === "won" || opp.status === "lost") return false;
-  if (opp.stage === "lost") return false;
-  if (opp.milestones?.lostDate != null) return false;
-  if (currentStage(opp) === "issued") return false;
-  return true;
+  // WP-A: 成約判定は opportunityOutcome に一本化（status は成立日から導出）
+  return opportunityOutcome(opp) === "open";
 }
 
 // ─── B3-3-4. 世帯のアクティブ案件一覧・代表案件選定 ─────────────────────────────

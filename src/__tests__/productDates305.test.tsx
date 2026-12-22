@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import type { Opportunity, ProposalProduct } from "../types";
 import { effectiveStage } from "../utils/opportunityStage";
-import { moveOppContractDatesToProducts, oppProductDate } from "../utils/productDates";
+import { moveOppContractDatesToProducts, oppProductDate, unifyInceptionDate } from "../utils/productDates";
 import { migrateOpportunityStage } from "../utils/migrations/opportunityStage";
 import { StageDatesPanel } from "../components/opportunity/StageDatesPanel";
 import { ProposalProductFormFields } from "../components/opportunity/ProposalProductFormFields";
@@ -31,11 +31,21 @@ const opp = (o: Partial<Opportunity>): Opportunity => ({
 const base = { firstConsultDate: "2026-07-01", proposalDate: "2026-07-20" };
 
 describe("ステージ判定（商品の日付・失注優先）", () => {
-  it("契約予定日のみ → 契約予定 / 契約日 → 契約 / 成立日 → 成立（最も進んだ商品）", () => {
-    const mk = (extra: object) => opp({ milestones: base, proposalProducts: [pp("a", { ...base, ...extra }), pp("b", base)] });
+  it("契約予定日のみ → 契約予定 / 契約日 → 契約 / 成立日 → 成立（全商品が同じ段階のとき）", () => {
+    const mk = (extra: object) => opp({ milestones: base, proposalProducts: [pp("a", { ...base, ...extra }), pp("b", { ...base, ...extra })] });
     expect(effectiveStage(mk({ applicationDate: "2026-08-01" }))).toBe("contract_pending");
     expect(effectiveStage(mk({ contractDate: "2026-08-02" }))).toBe("contract");
     expect(effectiveStage(mk({ establishedDate: "2026-08-03" }))).toBe("issued");
+  });
+  it("主上確定 2026-12-22: 一部の商品だけ進んでも、段階は一番進んでいない商品に合わせる", () => {
+    const mk = (extra: object) => opp({ milestones: base, proposalProducts: [pp("a", { ...base, ...extra }), pp("b", base)] });
+    expect(effectiveStage(mk({ applicationDate: "2026-08-01" }))).toBe("proposed");
+    expect(effectiveStage(mk({ contractDate: "2026-08-02" }))).toBe("proposed");
+    expect(effectiveStage(mk({ establishedDate: "2026-08-03" }))).toBe("proposed");
+  });
+  it("全商品に成立日 → 成立（WP-A）", () => {
+    const all = opp({ milestones: base, proposalProducts: [pp("a", { ...base, establishedDate: "2026-08-03" }), pp("b", { ...base, establishedDate: "2026-08-04" })] });
+    expect(effectiveStage(all)).toBe("issued");
   });
   it("日付が無ければ提案のまま", () => {
     expect(effectiveStage(opp({ milestones: base, proposalProducts: [pp("a", base)] }))).toBe("proposed");
@@ -79,7 +89,8 @@ describe("移行（案件単位の3日付 → 全商品）", () => {
 
 describe("集計（ダッシュボード・営業実績の元データ）は移行前後で変わらない", () => {
   it("seed 原本と移行後で SalesContractRaw が一致する", () => {
-    const legacy = [...OPP_DATA_1_3, ...OPP_DATA_4_5, ...OPP_DATA_6_8, ...OPP_DATA_9_DEMO1, ...OPP_DATA_MYWORK_DUMMY];
+    // 読込時正規化（始期日→成立日）を原本にも適用して比較する
+    const legacy = [...OPP_DATA_1_3, ...OPP_DATA_4_5, ...OPP_DATA_6_8, ...OPP_DATA_9_DEMO1, ...OPP_DATA_MYWORK_DUMMY].map(unifyInceptionDate);
     const ctx = { fiscalYear: 2026, users: [], teams: [] };
     expect(buildSalesContractRaws(OPPORTUNITIES, [], ctx)).toEqual(buildSalesContractRaws(legacy, [], ctx));
   });

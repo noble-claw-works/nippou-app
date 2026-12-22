@@ -23,6 +23,7 @@ import { applyStageMilestones } from "./stageMilestones";
 import { currentStage } from "./currentStage";
 import { moveOppContractDatesToProducts } from "./productDates";
 import { generateTasksOnStageReached } from "./taskGenerator";
+import { withDerivedOutcome } from "./opportunityOutcome";
 
 export type ProgressSource = "stage_selector" | "activity_report";
 export type ReachedMilestones = NonNullable<OpportunityActivityReport["reachedMilestones"]>;
@@ -208,6 +209,8 @@ export function computeOpportunityProgress(
       next.lostReason = input.lostReason ?? opp.lostReason;
       next.lostReasonDetail = input.lostReasonDetail ?? opp.lostReasonDetail;
     }
+    // WP-A: status は成立日から導出（成立日が揃わなければ issued にしない）
+    next = withDerivedOutcome(next, input.date);
   }
 
   // 4. 付随項目

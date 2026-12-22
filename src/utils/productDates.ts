@@ -4,14 +4,45 @@
 //  - applicationDate=契約予定日 / contractDate=契約日 / establishedDate=成立日（いずれも任意）
 // =====================================================
 import type { ContractMilestones, Opportunity, OpportunityStage, ProposalProduct } from "../types";
+import { establishmentLabel, LABEL_ESTABLISHED } from "./establishmentLabel";
 
 export type ProductDateKey = "applicationDate" | "contractDate" | "establishedDate";
 
 export const PRODUCT_DATE_FIELDS: ReadonlyArray<{ key: ProductDateKey; label: string }> = [
   { key: "applicationDate", label: "契約予定日" },
   { key: "contractDate", label: "契約日" },
-  { key: "establishedDate", label: "成立日" },
+  { key: "establishedDate", label: LABEL_ESTABLISHED },
 ];
+
+/** 種目に応じて成立日の見出しを切り替えた日付項目（損保=始期日 / 生保=成立日 / 混在=成立日/始期日）。categories 省略=成立日 */
+export function productDateFields(
+  categories: ReadonlyArray<string | undefined> = [],
+): ReadonlyArray<{ key: ProductDateKey; label: string }> {
+  const est = establishmentLabel(categories);
+  return PRODUCT_DATE_FIELDS.map((f) => (f.key === "establishedDate" ? { ...f, label: est } : f));
+}
+
+/**
+ * 旧 inceptionDate（始期日。2026-12-22 廃止）を establishedDate へ統一する。
+ * establishedDate が空なら inceptionDate の値を移し、inceptionDate は外す。案件・商品の両方の milestones が対象。変更なしなら同じ参照を返す
+ */
+function unifyMilestones(m: ContractMilestones | undefined): ContractMilestones | undefined {
+  if (!m || !("inceptionDate" in m)) return m;
+  const { inceptionDate, ...rest } = m;
+  return !rest.establishedDate && inceptionDate ? { ...rest, establishedDate: inceptionDate } : rest;
+}
+
+export function unifyInceptionDate<T extends Opportunity>(opp: T): T {
+  const om = unifyMilestones(opp.milestones);
+  const prods = opp.proposalProducts ?? [];
+  const changedProducts = prods.some((p) => p.milestones && "inceptionDate" in p.milestones);
+  if (om === opp.milestones && !changedProducts) return opp;
+  return {
+    ...opp,
+    milestones: om,
+    ...(changedProducts ? { proposalProducts: prods.map((p) => (p.milestones ? { ...p, milestones: unifyMilestones(p.milestones) } : p)) } : {}),
+  };
+}
 
 const KEYS: ProductDateKey[] = PRODUCT_DATE_FIELDS.map((f) => f.key);
 
@@ -57,7 +88,8 @@ export function oppProductDate(
 }
 
 /** 案件側の3日付（旧データ）を、失注でない全商品の空欄へ移して案件側から外す。変更なしなら同じ参照を返す */
-export function moveOppContractDatesToProducts<T extends Opportunity>(opp: T): T {
+export function moveOppContractDatesToProducts<T extends Opportunity>(input: T): T {
+  const opp = unifyInceptionDate(input); // 旧 inceptionDate → establishedDate（読込時の正規化）
   const m = opp.milestones;
   if (!m || !KEYS.some((k) => m[k] != null)) return opp;
   if (liveProducts(opp).length === 0) return opp; // 移し先が無ければ案件側に残す（日付を失わない）

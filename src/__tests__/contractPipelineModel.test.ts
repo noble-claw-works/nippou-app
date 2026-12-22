@@ -275,10 +275,11 @@ describe('Opportunity seed — B-1 デモ値整合', () => {
     expect(Array.isArray(opp1!.tasks)).toBe(true);
   });
 
-  it('opp3 が損保の始期日(inceptionDate)を持つこと（§9確定）', () => {
+  it('opp3 は申込済・未成立（始期日=成立日は同一データ。inceptionDate は廃止）', () => {
     const opp3 = OPPORTUNITIES.find((o) => o.id === 'opp3');
     expect(opp3).toBeDefined();
-    expect(opp3!.milestones?.inceptionDate).toBeTruthy();
+    expect(opp3!.milestones?.establishedDate).toBeUndefined();
+    expect(opp3!.milestones?.inceptionDate).toBeUndefined();
     // ADR-TASK-MASTER: tasks[] に移行済み（証券回収・ポリシーレビュータスクフィールド廃止）
     expect(Array.isArray(opp3!.tasks)).toBe(true);
   });
@@ -299,11 +300,9 @@ describe('ContractMilestones 型整合', () => {
       proposalDate: '2026-02-01',
       applicationDate: '2026-03-01',
       establishedDate: '2026-03-15',
-      inceptionDate: '2026-04-01',
       lostDate: undefined,
     };
     expect(full.establishedDate).toBe('2026-03-15');
-    expect(full.inceptionDate).toBe('2026-04-01'); // ★主上確定フィールド
   });
 });
 

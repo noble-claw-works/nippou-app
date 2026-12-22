@@ -30,7 +30,7 @@ function rateBarColor(rate: number): string {
 function rateTextColor(rate: number): string {
   if (rate >= 100) return 'text-green-700';
   if (rate >= 70) return 'text-blue-700';
-  return 'text-orange-600';
+  return 'text-orange-700';
 }
 
 export function PeriodAchievementCard({

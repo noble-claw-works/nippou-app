@@ -38,7 +38,7 @@ export function OpportunitiesPage() {
     })),
   );
 
-  const [activeTab, setActiveTab] = useState<StageTabKey>("first_consult");
+  const [activeTab, setActiveTab] = useState<StageTabKey>("all_open");
   const [ownerFilter] = useState<string>("all");
   const [openOnly, setOpenOnly] = useState(true);
   const [catFilter, setCatFilter] = useState<ProductCategory | "all">("all");

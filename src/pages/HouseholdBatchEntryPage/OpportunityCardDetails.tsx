@@ -12,6 +12,7 @@ import {
   MILESTONE_ORDER,
   type MilestoneOrderWarning,
 } from "../../utils/householdBatchEntry";
+import { establishmentLabelForProducts } from "../../utils/establishmentLabel";
 import { MilestoneDateField } from "./MilestoneDateField";
 import type { DraftOpportunity } from "../../utils/householdBatchEntry";
 import { DateInput } from "../../components/common/DateInput";
@@ -110,18 +111,16 @@ export function OpportunityCardDetails({
               {MILESTONE_ORDER.map((key) => (
                 <MilestoneDateField
                   key={key}
-                  label={MILESTONE_LABELS[key]}
+                  label={
+                    key === "establishedDate"
+                      ? establishmentLabelForProducts(draft.proposalProducts ?? [])
+                      : MILESTONE_LABELS[key]
+                  }
                   value={milestones[key]}
                   onChange={(v) => onMilestoneChange(key, v)}
                   today={todayStr}
                 />
               ))}
-              <MilestoneDateField
-                label={MILESTONE_LABELS.inceptionDate}
-                value={milestones.inceptionDate}
-                onChange={(v) => onMilestoneChange("inceptionDate", v)}
-                today={todayStr}
-              />
               <MilestoneDateField
                 label={MILESTONE_LABELS.lostDate}
                 value={milestones.lostDate}

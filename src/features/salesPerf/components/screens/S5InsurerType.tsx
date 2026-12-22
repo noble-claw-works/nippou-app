@@ -68,7 +68,7 @@ function ChartViewToggle({ view, onChange }: ChartViewToggleProps) {
         className={`px-2.5 py-1 font-medium transition-colors ${
           view === 'simple'
             ? 'bg-gray-700 text-white'
-            : 'bg-white text-gray-500 hover:bg-gray-50'
+            : 'bg-white text-gray-600 hover:bg-gray-50'
         }`}
       >
         保険会社別
@@ -79,7 +79,7 @@ function ChartViewToggle({ view, onChange }: ChartViewToggleProps) {
         className={`px-2.5 py-1 font-medium transition-colors border-l border-gray-200 ${
           view === 'stacked'
             ? 'bg-gray-700 text-white'
-            : 'bg-white text-gray-500 hover:bg-gray-50'
+            : 'bg-white text-gray-600 hover:bg-gray-50'
         }`}
       >
         種目別積上
@@ -119,7 +119,7 @@ function CrossTable({ data, mode }: CrossTableProps) {
             {allProductTypes.map(pt => (
               <th
                 key={pt}
-                className="py-2 px-2 font-semibold text-gray-500 whitespace-nowrap text-right"
+                className="py-2 px-2 font-semibold text-gray-600 whitespace-nowrap text-right"
               >
                 {pt}
               </th>
@@ -151,7 +151,7 @@ function CrossTable({ data, mode }: CrossTableProps) {
                   <td
                     key={pt}
                     className={`py-2 px-2 text-right tabular-nums ${
-                      v === 0 ? 'text-gray-300' : 'text-gray-700'
+                      v === 0 ? 'text-gray-600' : 'text-gray-700'
                     }`}
                   >
                     {v === 0 ? '−' : formatCell(v)}
@@ -230,7 +230,7 @@ function InsurerCard({ row, mode, totalCommission, totalCount, color }: InsurerC
             : formatCount(row.count)}
         </span>
         {share !== null && (
-          <span className="text-[10px] text-gray-400">シェア {share}%</span>
+          <span className="text-[10px] text-gray-600">シェア {share}%</span>
         )}
       </div>
     </div>
@@ -280,7 +280,7 @@ export function S5InsurerType() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-gray-800">保険会社・種目分析</h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-600 mt-0.5">
             保険会社×種目のクロス集計。確度シナリオ・フィルタ連動。分母0は「−」
           </p>
         </div>
@@ -291,7 +291,7 @@ export function S5InsurerType() {
       {/* データなし */}
       {!hasData && (
         <div className="flex items-center justify-center h-40 bg-gray-50 rounded-lg border border-dashed border-gray-200">
-          <p className="text-sm text-gray-400">対象データがありません</p>
+          <p className="text-sm text-gray-600">対象データがありません</p>
         </div>
       )}
 
@@ -342,7 +342,7 @@ export function S5InsurerType() {
               <h3 className="text-sm font-semibold text-gray-700">
                 保険会社 × 種目 クロス集計
               </h3>
-              <span className="text-xs text-gray-400 bg-gray-100 rounded px-2 py-0.5">
+              <span className="text-xs text-gray-600 bg-gray-100 rounded px-2 py-0.5">
                 {mode === 'commission' ? '手数料' : '件数'}
               </span>
             </div>
@@ -350,7 +350,7 @@ export function S5InsurerType() {
           </div>
 
           {/* 注記 */}
-          <div className="text-xs text-gray-400 space-y-1">
+          <div className="text-xs text-gray-600 space-y-1">
             <p>確度シナリオはグローバルフィルタに連動（上部トグルで選択中のシナリオのみ集計）</p>
             <p>
               合計手数料:{' '}

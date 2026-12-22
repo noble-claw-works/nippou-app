@@ -5,6 +5,7 @@ import { ProductDatesSummary } from "../../components/opportunity/ProductDatesSu
 import { premiumLabel, totalFirstYearCommission } from "../../components/opportunity/proposalProductMeta";
 import { contractorDisplayName, insuredDisplayName } from "../../utils/proposalPartyName";
 import { isProductLocked } from "../../utils/productLock";
+import { useAppStore } from "../../store";
 import { formatPremiumTotal, sumLumpSumPremium } from "../../utils/premiumTotal";
 
 interface ProductsTabProps {
@@ -24,6 +25,7 @@ export function ProductsTab({
   onDelete,
   onToggleTask,
 }: ProductsTabProps) {
+  const currentRole = useAppStore((s) => s.currentRole);
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5">
       <div className="flex items-center justify-between mb-4">
@@ -78,8 +80,8 @@ export function ProductsTab({
                     </button>
                     <button
                       onClick={() => onDelete(pp.id)}
-                      disabled={isProductLocked(opp, pp)}
-                      title={isProductLocked(opp, pp) ? "成立済み（契約発行済み）の提案商品は削除できません" : "この提案商品を削除"}
+                      disabled={isProductLocked(opp, pp, currentRole)}
+                      title={isProductLocked(opp, pp, currentRole) ? "成立済み（契約発行済み）の提案商品は削除できません（解除は管理者のみ）" : "この提案商品を削除"}
                       aria-label="提案商品を削除"
                       data-testid="pp-delete"
                       className="p-1.5 text-gray-400 hover:text-red-500 rounded disabled:opacity-40 disabled:hover:text-gray-400 disabled:cursor-not-allowed"

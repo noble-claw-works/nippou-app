@@ -70,7 +70,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
         )
       ))}
       <div className="border-t border-gray-100 mt-1 pt-1 flex justify-between">
-        <span className="text-gray-500">合計</span>
+        <span className="text-gray-600">合計</span>
         <span className="font-medium text-gray-800">{formatMillionYen(total)}</span>
       </div>
     </div>
@@ -99,13 +99,13 @@ export function StackedConfidenceBar({
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: '#9ca3af' }}
+            tick={{ fontSize: 11, fill: '#4b5563' }}
             tickLine={false}
             axisLine={{ stroke: '#e5e7eb' }}
           />
           <YAxis
             tickFormatter={v => `${(v / 1_000_000).toFixed(0)}M`}
-            tick={{ fontSize: 11, fill: '#9ca3af' }}
+            tick={{ fontSize: 11, fill: '#4b5563' }}
             tickLine={false}
             axisLine={false}
             width={40}

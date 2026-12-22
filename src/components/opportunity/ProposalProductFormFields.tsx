@@ -8,7 +8,8 @@ import { insurerKindForCategory } from '../../utils/insurerMatch';
 import { InsurerSelect } from '../common/InsurerSelect';
 import { ProposalPremiumFields } from './ProposalPremiumFields';
 import { collectContractorIds } from '../../utils/householdContractors';
-import { PRODUCT_DATE_FIELDS } from '../../utils/productDates';
+import { productDateFields } from '../../utils/productDates';
+import { canUnlockEstablished } from '../../utils/establishedGuard';
 import {
   PAYMENT_MODE_LABELS,
   PRODUCT_CATEGORY_LABELS,
@@ -26,6 +27,8 @@ interface Props {
   householdId: string;
   /** 旧: 保険会社候補 datalist の id。B3 でプルダウン化したため未使用（呼び出し側互換のため残置） */
   datalistId?: string;
+  /** 編集前から成立日が入っている場合のその日付。管理者以外は取り消し不可（主上確定 2026-12-22） */
+  lockedEstablishedDate?: string;
 }
 
 /** W10: 世帯外の人の氏名（必須）＋続柄・関係（任意） */
@@ -70,8 +73,8 @@ function ExternalPartyInputs({ kind, value, onChange, nameError }: {
   );
 }
 
-export function ProposalProductFormFields({ value, onChange, errors, householdId }: Props) {
-  const { getPersonsByHousehold, customers, opportunities, insuranceProducts } = useAppStore();
+export function ProposalProductFormFields({ value, onChange, errors, householdId, lockedEstablishedDate }: Props) {
+  const { getPersonsByHousehold, customers, opportunities, insuranceProducts, currentRole } = useAppStore();
   // W7: 商品名候補（選択中の保険会社の有効な商品。未選択なら空）
   const productCandidates = value.insurerId
     ? insuranceProducts
@@ -279,7 +282,7 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
     <fieldset className="border border-gray-200 rounded-lg p-3" data-testid="pp-date-fields">
       <legend className="px-1 text-sm font-medium text-gray-700">日付（任意）</legend>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {PRODUCT_DATE_FIELDS.map(({ key, label }) => (
+        {productDateFields([form.productCategory]).map(({ key, label }) => (
           <div key={key}>
             <label htmlFor={`pp-${key}`} className="block text-sm text-gray-700 mb-1">{label}</label>
             <input
@@ -288,6 +291,8 @@ export function ProposalProductFormFields({ value, onChange, errors, householdId
               data-testid={`pp-input-${key}`}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               value={form.milestones?.[key] ?? ''}
+              disabled={key === 'establishedDate' && Boolean(lockedEstablishedDate) && !canUnlockEstablished(currentRole)}
+              title={key === 'establishedDate' && lockedEstablishedDate && !canUnlockEstablished(currentRole) ? '成立日の取り消しは管理者のみ可能です' : undefined}
               onChange={e => {
                 const next = { ...(form.milestones ?? {}) };
                 if (e.target.value) next[key] = e.target.value;

@@ -56,7 +56,7 @@ export function SubmissionStatsTable({ reports, users, monthDate, onOpenUser }: 
     <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
       <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
         <h2 className="text-sm font-semibold text-gray-700">📊 メンバー別 提出率・確認状況（{format(base, 'yyyy年M月')}）</h2>
-        <span className="text-xs text-gray-500">営業日 {businessDays} 日基準</span>
+        <span className="text-xs text-gray-600">営業日 {businessDays} 日基準</span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -103,7 +103,7 @@ export function SubmissionStatsTable({ reports, users, monthDate, onOpenUser }: 
             })}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-6 text-center text-gray-400">対象メンバーがいません</td>
+                <td colSpan={5} className="py-6 text-center text-gray-600">対象メンバーがいません</td>
               </tr>
             )}
           </tbody>

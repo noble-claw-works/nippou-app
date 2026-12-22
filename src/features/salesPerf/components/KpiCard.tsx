@@ -80,10 +80,10 @@ export function KpiCard({
 
   const trendColor =
     trend === null || trend === undefined
-      ? 'text-gray-400'
+      ? 'text-gray-600'
       : trend >= 0
-        ? 'text-green-500'
-        : 'text-red-500';
+        ? 'text-green-700'
+        : 'text-red-700';
 
   return (
     <div
@@ -92,9 +92,9 @@ export function KpiCard({
     >
       {/* ヘッダー: タイトル + アイコン */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs text-gray-500 font-medium leading-tight truncate">{title}</span>
+        <span className="text-xs text-gray-600 font-medium leading-tight truncate">{title}</span>
         {icon && (
-          <span className="text-gray-400 flex-shrink-0">{icon}</span>
+          <span className="text-gray-600 flex-shrink-0">{icon}</span>
         )}
       </div>
 
@@ -107,7 +107,7 @@ export function KpiCard({
       {(subValue || trend !== undefined) && (
         <div className="flex items-center justify-between gap-2 mt-auto">
           {subValue && (
-            <span className="text-xs text-gray-500 truncate">{subValue}</span>
+            <span className="text-xs text-gray-600 truncate">{subValue}</span>
           )}
           {trend !== undefined && (
             <div className={`flex items-center gap-0.5 text-xs font-medium ${trendColor} flex-shrink-0`}>

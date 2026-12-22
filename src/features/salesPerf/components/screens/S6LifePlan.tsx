@@ -40,18 +40,18 @@ function ChannelSummaryCard({ channel, total, months, target }: ChannelSummaryPr
           : 'bg-white border-gray-200'}
       `}
     >
-      <span className="text-xs text-gray-500 mb-1 truncate max-w-[120px]" title={channel}>
+      <span className="text-xs text-gray-600 mb-1 truncate max-w-[120px]" title={channel}>
         {channel}
       </span>
-      <span className={`text-2xl font-bold tabular-nums ${achieved ? 'text-emerald-600' : 'text-gray-800'}`}>
+      <span className={`text-2xl font-bold tabular-nums ${achieved ? 'text-emerald-700' : 'text-gray-800'}`}>
         {total}
-        <span className="text-xs font-normal text-gray-400 ml-0.5">件</span>
+        <span className="text-xs font-normal text-gray-600 ml-0.5">件</span>
       </span>
-      <span className="text-xs text-gray-400 mt-0.5">
+      <span className="text-xs text-gray-600 mt-0.5">
         月平均 {monthlyAvg.toFixed(1)}件
       </span>
       <span
-        className={`text-xs font-semibold mt-1 ${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}`}
+        className={`text-xs font-semibold mt-1 ${gap >= 0 ? 'text-emerald-700' : 'text-red-700'}`}
       >
         {gap >= 0 ? `+${gap}` : gap}件 (目標比)
       </span>
@@ -140,7 +140,7 @@ export function S6LifePlan() {
             <p className="text-amber-700 font-semibold text-sm">
               現在のフィルタが「損保」に限定されています
             </p>
-            <p className="text-amber-600 text-xs mt-1">
+            <p className="text-amber-700 text-xs mt-1">
               ライフプラン実績は生保のみ対象です。
               フィルタを「両方」または「生保」に変更してください。
             </p>
@@ -155,7 +155,7 @@ export function S6LifePlan() {
       {/* ヘッダー */}
       <div>
         <h2 className="text-lg font-semibold text-gray-800">ライフプラン実績</h2>
-        <p className="text-xs text-gray-500 mt-0.5">
+        <p className="text-xs text-gray-600 mt-0.5">
           生保のみ対象。チャネル別LP実施件数 vs 目標（月 {LP_TARGET_PER_MONTH}件 / 全担当共通）。
           分母0は「−」
         </p>
@@ -164,7 +164,7 @@ export function S6LifePlan() {
       {/* データなし */}
       {rows.length === 0 ? (
         <div className="flex items-center justify-center py-16 bg-gray-50 rounded-lg border border-gray-200">
-          <p className="text-gray-400 text-sm">
+          <p className="text-gray-600 text-sm">
             対象データがありません。フィルタ条件を確認してください。
           </p>
         </div>
@@ -174,19 +174,19 @@ export function S6LifePlan() {
           <div className="flex flex-wrap gap-3">
             {/* 全体合計カード */}
             <div className="flex flex-col rounded-lg border px-4 py-3 min-w-[140px] bg-blue-50 border-blue-200">
-              <span className="text-xs text-blue-500 mb-1">全チャネル合計</span>
+              <span className="text-xs text-blue-700 mb-1">全チャネル合計</span>
               <span className="text-2xl font-bold tabular-nums text-blue-700">
                 {grandTotal}
-                <span className="text-xs font-normal text-blue-400 ml-0.5">件</span>
+                <span className="text-xs font-normal text-blue-700 ml-0.5">件</span>
               </span>
-              <span className="text-xs text-blue-400 mt-0.5">
+              <span className="text-xs text-blue-700 mt-0.5">
                 目標: {LP_TARGET_PER_MONTH * ACTIVE_MONTHS * channels.length}件
               </span>
               <span
                 className={`text-xs font-semibold mt-1 ${
                   grandTotal >= LP_TARGET_PER_MONTH * ACTIVE_MONTHS * channels.length
-                    ? 'text-emerald-600'
-                    : 'text-red-500'
+                    ? 'text-emerald-700'
+                    : 'text-red-700'
                 }`}
               >
                 {(() => {
@@ -248,7 +248,7 @@ export function S6LifePlan() {
             )}
 
             {/* 目標値バッジ */}
-            <span className="text-xs px-2 py-1 bg-amber-50 border border-amber-200 rounded-full text-amber-600 font-semibold">
+            <span className="text-xs px-2 py-1 bg-amber-50 border border-amber-200 rounded-full text-amber-700 font-semibold">
               目標: 月{LP_TARGET_PER_MONTH}件
             </span>
           </div>
@@ -266,7 +266,7 @@ export function S6LifePlan() {
               selectedChannel={selectedChannel || undefined}
               target={LP_TARGET_PER_MONTH}
             />
-            <p className="text-xs text-gray-400 mt-2">
+            <p className="text-xs text-gray-600 mt-2">
               <span className="inline-block w-3 h-3 rounded-sm bg-green-500 mr-1" />達成（目標以上）
               <span className="inline-block w-3 h-3 rounded-sm bg-red-500 mx-1 ml-3" />未達
               <span
@@ -323,10 +323,10 @@ export function S6LifePlan() {
                             key={month}
                             className={`py-2 px-1.5 text-right tabular-nums font-mono
                               ${val >= LP_TARGET_PER_MONTH
-                                ? 'text-emerald-600 font-semibold'
+                                ? 'text-emerald-700 font-semibold'
                                 : val > 0
                                   ? 'text-gray-700'
-                                  : 'text-gray-300'}`}
+                                  : 'text-gray-600'}`}
                           >
                             {val}
                           </td>
@@ -337,7 +337,7 @@ export function S6LifePlan() {
                       </td>
                       <td
                         className={`py-2 px-2 text-right tabular-nums font-semibold
-                          ${gap >= 0 ? 'text-emerald-600' : 'text-red-500'}`}
+                          ${gap >= 0 ? 'text-emerald-700' : 'text-red-700'}`}
                       >
                         {gap >= 0 ? `+${gap}` : gap}
                       </td>
@@ -352,7 +352,7 @@ export function S6LifePlan() {
                     月次目標
                   </td>
                   {monthLabels.map(({ month }) => (
-                    <td key={month} className="py-2 px-1.5 text-right tabular-nums text-amber-600 font-semibold">
+                    <td key={month} className="py-2 px-1.5 text-right tabular-nums text-amber-700 font-semibold">
                       {LP_TARGET_PER_MONTH}
                     </td>
                   ))}
@@ -366,10 +366,10 @@ export function S6LifePlan() {
           </div>
 
           {/* 注記 */}
-          <div className="text-xs text-gray-400 space-y-1">
+          <div className="text-xs text-gray-600 space-y-1">
             <p>
-              <span className="text-emerald-600 font-semibold">緑</span>: 月次目標（{LP_TARGET_PER_MONTH}件）達成 /
-              <span className="text-red-500 font-semibold ml-2">赤</span>: 未達
+              <span className="text-emerald-700 font-semibold">緑</span>: 月次目標（{LP_TARGET_PER_MONTH}件）達成 /
+              <span className="text-red-700 font-semibold ml-2">赤</span>: 未達
             </p>
             <p>
               LP実施: <code className="bg-gray-100 px-1 rounded">hadLifeplan = true</code> の件数 /

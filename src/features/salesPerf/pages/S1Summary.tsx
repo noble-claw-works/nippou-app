@@ -117,7 +117,7 @@ export function S1Summary() {
           {/* 百万円丸めトグル */}
           <button
             onClick={() => setShowMillions(v => !v)}
-            className="text-xs text-gray-500 border border-gray-200 px-2 py-0.5 rounded hover:bg-gray-50 transition-colors"
+            className="text-xs text-gray-600 border border-gray-200 px-2 py-0.5 rounded hover:bg-gray-50 transition-colors"
           >
             {showMillions ? '円表示に切替' : '百万円表示に切替'}
           </button>
@@ -183,7 +183,7 @@ export function S1Summary() {
               className={`text-xs px-2 py-0.5 rounded transition-colors ${
                 !showCumulative
                   ? 'bg-blue-100 text-blue-700 font-medium'
-                  : 'text-gray-500 hover:bg-gray-100'
+                  : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
               月次
@@ -193,7 +193,7 @@ export function S1Summary() {
               className={`text-xs px-2 py-0.5 rounded transition-colors ${
                 showCumulative
                   ? 'bg-blue-100 text-blue-700 font-medium'
-                  : 'text-gray-500 hover:bg-gray-100'
+                  : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
               累計
@@ -228,11 +228,11 @@ export function S1Summary() {
         {/* 担当者進捗ランキング */}
         <SectionCard>
           <SectionTitle>
-            <ArrowUpDown className="w-4 h-4 text-green-600" />
+            <ArrowUpDown className="w-4 h-4 text-green-700" />
             担当者別進捗ランキング
           </SectionTitle>
           {rankingData.length === 0 ? (
-            <div className="flex items-center justify-center h-48 text-gray-400 text-sm">
+            <div className="flex items-center justify-center h-48 text-gray-600 text-sm">
               対象データなし
             </div>
           ) : (

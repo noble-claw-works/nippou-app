@@ -120,6 +120,7 @@ export function ProposalProductEditModal({ product, householdId, onClose, onSave
             errors={errors}
             householdId={householdId}
             datalistId="insurers-list"
+            lockedEstablishedDate={product?.milestones?.establishedDate}
           />
         </div>
 

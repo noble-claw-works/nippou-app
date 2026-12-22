@@ -50,6 +50,7 @@ export function OpportunityDetailPage() {
     updateOppTask,
     removeOppTask,
     toggleOppTaskDone,
+    currentRole,
   } = useAppStore();
 
   const opp = opportunities.find((o) => o.id === id);
@@ -109,7 +110,7 @@ export function OpportunityDetailPage() {
 
   const handleDeleteProduct = (productId: string) => {
     const target = opp.proposalProducts.find((p) => p.id === productId);
-    if (target && isProductLocked(opp, target)) return;
+    if (target && isProductLocked(opp, target, currentRole)) return;
     if (!window.confirm(`提案商品「${target?.productName ?? ""}」を削除します。よろしいですか？`)) return;
     const products = opp.proposalProducts.filter((p) => p.id !== productId);
     const total = products.reduce((s, p) => s + p.monthlyPremium, 0);

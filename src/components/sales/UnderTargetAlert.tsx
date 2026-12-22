@@ -64,7 +64,7 @@ export function UnderTargetAlert({ members, policies, salesTargets, periodType, 
               </span>
               <div className="text-left">
                 <p className="text-xs font-medium text-gray-800">{u.name}</p>
-                <p className="text-xs text-orange-600">
+                <p className="text-xs text-orange-700">
                   {ach.policyCount}件 / {target.targetPolicyCount}件 ({rate}%)
                 </p>
               </div>

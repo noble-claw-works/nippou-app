@@ -18,10 +18,10 @@ import { FISCAL_MONTH_LABELS } from '../../constants';
 // 進捗率セルの色クラス
 // ----------------------------------------
 function progressCellClass(rate: number | null): string {
-  if (rate === null) return 'text-gray-400';
-  if (rate >= 100) return 'text-green-600 font-semibold';
-  if (rate >= 80) return 'text-yellow-600';
-  return 'text-red-600';
+  if (rate === null) return 'text-gray-600';
+  if (rate >= 100) return 'text-green-700 font-semibold';
+  if (rate >= 80) return 'text-yellow-700';
+  return 'text-red-700';
 }
 
 // ----------------------------------------
@@ -29,7 +29,7 @@ function progressCellClass(rate: number | null): string {
 // ----------------------------------------
 function amountCellClass(actual: number, budget: number): string {
   if (budget === 0) return '';
-  return actual >= budget ? 'text-green-700' : 'text-red-600';
+  return actual >= budget ? 'text-green-700' : 'text-red-700';
 }
 
 // ----------------------------------------
@@ -162,12 +162,12 @@ export function S2BudgetTarget() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-800">予算・目標管理</h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-600 mt-0.5">
             進捗率 = 確定累計 ÷ 予算積上げ（当月末基準）／分母0は「−」
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500">金額表示:</span>
+          <span className="text-xs text-gray-600">金額表示:</span>
           <button
             type="button"
             onClick={() => setShowMillions(v => !v)}
@@ -253,7 +253,7 @@ export function S2BudgetTarget() {
       <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-gray-700">累計推移: 予算 vs 実績 + 月次差額</h3>
-          <div className="flex items-center gap-3 text-xs text-gray-500">
+          <div className="flex items-center gap-3 text-xs text-gray-600">
             <span className="flex items-center gap-1">
               <span className="inline-block w-6 h-0.5 bg-slate-400 border-dashed" />
               累計予算
@@ -280,7 +280,7 @@ export function S2BudgetTarget() {
       </div>
 
       {/* ─── 凡例 & 注記 ─── */}
-      <div className="text-xs text-gray-400 space-y-1">
+      <div className="text-xs text-gray-600 space-y-1">
         <p>
           <span className="inline-block w-2 h-2 rounded-full bg-green-500 mr-1" />
           確定列: 緑=目標達成（確定 ≥ 月次予算）
@@ -288,7 +288,7 @@ export function S2BudgetTarget() {
           赤=未達
         </p>
         <p>
-          <span className="font-medium text-gray-500">予算積上げ</span> = 4月〜当月の月次予算累計（当月末基準）
+          <span className="font-medium text-gray-600">予算積上げ</span> = 4月〜当月の月次予算累計（当月末基準）
         </p>
         <p>確度シナリオはグローバルフィルタの「確度」設定に連動</p>
       </div>

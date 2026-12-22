@@ -5,7 +5,7 @@ import { TASK_BUCKETS, TASK_BUCKET_LABELS, type MyTaskRow, type TaskBucket } fro
 import { EmptyNote, MyWorkBlock } from "./MyWorkBlock";
 
 const HEAD_TONE: Record<TaskBucket, string> = {
-  overdue: "text-red-600",
+  overdue: "text-red-700",
   today: "text-amber-700",
   week: "text-blue-700",
   later: "text-gray-600",
@@ -34,7 +34,7 @@ function TaskItem({ r, bucket, onDone }: { r: MyTaskRow; bucket: TaskBucket; onD
         </p>
       </div>
       {r.dueDate && (
-        <span className={`flex-shrink-0 text-xs ${bucket === "overdue" ? "font-semibold text-red-600" : "text-gray-600"}`}>
+        <span className={`flex-shrink-0 text-xs ${bucket === "overdue" ? "font-semibold text-red-700" : "text-gray-600"}`}>
           {mdWithWeekday(r.dueDate)}
         </span>
       )}

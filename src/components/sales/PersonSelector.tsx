@@ -15,7 +15,7 @@ export function PersonSelector({ users, selectedUserId, onChange, label = 'å¯¾è±
 
   return (
     <div className="flex items-center gap-2">
-      <label className="text-xs text-gray-500 whitespace-nowrap">{label}</label>
+      <label className="text-xs text-gray-600 whitespace-nowrap">{label}</label>
       <select
         aria-label={label}
         value={selectedUserId}

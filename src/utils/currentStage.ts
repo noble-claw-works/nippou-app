@@ -11,6 +11,7 @@
  */
 import type { Opportunity, OpportunityStage } from "../types";
 import { effectiveStage, normalizeStage } from "./opportunityStage";
+import { opportunityOutcome } from "./opportunityOutcome";
 
 /** 進捗の正規経路（日報の活動）で段が記録されたことがあるか */
 export function hasProgressRecord(opp: Opportunity): boolean {
@@ -19,7 +20,12 @@ export function hasProgressRecord(opp: Opportunity): boolean {
 
 /** 一覧・詳細・集計で共通に使う現在ステージ */
 export function currentStage(opp: Opportunity): OpportunityStage {
-  if (hasProgressRecord(opp)) return normalizeStage(opp.stage);
+  if (hasProgressRecord(opp)) {
+    // WP-A: 成約（全商品成立）のときだけ issued。保存 stage が issued でも成約でなければ日付導出へ
+    const saved = normalizeStage(opp.stage);
+    if (saved !== "issued") return saved;
+    return opportunityOutcome(opp) === "won" ? "issued" : effectiveStage(opp);
+  }
   return effectiveStage(opp);
 }
 

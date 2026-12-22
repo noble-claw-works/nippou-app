@@ -78,7 +78,7 @@ interface ChannelDonutProps {
 export function ChannelDonut({ data, height = 280 }: ChannelDonutProps) {
   if (data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-32 text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-32 text-gray-600 text-sm">
         データがありません
       </div>
     );
@@ -166,7 +166,7 @@ function BarCustomTooltip({ active, label, payload }: BarTooltipProps) {
         </div>
       ))}
       <div className="mt-1 pt-1 border-t border-gray-100 flex justify-between">
-        <span className="text-gray-500">合計</span>
+        <span className="text-gray-600">合計</span>
         <span className="font-semibold">{total}件</span>
       </div>
     </div>
@@ -176,7 +176,7 @@ function BarCustomTooltip({ active, label, payload }: BarTooltipProps) {
 export function ChannelStackedBar({ data, channels, height = 280 }: ChannelStackedBarProps) {
   if (data.length === 0 || channels.length === 0) {
     return (
-      <div className="flex items-center justify-center h-32 text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-32 text-gray-600 text-sm">
         データがありません
       </div>
     );
@@ -188,14 +188,14 @@ export function ChannelStackedBar({ data, channels, height = 280 }: ChannelStack
         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
         <XAxis
           dataKey="label"
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: '#4b5563' }}
           tickLine={false}
           axisLine={{ stroke: '#e5e7eb' }}
         />
         <YAxis
           tickFormatter={(v: number) => `${v}%`}
           domain={[0, 100]}
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: '#4b5563' }}
           tickLine={false}
           axisLine={false}
           width={40}

@@ -100,7 +100,7 @@ export function CumulativeCombo({
 }: CumulativeComboProps) {
   if (data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-40 text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-40 text-gray-600 text-sm">
         データがありません
       </div>
     );
@@ -112,13 +112,13 @@ export function CumulativeCombo({
         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
         <XAxis
           dataKey="label"
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: '#4b5563' }}
           tickLine={false}
           axisLine={{ stroke: '#e5e7eb' }}
         />
         <YAxis
           tickFormatter={(v) => yFormatter(v, showMillions)}
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: '#4b5563' }}
           tickLine={false}
           axisLine={false}
           width={60}
@@ -198,14 +198,14 @@ function HalfYearSummary({ data, label, monthRange, showMillions }: HalfYearSumm
 
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-xs text-gray-500">{label}</span>
-      <span className={`text-sm font-semibold ${achieved ? 'text-green-600' : 'text-red-600'}`}>
+      <span className="text-xs text-gray-600">{label}</span>
+      <span className={`text-sm font-semibold ${achieved ? 'text-green-700' : 'text-red-700'}`}>
         {formatAmount(totalActual, showMillions)}
       </span>
-      <span className="text-xs text-gray-400">
+      <span className="text-xs text-gray-600">
         予算: {formatAmount(totalBudget, showMillions)}
         {progressRate !== null && (
-          <span className={`ml-1 ${achieved ? 'text-green-600' : 'text-red-500'}`}>
+          <span className={`ml-1 ${achieved ? 'text-green-700' : 'text-red-700'}`}>
             ({formatPercent(Number(progressRate))})
           </span>
         )}
@@ -256,17 +256,17 @@ export function CumulativeComboPanel({
           showMillions={showMillions}
         />
         <div className="flex flex-col gap-0.5">
-          <span className="text-xs text-gray-500">年間合計</span>
+          <span className="text-xs text-gray-600">年間合計</span>
           <span
-            className={`text-sm font-semibold ${annualAchieved ? 'text-green-600' : 'text-red-600'}`}
+            className={`text-sm font-semibold ${annualAchieved ? 'text-green-700' : 'text-red-700'}`}
           >
             {formatAmount(allActual, showMillions)}
           </span>
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-gray-600">
             予算: {formatAmount(allBudget, showMillions)}
             {annualProgress !== null && (
               <span
-                className={`ml-1 ${annualAchieved ? 'text-green-600' : 'text-red-500'}`}
+                className={`ml-1 ${annualAchieved ? 'text-green-700' : 'text-red-700'}`}
               >
                 ({annualProgress}%)
               </span>

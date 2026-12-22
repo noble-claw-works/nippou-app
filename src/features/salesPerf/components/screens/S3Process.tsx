@@ -30,11 +30,11 @@ function KpiTile({ label, value, sub, highlight = false }: KpiTileProps) {
           : 'bg-white border-gray-200 text-gray-700'}
       `}
     >
-      <span className="text-xs text-gray-500 mb-1">{label}</span>
-      <span className={`text-xl font-bold tabular-nums ${highlight ? 'text-emerald-600' : 'text-gray-800'}`}>
+      <span className="text-xs text-gray-600 mb-1">{label}</span>
+      <span className={`text-xl font-bold tabular-nums ${highlight ? 'text-emerald-700' : 'text-gray-800'}`}>
         {value}
       </span>
-      {sub && <span className="text-xs text-gray-400 mt-0.5">{sub}</span>}
+      {sub && <span className="text-xs text-gray-600 mt-0.5">{sub}</span>}
     </div>
   );
 }
@@ -56,18 +56,18 @@ function ConvRow({ label, value, desc }: ConvRowProps) {
     <div className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
       <div>
         <span className="text-sm font-medium text-gray-700">{label}</span>
-        <span className="ml-2 text-xs text-gray-400">{desc}</span>
+        <span className="ml-2 text-xs text-gray-600">{desc}</span>
       </div>
       <span
         className={`
           text-sm font-bold tabular-nums px-2 py-0.5 rounded
           ${value === null
-            ? 'text-gray-400 bg-gray-50'
+            ? 'text-gray-600 bg-gray-50'
             : isLow
-              ? 'text-red-600 bg-red-50'
+              ? 'text-red-700 bg-red-50'
               : isMid
-                ? 'text-yellow-600 bg-yellow-50'
-                : 'text-green-600 bg-green-50'}
+                ? 'text-yellow-700 bg-yellow-50'
+                : 'text-green-700 bg-green-50'}
         `}
       >
         {value !== null ? formatPercent(value) : '−'}
@@ -112,7 +112,7 @@ export function S3Process() {
       {/* ヘッダー */}
       <div>
         <h2 className="text-lg font-semibold text-gray-800">プロセス管理</h2>
-        <p className="text-xs text-gray-500 mt-0.5">
+        <p className="text-xs text-gray-600 mt-0.5">
           商談→LP→証券回収→提案→契約 の各段件数と転換率。分母0は「−」
         </p>
       </div>
@@ -162,7 +162,7 @@ export function S3Process() {
             <div className="flex items-center justify-between py-2 border-b border-gray-100">
               <div>
                 <span className="text-sm font-medium text-gray-700">件数/世帯</span>
-                <span className="ml-2 text-xs text-gray-400">契約件数 ÷ 契約世帯</span>
+                <span className="ml-2 text-xs text-gray-600">契約件数 ÷ 契約世帯</span>
               </div>
               <span className="text-sm font-bold tabular-nums px-2 py-0.5 rounded text-blue-600 bg-blue-50">
                 {avgContractsPerHousehold !== null
@@ -173,7 +173,7 @@ export function S3Process() {
             <div className="flex items-center justify-between py-2">
               <div>
                 <span className="text-sm font-medium text-gray-700">1世帯単価</span>
-                <span className="ml-2 text-xs text-gray-400">手数料 ÷ 契約世帯</span>
+                <span className="ml-2 text-xs text-gray-600">手数料 ÷ 契約世帯</span>
               </div>
               <span className="text-sm font-bold tabular-nums px-2 py-0.5 rounded text-blue-600 bg-blue-50">
                 {funnel.avgHouseholdValue !== null
@@ -189,7 +189,7 @@ export function S3Process() {
       <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-gray-700">担当者比較 ヒートテーブル</h3>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-gray-600 mt-0.5">
             赤=低転換率 / 緑=高転換率。同一列内での相対比較。
           </p>
         </div>
@@ -197,9 +197,9 @@ export function S3Process() {
       </div>
 
       {/* 注記 */}
-      <div className="text-xs text-gray-400 space-y-1">
+      <div className="text-xs text-gray-600 space-y-1">
         <p>
-          <span className="text-red-500 font-semibold">赤</span>: 転換率が担当者内で最低水準（25%未満相当）
+          <span className="text-red-700 font-semibold">赤</span>: 転換率が担当者内で最低水準（25%未満相当）
         </p>
         <p>
           契約世帯: 同一 household_id をユニーク集計 / 契約件数: 契約日ありの件数の合計

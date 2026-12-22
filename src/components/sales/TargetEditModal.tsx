@@ -165,7 +165,7 @@ export function TargetEditModal({
             🎯 目標設定 — {ownerName}
           </h2>
           <button onClick={onClose} className="p-1 rounded hover:bg-gray-100">
-            <X className="w-4 h-4 text-gray-500" />
+            <X className="w-4 h-4 text-gray-600" />
           </button>
         </div>
 
@@ -192,7 +192,7 @@ export function TargetEditModal({
             onClick={() => handlePeriodChange(shiftPeriod(periodType, period, -1))}
             className="p-1 rounded hover:bg-gray-100"
           >
-            <ChevronLeft className="w-4 h-4 text-gray-500" />
+            <ChevronLeft className="w-4 h-4 text-gray-600" />
           </button>
           <span className="text-sm font-semibold text-gray-700 min-w-[80px] text-center">
             {periodLabel(periodType, period)}
@@ -201,14 +201,14 @@ export function TargetEditModal({
             onClick={() => handlePeriodChange(shiftPeriod(periodType, period, 1))}
             className="p-1 rounded hover:bg-gray-100"
           >
-            <ChevronRight className="w-4 h-4 text-gray-500" />
+            <ChevronRight className="w-4 h-4 text-gray-600" />
           </button>
         </div>
 
         {/* 入力フィールド */}
         <div className="space-y-3 mb-4">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">成約件数目標</label>
+            <label className="block text-xs text-gray-600 mb-1">成約件数目標</label>
             <input
               type="number"
               min={0}
@@ -219,7 +219,7 @@ export function TargetEditModal({
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">
+            <label className="block text-xs text-gray-600 mb-1">
               月換算保険料目標 (円)
             </label>
             <input
@@ -232,7 +232,7 @@ export function TargetEditModal({
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">メモ (任意)</label>
+            <label className="block text-xs text-gray-600 mb-1">メモ (任意)</label>
             <input
               type="text"
               value={memo}

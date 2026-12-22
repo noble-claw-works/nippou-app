@@ -68,7 +68,7 @@ function PaceTooltip({ active, payload, label, barName = '月次確定売上（�
       <p className="font-medium text-gray-700 mb-1">{label}{suffix}</p>
       {rows.map(([k, v]) => (
         <div key={k} className="flex justify-between gap-4">
-          <span className="text-gray-500">{k}</span>
+          <span className="text-gray-600">{k}</span>
           <span
             className="font-medium text-gray-800 tabular-nums"
             style={k === '差額' && p.diff !== null ? { color: p.diff >= 0 ? COLOR_OK : COLOR_WARN } : undefined}

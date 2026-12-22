@@ -53,13 +53,13 @@ describe('S2: 上長で URL の team が常に優先される', () => {
 });
 
 describe('S3/色: チーム別 目標進捗表', () => {
-  it('狭幅では目標・確定・合計を隠し、目標進捗は常時表示。文字色は gray-600', () => {
+  it('広幅は全列の表（640px 未満はカード: fix8c56.test）。文字色は gray-600', () => {
     const teams = useAppStore.getState().teams;
     const { container } = render(<MemoryRouter><TeamProgressTable teams={teams} periodType="annual" period="2026" /></MemoryRouter>);
     const ths = Array.from(container.querySelectorAll('th'));
     const byText = (t: string) => ths.find(th => th.textContent === t)!;
     expect(byText('目標進捗').className).not.toContain('hidden');
-    for (const t of ['目標', '確定', '合計(見込有)']) expect(byText(t).className).toContain('hidden sm:table-cell');
+    for (const t of ['目標', '確定', '合計(見込有)']) expect(byText(t).className).not.toContain('hidden');
     expect(container.querySelector('thead tr')!.className).toContain('text-gray-600');
     expect(container.querySelector('thead tr')!.className).not.toContain('text-gray-400');
     expect(container.querySelector('p')!.className).toContain('text-gray-600');

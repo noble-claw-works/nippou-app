@@ -170,15 +170,14 @@ export const MILESTONE_ORDER: Array<keyof ContractMilestones> = [
   "establishedDate",
 ];
 
-export const MILESTONE_LABELS: Record<keyof ContractMilestones, string> = {
+export const MILESTONE_LABELS: Record<string, string> = {
   firstConsultDate: "初回相談",
   lifePlanDate: "LP提案",
   proposalDate: "提案",
   revisionDate: "修正",
   applicationDate: "契約予定(申込)",
   contractDate: "契約日", // ADR-B4 v2 追加
-  establishedDate: "成立",
-  inceptionDate: "始期(損保)",
+  establishedDate: "成立日", // 損保は「始期日」と表示（establishmentLabel）。同一データ
   lostDate: "失注",
 };
 

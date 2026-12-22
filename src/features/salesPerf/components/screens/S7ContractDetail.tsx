@@ -232,7 +232,7 @@ export function S7ContractDetail() {
               return (
                 <tr key={c.id} className={rowClass}>
                   {/* 番号 + 要確認マーク */}
-                  <td className="px-2 py-1.5 text-gray-400 text-center whitespace-nowrap">
+                  <td className="px-2 py-1.5 text-gray-600 text-center whitespace-nowrap">
                     {hasIssue ? (
                       <span
                         title={formatIssues(c._issues)}
@@ -241,7 +241,7 @@ export function S7ContractDetail() {
                         ⚠️
                       </span>
                     ) : (
-                      <span className="text-gray-300">{idx + 1}</span>
+                      <span className="text-gray-600">{idx + 1}</span>
                     )}
                   </td>
 
@@ -255,7 +255,7 @@ export function S7ContractDetail() {
                     {isOwner ? (
                       ownerName(c.ownerId, masters)
                     ) : (
-                      <span className="text-gray-300">−</span>
+                      <span className="text-gray-600">−</span>
                     )}
                   </td>
 
@@ -276,7 +276,7 @@ export function S7ContractDetail() {
 
                   {/* 提携先 */}
                   <td className="px-2 py-1.5 whitespace-nowrap text-gray-600">
-                    {c.partner || <span className="text-gray-300">−</span>}
+                    {c.partner || <span className="text-gray-600">−</span>}
                   </td>
 
                   {/* 確度 */}
@@ -289,7 +289,7 @@ export function S7ContractDetail() {
                     {c.firstYearCommission !== null ? (
                       formatAmount(c.firstYearCommission)
                     ) : (
-                      <span className="text-yellow-600 font-normal">
+                      <span className="text-yellow-700 font-normal">
                         要確認
                       </span>
                     )}
@@ -300,7 +300,7 @@ export function S7ContractDetail() {
                     {c.monthlyPremium !== null ? (
                       formatAmount(c.monthlyPremium)
                     ) : (
-                      <span className="text-yellow-600 font-normal">
+                      <span className="text-yellow-700 font-normal">
                         要確認
                       </span>
                     )}
@@ -317,7 +317,7 @@ export function S7ContractDetail() {
                   </td>
 
                   {/* フラグ詳細 */}
-                  <td className="px-2 py-1.5 text-gray-500 max-w-[200px] truncate">
+                  <td className="px-2 py-1.5 text-gray-600 max-w-[200px] truncate">
                     {hasIssue ? (
                       <span
                         className="text-yellow-700 text-[10px]"
@@ -337,7 +337,7 @@ export function S7ContractDetail() {
       </div>
 
       {/* ─── フッター注記 ─── */}
-      <div className="text-xs text-gray-400 space-y-0.5">
+      <div className="text-xs text-gray-600 space-y-0.5">
         <p>
           <span className="inline-block w-2.5 h-2.5 rounded-sm bg-yellow-100 border border-yellow-200 mr-1 align-middle" />
           黄色ハイライト行: データ品質フラグあり（⚠️ をホバーで詳細表示）

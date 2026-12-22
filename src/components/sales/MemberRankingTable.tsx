@@ -46,7 +46,7 @@ export function MemberRankingTable({ members, policies, salesTargets, periodType
   if (rows.length === 0) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-4">
-        <p className="text-sm text-gray-400">表示対象メンバーがいません</p>
+        <p className="text-sm text-gray-600">表示対象メンバーがいません</p>
       </div>
     );
   }
@@ -54,11 +54,11 @@ export function MemberRankingTable({ members, policies, salesTargets, periodType
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4">
       <h3 className="text-sm font-semibold text-gray-700 mb-1">🏆 メンバー別達成率</h3>
-      <p className="text-xs text-gray-400 mb-3">手数料の目標進捗の達成率順。行を選ぶとそのメンバーの個人ページへ移動します。</p>
+      <p className="text-xs text-gray-600 mb-3">手数料の目標進捗の達成率順。行を選ぶとそのメンバーの個人ページへ移動します。</p>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-xs text-gray-400 border-b border-gray-100">
+            <tr className="text-xs text-gray-600 border-b border-gray-100">
               <th className="text-left py-1.5 pr-3">順位</th>
               <th className="text-left py-1.5 pr-3">メンバー</th>
               {PROGRESS_HEADERS.map(h => (
@@ -79,7 +79,7 @@ export function MemberRankingTable({ members, policies, salesTargets, periodType
                   onClick={() => navigate(url)}
                   className="border-b border-gray-50 hover:bg-blue-50 cursor-pointer transition-colors"
                 >
-                  <td className="py-2 pr-3 text-gray-400 font-medium">#{i + 1}</td>
+                  <td className="py-2 pr-3 text-gray-600 font-medium">#{i + 1}</td>
                   <td className="py-2 pr-3">
                     <Link
                       to={url}
@@ -91,16 +91,16 @@ export function MemberRankingTable({ members, policies, salesTargets, periodType
                         {row.user.avatarInitials}
                       </span>
                       <span className="text-gray-800 whitespace-nowrap">{row.user.name}</span>
-                      <span aria-hidden className="text-gray-300">›</span>
+                      <span aria-hidden className="text-gray-600">›</span>
                     </Link>
                   </td>
                   <TargetProgressCells input={row.input} />
                   <td className="py-2 pr-3 text-right text-gray-700 whitespace-nowrap">
                     {row.policyCount}
-                    {row.targetCount > 0 && <span className="text-xs text-gray-400"> / {row.targetCount}</span>}
+                    {row.targetCount > 0 && <span className="text-xs text-gray-600"> / {row.targetCount}</span>}
                   </td>
-                  <td className="py-2 pr-3 text-right text-xs text-gray-500">{row.targetCount > 0 ? `${row.countRate}%` : '-'}</td>
-                  <td className="py-2 text-right text-xs text-gray-500">{row.targetPremium > 0 ? `${row.premRate}%` : '-'}</td>
+                  <td className="py-2 pr-3 text-right text-xs text-gray-600">{row.targetCount > 0 ? `${row.countRate}%` : '-'}</td>
+                  <td className="py-2 text-right text-xs text-gray-600">{row.targetPremium > 0 ? `${row.premRate}%` : '-'}</td>
                 </tr>
               );
             })}

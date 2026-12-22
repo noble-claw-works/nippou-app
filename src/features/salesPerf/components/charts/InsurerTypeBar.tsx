@@ -71,28 +71,28 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
       <p className="font-semibold text-gray-700 mb-1.5 border-b border-gray-100 pb-1">{label}</p>
       <div className="flex flex-col gap-0.5 mb-2">
         <div className="flex justify-between gap-4">
-          <span className="text-gray-500">手数料合計</span>
+          <span className="text-gray-600">手数料合計</span>
           <span className="font-medium tabular-nums">{formatMillionYen(d.commission)}</span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-gray-500">件数</span>
+          <span className="text-gray-600">件数</span>
           <span className="font-medium tabular-nums">{formatCount(d.count)}</span>
         </div>
       </div>
       {d.productTypes.length > 0 && (
         <>
-          <p className="text-gray-400 text-[10px] mb-1">種目内訳</p>
+          <p className="text-gray-600 text-[10px] mb-1">種目内訳</p>
           <div className="flex flex-col gap-0.5">
             {d.productTypes.slice(0, 5).map(pt => (
               <div key={pt.key} className="flex justify-between gap-3">
-                <span className="text-gray-500 truncate max-w-24">{pt.key}</span>
+                <span className="text-gray-600 truncate max-w-24">{pt.key}</span>
                 <span className="font-medium tabular-nums text-gray-700">
                   {formatCount(pt.count)}
                 </span>
               </div>
             ))}
             {d.productTypes.length > 5 && (
-              <p className="text-gray-400 text-[10px]">他 {d.productTypes.length - 5} 種目…</p>
+              <p className="text-gray-600 text-[10px]">他 {d.productTypes.length - 5} 種目…</p>
             )}
           </div>
         </>
@@ -129,7 +129,7 @@ export function InsurerTypeBar({ data, mode, height = 320 }: InsurerTypeBarProps
         <XAxis
           type="number"
           tickFormatter={formatXTick}
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: '#4b5563' }}
           axisLine={false}
           tickLine={false}
         />
@@ -198,7 +198,7 @@ export function InsurerTypeStackedBar({ data, mode, height = 320 }: InsurerTypeS
               ? `${(v / 1_000_000).toFixed(1)}M`
               : `${v}件`
           }
-          tick={{ fontSize: 11, fill: '#6b7280' }}
+          tick={{ fontSize: 11, fill: '#4b5563' }}
           axisLine={false}
           tickLine={false}
         />

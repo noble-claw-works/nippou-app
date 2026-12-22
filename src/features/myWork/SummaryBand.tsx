@@ -5,9 +5,9 @@ import { goToHeading } from "./scrollNav";
 // targets: 先頭から順に探す見出し id（該当バケットが 0 件で非表示のときは欄の見出しへ）
 const CARDS: Array<{ key: keyof MyWorkModel["summary"]; label: string; targets: string[]; tone: string }> = [
   { key: "appointmentsToday", label: "今日のアポ", targets: ["mw-schedule-heading"], tone: "text-blue-700" },
-  { key: "overdueTasks", label: "期限切れタスク", targets: ["mw-tasks-overdue-heading", "mw-tasks-heading"], tone: "text-red-600" },
+  { key: "overdueTasks", label: "期限切れタスク", targets: ["mw-tasks-overdue-heading", "mw-tasks-heading"], tone: "text-red-700" },
   { key: "todayTasks", label: "今日期限のタスク", targets: ["mw-tasks-today-heading", "mw-tasks-heading"], tone: "text-amber-700" },
-  { key: "contractsThisWeek", label: "今週契約予定の商品", targets: ["mw-near-heading"], tone: "text-emerald-700" },
+  { key: "contractsThisWeek", label: "今週契約予定の商品", targets: ["mw-near-week-heading", "mw-near-heading"], tone: "text-emerald-700" },
   { key: "followWaiting", label: "止まっている案件", targets: ["mw-stalled-heading"], tone: "text-purple-700" },
 ];
 

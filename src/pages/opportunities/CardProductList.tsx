@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { Opportunity, ProposalProduct, Task, User } from "../../types";
 import { INSURER_KIND_LABELS, insurerKindForCategory } from "../../utils/insurerMatch";
-import { PRODUCT_DATE_FIELDS, productDate } from "../../utils/productDates";
+import { productDateFields, productDate } from "../../utils/productDates";
 import { PRODUCT_CATEGORY_LABELS } from "./constants";
 import { TaskListPreview } from "./TaskListPreview";
 
@@ -17,7 +17,7 @@ interface Props {
 
 /** 商品の日付のうち最も進んだもの（成立 > 契約 > 契約予定）。無ければ undefined */
 function latestProductDate(pp: ProposalProduct): { label: string; value: string } | undefined {
-  for (const f of [...PRODUCT_DATE_FIELDS].reverse()) {
+  for (const f of [...productDateFields([pp.productCategory])].reverse()) {
     const v = productDate(pp, f.key);
     if (v) return { label: f.label, value: v };
   }

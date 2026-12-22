@@ -88,7 +88,7 @@ export function TodoProgressPanel({ reports, users, onOpenUserReport }: Props) {
                     </span>
                   )}
                 </div>
-                <span className="text-xs text-gray-500 tabular-nums">{s.done}/{s.total}</span>
+                <span className="text-xs text-gray-600 tabular-nums">{s.done}/{s.total}</span>
               </div>
 
               <div className="w-full bg-gray-100 rounded-full h-2 mb-2">
@@ -121,7 +121,7 @@ export function TodoProgressPanel({ reports, users, onOpenUserReport }: Props) {
                       const due = x.todo.dueDate ? format(parseISO(x.todo.dueDate), 'M/d', { locale: ja }) : format(parseISO(x.date), 'M/d', { locale: ja });
                       return (
                         <li key={x.todo.id} className="text-red-900 flex items-start gap-1">
-                          <span className="text-red-600 font-bold tabular-nums flex-shrink-0">{due}</span>
+                          <span className="text-red-700 font-bold tabular-nums flex-shrink-0">{due}</span>
                           <button
                             type="button"
                             onClick={() => onOpenUserReport?.(s.user.id, x.date)}
@@ -140,13 +140,13 @@ export function TodoProgressPanel({ reports, users, onOpenUserReport }: Props) {
               )}
 
               {s.total === 0 && (
-                <p className="text-xs text-gray-400 mt-1">TODO 未登録</p>
+                <p className="text-xs text-gray-600 mt-1">TODO 未登録</p>
               )}
             </div>
           );
         })}
         {stats.length === 0 && (
-          <p className="col-span-2 text-sm text-gray-400 py-6 text-center">対象メンバーがいません</p>
+          <p className="col-span-2 text-sm text-gray-600 py-6 text-center">対象メンバーがいません</p>
         )}
       </div>
     </div>

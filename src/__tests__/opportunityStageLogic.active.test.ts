@@ -65,6 +65,7 @@ describe("isActiveOpp", () => {
       householdId: "c1",
       stage: "issued",
       status: "won",
+      milestones: { establishedDate: "2026-12-01" }, // WP-A: 成約は成立日から導出
       proposalProducts: [],
     });
     expect(isActiveOpp(opp)).toBe(false);
@@ -108,6 +109,7 @@ describe("isActiveOpp", () => {
           monthlyPremium: 1000,
           memo: "",
           stage: "issued",
+          milestones: { establishedDate: "2026-12-01" }, // WP-A: 成立日が揃って成約
         },
       ],
     });

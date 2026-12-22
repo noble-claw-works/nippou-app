@@ -194,7 +194,7 @@ describe("W6 Q1: 案件詳細の日付欄は表示のみ", () => {
 describe("W6 ⑥: 契約発行ボタンは契約予定/契約のときだけ", () => {
   const product = { id: "pp1" } as Opportunity["proposalProducts"][number];
   const with_ = (stage: Opportunity["stage"], products = [product]) =>
-    ({ stage, stageHistory: [], milestones: {}, proposalProducts: products }) as unknown as Opportunity;
+    ({ stage, stageHistory: [], milestones: stage === "issued" ? { establishedDate: "2026-12-01" } : {}, proposalProducts: products }) // WP-A: issued は成立日ありのときだけ as unknown as Opportunity;
   it("提案・申込準備では出ない", () => {
     expect(canQuickIssue(with_("first_consult"))).toBe(false);
     expect(canQuickIssue(with_("proposed"))).toBe(false);

@@ -77,7 +77,7 @@ function CustomTooltip({ active, payload, label, target }: CustomTooltipProps) {
           <span className="font-bold tabular-nums text-gray-800">{p.value}件</span>
         </div>
       ))}
-      <div className="mt-2 pt-1 border-t border-gray-100 flex justify-between text-gray-400">
+      <div className="mt-2 pt-1 border-t border-gray-100 flex justify-between text-gray-600">
         <span>目標</span>
         <span className="tabular-nums">{target}件</span>
       </div>
@@ -91,7 +91,7 @@ function CustomTooltip({ active, payload, label, target }: CustomTooltipProps) {
 export function LifePlanBar({ rows, viewMode, selectedChannel, target }: LifePlanBarProps) {
   if (rows.length === 0) {
     return (
-      <div className="flex items-center justify-center h-40 text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-40 text-gray-600 text-sm">
         データがありません
       </div>
     );
@@ -120,12 +120,12 @@ export function LifePlanBar({ rows, viewMode, selectedChannel, target }: LifePla
           <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
           <XAxis
             dataKey="name"
-            tick={{ fontSize: 11, fill: '#64748b' }}
+            tick={{ fontSize: 11, fill: '#475569' }}
             axisLine={{ stroke: '#e2e8f0' }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fontSize: 11, fill: '#64748b' }}
+            tick={{ fontSize: 11, fill: '#475569' }}
             axisLine={false}
             tickLine={false}
             allowDecimals={false}
@@ -195,12 +195,12 @@ export function LifePlanBar({ rows, viewMode, selectedChannel, target }: LifePla
         <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
         <XAxis
           dataKey="name"
-          tick={{ fontSize: 11, fill: '#64748b' }}
+          tick={{ fontSize: 11, fill: '#475569' }}
           axisLine={{ stroke: '#e2e8f0' }}
           tickLine={false}
         />
         <YAxis
-          tick={{ fontSize: 11, fill: '#64748b' }}
+          tick={{ fontSize: 11, fill: '#475569' }}
           axisLine={false}
           tickLine={false}
           allowDecimals={false}

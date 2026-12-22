@@ -17,6 +17,7 @@ import type {
   ProductCategory,
 } from "../_internal/types";
 import { uid } from "../_internal/constants";
+import { withDerivedOutcome } from "../../utils/opportunityOutcome";
 
 export const createPolicySlice: StateCreator<
   AppState,
@@ -225,22 +226,31 @@ export const createPolicySlice: StateCreator<
       const updatedPolicies = [...s.policies, ...issued];
       const updatedOpps = s.opportunities.map((o) => {
         if (o.id !== opportunityId) return o;
-        return {
-          ...o,
-          stage: "issued" as OpportunityStage,
-          status: "won" as const,
-          actualCloseDate: o.actualCloseDate ?? now.slice(0, 10),
-          stageHistory: [
-            ...o.stageHistory,
-            {
-              stage: "issued" as OpportunityStage,
-              changedAt: now,
-              changedByUserId: userId,
-              note: "契約発行",
-            },
-          ],
-          updatedAt: now,
-        };
+        // WP-A: 契約発行＝生きている全商品の成立日を今日で刻み、成約は成立日から導出する
+        const today = now.slice(0, 10);
+        const stamped = (o.proposalProducts ?? []).map((p) =>
+          p.stage === "lost"
+            ? p
+            : { ...p, milestones: { ...(p.milestones ?? {}), establishedDate: p.milestones?.establishedDate ?? today } },
+        );
+        return withDerivedOutcome(
+          {
+            ...o,
+            proposalProducts: stamped,
+            stage: "issued" as OpportunityStage,
+            stageHistory: [
+              ...o.stageHistory,
+              {
+                stage: "issued" as OpportunityStage,
+                changedAt: now,
+                changedByUserId: userId,
+                note: "契約発行",
+              },
+            ],
+            updatedAt: now,
+          },
+          today,
+        );
       });
       if (typeof window !== "undefined" && window.localStorage) {
         window.localStorage.setItem(

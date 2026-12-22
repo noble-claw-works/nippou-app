@@ -112,10 +112,10 @@ describe('getMilestoneOrderWarnings', () => {
     ]);
   });
 
-  test('MILESTONE_LABELSに全7キーが定義されていること', () => {
+  test('MILESTONE_LABELSに全6キーが定義されていること（inceptionDate は廃止＝establishedDate に統一）', () => {
     const keys: Array<keyof ContractMilestones> = [
       'firstConsultDate', 'lifePlanDate', 'proposalDate',
-      'applicationDate', 'establishedDate', 'inceptionDate', 'lostDate',
+      'applicationDate', 'establishedDate', 'lostDate',
     ];
     for (const key of keys) {
       expect(MILESTONE_LABELS[key]).toBeTruthy();

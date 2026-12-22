@@ -50,21 +50,21 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
       <p className="font-medium text-gray-700 mb-1">{label}</p>
       <div className="flex flex-col gap-0.5">
         <div className="flex justify-between gap-4">
-          <span className="text-gray-500">確定手数料</span>
+          <span className="text-gray-600">確定手数料</span>
           <span className="font-medium">{formatMillionYen(d.commission)}</span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-gray-500">予算</span>
+          <span className="text-gray-600">予算</span>
           <span className="font-medium">{formatMillionYen(d.budget)}</span>
         </div>
         <div className="flex justify-between gap-4">
-          <span className="text-gray-500">進捗率</span>
+          <span className="text-gray-600">進捗率</span>
           <span className={`font-bold ${
             d.progressRate === null
-              ? 'text-gray-400'
+              ? 'text-gray-600'
               : d.progressRate >= 100
-                ? 'text-green-600'
-                : 'text-red-600'
+                ? 'text-green-700'
+                : 'text-red-700'
           }`}>
             {d.progressRate === null ? '−' : formatPercent(d.progressRate)}
           </span>
@@ -104,7 +104,7 @@ export function RankingBar({ data, height }: RankingBarProps) {
             domain={RANKING_AXIS_DOMAIN}
             allowDecimals={false}
             tickFormatter={formatRankingTick}
-            tick={{ fontSize: 11, fill: '#9ca3af' }}
+            tick={{ fontSize: 11, fill: '#4b5563' }}
             tickLine={false}
             axisLine={{ stroke: '#e5e7eb' }}
           />

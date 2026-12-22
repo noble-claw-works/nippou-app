@@ -146,7 +146,8 @@ export interface ContractMilestones {
   applicationDate?: string; // ★契約予定日（=申込予定日。ADR-B4 v2 語義確定）
   contractDate?: string; // ★NEW 契約日（元シート「契約日」列。契約予定日と別物。ADR-B4 v2）
   establishedDate?: string; // 成立日（成立=会計上の実績確定日）
-  inceptionDate?: string; // ★始期日（主に損保。主上確定 2026-07-08）
+  /** @deprecated 廃止（2026-12-22）。始期日=成立日は同一データ。読込時に establishedDate へ移す（読込専用） */
+  inceptionDate?: string;
   lostDate?: string; // 失注日
 }
 

@@ -182,6 +182,11 @@ export function buildNearContract(input: MyWorkInput): NearContractRow[] {
   return rows.sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
 }
 
+/** 契約が近い商品を「今週」「来週以降（14日以内）」に分ける。カード件数・小見出し件数の唯一の数え方 */
+export function splitNearContract(rows: NearContractRow[]): { thisWeek: NearContractRow[]; later: NearContractRow[] } {
+  return { thisWeek: rows.filter((r) => r.inThisWeek), later: rows.filter((r) => !r.inThisWeek) };
+}
+
 function buildSchedule(input: MyWorkInput): MyWorkModel["schedule"] {
   const { userId, today, now, appointments, opportunities } = input;
   const tomorrow = addDaysStr(today, 1);
@@ -211,7 +216,7 @@ export function buildMyWork(input: MyWorkInput): MyWorkModel {
       appointmentsToday: schedule.today.length,
       overdueTasks: tasks.overdue.length,
       todayTasks: tasks.today.length,
-      contractsThisWeek: nearContract.filter((r) => r.inThisWeek).length,
+      contractsThisWeek: splitNearContract(nearContract).thisWeek.length,
       followWaiting: stalled.length,
     },
   };

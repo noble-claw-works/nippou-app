@@ -50,7 +50,7 @@ describe("[S3] サマリーカードの移動先", () => {
     ["appointmentsToday", "mw-schedule-heading"],
     ["overdueTasks", "mw-tasks-overdue-heading"],
     ["todayTasks", "mw-tasks-today-heading"],
-    ["contractsThisWeek", "mw-near-heading"],
+    ["contractsThisWeek", "mw-near-week-heading"],
     ["followWaiting", "mw-stalled-heading"],
   ];
   it.each(cases)("%s を押すと %s にフォーカスが移る", (key, headingId) => {

@@ -8,11 +8,14 @@ import type { PeriodType } from '../../utils/salesPeriod';
 import { getTeamCommissionInput, progressRate } from '../../features/dashboard/memberCommissionDummy';
 import { TargetProgressCells } from './TargetProgressCells';
 import { PROGRESS_HEADERS, teamPageUrl } from './progressHelpers';
+import { TeamProgressCards } from './TeamProgressCards';
+import { useNarrowViewport } from '../../hooks/useNarrowViewport';
 
 export function TeamProgressTable({ teams, periodType, period }: { teams: Team[]; periodType: PeriodType; period: string }) {
   const navigate = useNavigate();
   const [sp] = useSearchParams();
   const year = sp.get('year');
+  const narrow = useNarrowViewport(640);
   const rows = teams
     .map(t => {
       const input = getTeamCommissionInput(t.id, periodType, period);
@@ -24,7 +27,10 @@ export function TeamProgressTable({ teams, periodType, period }: { teams: Team[]
     <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
       <h3 className="text-sm font-semibold text-gray-700 mb-1">🏢 チーム別 目標進捗</h3>
       <p className="text-xs text-gray-600 mb-3">手数料の目標進捗の達成率順。行を選ぶとそのチームのチームページへ移動します。</p>
-      {/* 375px 等の狭幅では 目標・確定・合計 列を隠し、チーム名と目標進捗（率）を初期表示で見せる（sm 以上は従来どおり全列） */}
+      {/* 640px 未満は表をやめ、チームごとのカードで全項目を表示（列が潰れて消えるのを防ぐ）。640px 以上は従来どおり全列の表 */}
+      {narrow ? (
+        <TeamProgressCards rows={rows} urlOf={id => teamPageUrl(id, periodType, period, year)} />
+      ) : (
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -32,7 +38,7 @@ export function TeamProgressTable({ teams, periodType, period }: { teams: Team[]
               <th className="text-left py-1.5 pr-3">順位</th>
               <th className="text-left py-1.5 pr-3">チーム</th>
               {PROGRESS_HEADERS.map(h => (
-                <th key={h} className={`text-right py-1.5 pr-3 whitespace-nowrap ${h === '目標進捗' ? '' : 'hidden sm:table-cell'}`}>{h}</th>
+                <th key={h} className="text-right py-1.5 pr-3 whitespace-nowrap">{h}</th>
               ))}
             </tr>
           </thead>
@@ -54,16 +60,17 @@ export function TeamProgressTable({ teams, periodType, period }: { teams: Team[]
                       aria-label={`${row.team.name}のチームページを開く`}
                       className="rounded text-gray-800 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 hover:underline"
                     >
-                      {row.team.name} <span aria-hidden className="text-gray-300">›</span>
+                      {row.team.name} <span aria-hidden className="text-gray-600">›</span>
                     </Link>
                   </td>
-                  <TargetProgressCells input={row.input} narrowHide />
+                  <TargetProgressCells input={row.input} />
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 }

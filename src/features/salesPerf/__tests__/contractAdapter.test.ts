@@ -164,10 +164,14 @@ describe("milestoneToEstablished", () => {
     ).toBe("2025-07-01");
   });
 
-  it("establishedDate がない場合は contractDate を返す", () => {
-    expect(milestoneToEstablished({ contractDate: "2025-06-15" })).toBe(
-      "2025-06-15",
-    );
+  it("契約日（contractDate）だけでは成立にしない（主上確定 2026-12-22）", () => {
+    expect(milestoneToEstablished({ contractDate: "2025-06-15" })).toBeUndefined();
+  });
+
+  it("旧 inceptionDate だけでは直接は成立にしない（読込時に establishedDate へ正規化される。始期日=成立日は同一データ）", () => {
+    expect(
+      milestoneToEstablished({ contractDate: "2025-06-15", inceptionDate: "2025-07-01" }),
+    ).toBeUndefined();
   });
 
   it("両方ない場合は undefined", () => {

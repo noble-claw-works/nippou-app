@@ -117,7 +117,7 @@ export function SummaryReportPanel({ reports, users }: Props) {
                 key={p}
                 type="button"
                 onClick={() => { setPeriod(p); setOffset(0); }}
-                className={`px-3 py-1 text-xs rounded ${period === p ? 'bg-white shadow text-gray-900 font-medium' : 'text-gray-500'}`}
+                className={`px-3 py-1 text-xs rounded ${period === p ? 'bg-white shadow text-gray-900 font-medium' : 'text-gray-600'}`}
                 aria-pressed={period === p}
               >
                 {p === 'week' ? '週次' : '月次'}
@@ -170,9 +170,9 @@ export function SummaryReportPanel({ reports, users }: Props) {
                   </div>
                 );
               })}
-            {sum.totalBlocks === 0 && <p className="text-xs text-gray-400">記録なし</p>}
+            {sum.totalBlocks === 0 && <p className="text-xs text-gray-600">記録なし</p>}
           </div>
-          <p className="mt-2 text-xs text-gray-500">訪問顧客数: <span className="font-medium text-gray-800">{sum.uniqueCustomers} 社</span></p>
+          <p className="mt-2 text-xs text-gray-600">訪問顧客数: <span className="font-medium text-gray-800">{sum.uniqueCustomers} 社</span></p>
         </div>
 
         <div>
@@ -180,12 +180,12 @@ export function SummaryReportPanel({ reports, users }: Props) {
           <ol className="space-y-1.5">
             {sum.topMembers.map((m, i) => (
               <li key={m.user.id} className="flex items-center gap-2 text-xs">
-                <span className="w-5 text-center font-bold text-gray-500">{i + 1}</span>
+                <span className="w-5 text-center font-bold text-gray-600">{i + 1}</span>
                 <span className="flex-1 text-gray-800">{m.user.name}</span>
                 <span className="tabular-nums text-gray-600">{m.count} 件</span>
               </li>
             ))}
-            {sum.topMembers.length === 0 && <li className="text-xs text-gray-400">記録なし</li>}
+            {sum.topMembers.length === 0 && <li className="text-xs text-gray-600">記録なし</li>}
           </ol>
         </div>
       </div>

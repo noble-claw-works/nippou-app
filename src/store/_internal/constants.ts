@@ -29,6 +29,7 @@ import { INITIAL_PRODUCT_CATEGORIES } from "../../data/productCategories";
 import { SALES_CHANNELS } from "../../data/salesChannels";
 import { backfillProposalContractors } from "../../utils/migrations/proposalContractor";
 import { loadAddedHouseholds, mergeById } from "../addedHouseholds";
+import { withDerivedOutcome } from "../../utils/opportunityOutcome";
 import { mergeSalesChannels } from "../../utils/salesChannelMerge";
 import type {
   SalesTarget,
@@ -285,9 +286,11 @@ export const _initialInsuranceProducts = (() => {
 
 // 読み込み時変換（冪等）。SEED_VERSION は上げない＝テスターの入力データを残す。
 const _addedHh = loadAddedHouseholds();
+// WP-A: 読込時にも成約状態（status）を成立日から再計算する（冪等）
+const _todayStr = new Date().toISOString().slice(0, 10);
 export const _initialOpportunities = backfillProposalContractors(
   backfillOpportunityInsurerIds(
-    migrateOpportunitiesStage(_rawOpportunities), // B1: 旧9段 → 7段
+    migrateOpportunitiesStage(_rawOpportunities).map((o) => withDerivedOutcome(o, _todayStr)), // B1: 旧9段 → 7段 / WP-A: 成約再計算
     _initialInsuranceCompanies,
   ),
   mergeById(CUSTOMERS, _addedHh.customers), // D4: 契約者欠落を世帯主で補完

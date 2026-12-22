@@ -19,10 +19,10 @@ export interface HeatTableProps {
 // null は gray
 // ----------------------------------------
 function heatBg(value: number | null, allValues: Array<number | null>): string {
-  if (value === null) return 'bg-gray-50 text-gray-400';
+  if (value === null) return 'bg-gray-50 text-gray-600';
 
   const nums = allValues.filter((v): v is number => v !== null);
-  if (nums.length === 0) return 'bg-gray-50 text-gray-500';
+  if (nums.length === 0) return 'bg-gray-50 text-gray-600';
 
   const min = Math.min(...nums);
   const max = Math.max(...nums);
@@ -50,7 +50,7 @@ function countHeatBg(value: number, allValues: number[]): string {
   if (range === 0) return 'bg-blue-50';
   const ratio = (value - min) / range;
   if (ratio < 0.25) return 'bg-red-50 text-red-700';
-  if (ratio < 0.5)  return 'bg-orange-50 text-orange-600';
+  if (ratio < 0.5)  return 'bg-orange-50 text-orange-700';
   if (ratio < 0.75) return 'bg-yellow-50 text-yellow-700';
   return 'bg-green-50 text-green-700';
 }
@@ -76,7 +76,7 @@ const COUNT_COLUMNS = [
 export function HeatTable({ rows, className = '' }: HeatTableProps) {
   if (rows.length === 0) {
     return (
-      <div className={`text-sm text-gray-400 py-4 text-center ${className}`}>
+      <div className={`text-sm text-gray-600 py-4 text-center ${className}`}>
         データがありません
       </div>
     );
@@ -155,10 +155,10 @@ export function HeatTable({ rows, className = '' }: HeatTableProps) {
       </table>
 
       {/* 凡例 */}
-      <div className="mt-2 flex items-center gap-3 text-xs text-gray-400">
+      <div className="mt-2 flex items-center gap-3 text-xs text-gray-600">
         <span>ヒート (転換率列):</span>
         <span className="px-2 py-0.5 rounded bg-red-100 text-red-700">低</span>
-        <span className="px-2 py-0.5 rounded bg-orange-50 text-orange-600">↕</span>
+        <span className="px-2 py-0.5 rounded bg-orange-50 text-orange-700">↕</span>
         <span className="px-2 py-0.5 rounded bg-yellow-50 text-yellow-700">↕</span>
         <span className="px-2 py-0.5 rounded bg-green-50 text-green-700">高</span>
         <span className="ml-1">/ − = データなし</span>

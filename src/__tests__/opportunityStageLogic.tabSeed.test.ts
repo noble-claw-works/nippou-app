@@ -99,6 +99,7 @@ describe("tabOf", () => {
       householdId: "c1",
       stage: "issued",
       status: "won",
+      milestones: { establishedDate: "2026-12-01" }, // WP-A
       proposalProducts: [],
     });
     expect(tabOf(opp)).toBe("issued");
@@ -267,10 +268,10 @@ describe("タブ件数カウント — seed 実値確認", () => {
     expect(tabOf(opp1!)).toBe("proposed");
   });
 
-  it('opp3(application) は "contract_pending" タブに分類される', () => {
+  it('opp3 は始期日(inceptionDate)=成立日に正規化され成立済み "issued" タブに分類される（主上決定 2026-12-22。契約予定の段階はローカル fixture のテストで確認）', () => {
     const opp3 = OPPORTUNITIES.find((o) => o.id === "opp3");
     expect(opp3).toBeDefined();
-    expect(tabOf(opp3!)).toBe("contract_pending");
+    expect(tabOf(opp3!)).toBe("issued");
   });
 
   it('opp8(lost) は "lost" タブに分類される', () => {
@@ -279,10 +280,10 @@ describe("タブ件数カウント — seed 実値確認", () => {
     expect(tabOf(opp8!)).toBe("lost");
   });
 
-  it('opp7(issued/won) は "issued" タブに分類される', () => {
+  it('opp7(issued/won だが成立日なし) は WP-A で商談中へ戻り "issued" タブに入らない', () => {
     const opp7 = OPPORTUNITIES.find((o) => o.id === "opp7");
     expect(opp7).toBeDefined();
-    expect(tabOf(opp7!)).toBe("issued");
+    expect(tabOf(opp7!)).not.toBe("issued");
   });
 
   it('opp9(underwriting) は "contract" タブに分類される', () => {
@@ -291,10 +292,10 @@ describe("タブ件数カウント — seed 実値確認", () => {
     expect(tabOf(opp9!)).toBe("contract");
   });
 
-  it('opp_demo1 は "contract_pending" タブ（生命に契約予定日あり＝最も進んだ商品で判定）', () => {
+  it('opp_demo1 は "proposed" タブ（主上確定 2026-12-22: 一番進んでいない商品の段階。日付の無い商品が提案中）', () => {
     const demo = OPPORTUNITIES.find((o) => o.id === "opp_demo1");
     expect(demo).toBeDefined();
-    expect(tabOf(demo!)).toBe("contract_pending");
+    expect(tabOf(demo!)).toBe("proposed");
   });
 
   it("opp_demo1 は isRagged かつ isActiveOpp", () => {

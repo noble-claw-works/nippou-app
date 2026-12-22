@@ -188,16 +188,16 @@ describe("seed 実値 — ADR-B4 v2 タブ語彙確認", () => {
     expect(tabOf(opp1!)).toBe("proposed");
   });
 
-  it('opp3(applicationDate あり) → "contract_pending"', () => {
+  it('opp3(始期日=成立日に正規化) → 成立済み "issued"（主上決定 2026-12-22）', () => {
     const opp3 = OPPORTUNITIES.find((o) => o.id === "opp3");
     expect(opp3).toBeDefined();
-    expect(tabOf(opp3!)).toBe("contract_pending");
+    expect(tabOf(opp3!)).toBe("issued");
   });
 
-  it('opp7(issued/won) → "issued"', () => {
+  it('opp7(issued/won だが成立日なし) → WP-A で "issued" ではなくなる', () => {
     const opp7 = OPPORTUNITIES.find((o) => o.id === "opp7");
     expect(opp7).toBeDefined();
-    expect(tabOf(opp7!)).toBe("issued");
+    expect(tabOf(opp7!)).not.toBe("issued");
   });
 
   it('opp8(lost) → "lost"', () => {
@@ -212,10 +212,10 @@ describe("seed 実値 — ADR-B4 v2 タブ語彙確認", () => {
     expect(tabOf(opp9!)).toBe("contract");
   });
 
-  it('opp_demo1 → "contract_pending"（生命に契約予定日あり＝最も進んだ商品で判定）', () => {
+  it('opp_demo1 → "proposed"（主上確定 2026-12-22: 一番進んでいない商品の段階）', () => {
     const demo = OPPORTUNITIES.find((o) => o.id === "opp_demo1");
     expect(demo).toBeDefined();
-    expect(tabOf(demo!)).toBe("contract_pending");
+    expect(tabOf(demo!)).toBe("proposed");
   });
 
   it("全タブ件数で first_consult / lifeplan タブが新語彙に対応していること", () => {

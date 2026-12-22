@@ -19,6 +19,8 @@ import { toChangedAt } from "../../utils/opportunityProgress";
 import { recordCreatedActivity } from "../../utils/opportunityCreation";
 import { format } from "date-fns";
 import { moveOppContractDatesToProducts } from "../../utils/productDates";
+import { withDerivedOutcome } from "../../utils/opportunityOutcome";
+import { guardEstablishedPatch } from "../../utils/establishedGuard";
 import {
   generateTasksOnOpportunityCreated,
   generateTasksOnProductAdded,
@@ -127,11 +129,17 @@ export const createOpportunitySlice: StateCreator<
     set((s) => {
       const updated = s.opportunities.map((o) => {
         if (o.id !== id) return o;
-        const merged = moveOppContractDatesToProducts({
-          ...o,
-          ...patch,
-          updatedAt: new Date().toISOString(),
-        });
+        // 主上確定 2026-12-22: 成立日の取り消し・ロック商品の削除は管理者のみ
+        const guarded = guardEstablishedPatch(o, patch, get().currentRole);
+        // WP-A: 保存時に成約状態（status）を成立日から再計算する
+        const merged = withDerivedOutcome(
+          moveOppContractDatesToProducts({
+            ...o,
+            ...guarded,
+            updatedAt: new Date().toISOString(),
+          }),
+          today,
+        );
         // 自動計算: totalMonthlyPremium / 商品追加・削除のタスク連動
         if (patch.proposalProducts !== undefined) {
           applyProposalProductsChange(o, merged, masters, today);
@@ -341,6 +349,8 @@ export const createOpportunitySlice: StateCreator<
           if (!resultPolicyId || !p.reflection) return p;
           return {
             ...p,
+            // WP-A: 契約へ反映した商品は成立日を刻む（成約は成立日から導出）
+            milestones: { ...(p.milestones ?? {}), establishedDate: p.milestones?.establishedDate ?? today },
             reflection: {
               ...p.reflection,
               resultPolicyId,
@@ -355,15 +365,10 @@ export const createOpportunitySlice: StateCreator<
           changedByUserId: userId,
           note: "商談明細を契約へ反映",
         };
-        return {
-          ...o,
-          proposalProducts,
-          stage: "issued" as OpportunityStage,
-          status: "won" as const,
-          actualCloseDate: o.actualCloseDate ?? today,
-          stageHistory: [...o.stageHistory, historyEntry],
-          updatedAt: now,
-        };
+        const derived = withDerivedOutcome({ ...o, proposalProducts, updatedAt: now }, today);
+        return derived.status === "won"
+          ? { ...derived, stageHistory: [...o.stageHistory, historyEntry] }
+          : derived;
       });
       persistPolicies(updatedPolicies);
       persistOpportunities(updatedOpps);

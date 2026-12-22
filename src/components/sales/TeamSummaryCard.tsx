@@ -44,12 +44,12 @@ export function TeamSummaryCard({
           <h3 className="text-sm font-semibold text-gray-700">
             📈 チーム集計: {team.name}
           </h3>
-          <p className="text-xs text-gray-400">{periodLabel(periodType, period)} · {memberIds.length}名</p>
+          <p className="text-xs text-gray-600">{periodLabel(periodType, period)} · {memberIds.length}名</p>
         </div>
         {canEditTarget && (
           <button
             onClick={onEditTarget}
-            className="flex items-center gap-1 text-xs text-gray-500 hover:text-blue-600"
+            className="flex items-center gap-1 text-xs text-gray-600 hover:text-blue-600"
           >
             <Settings className="w-3 h-3" />
             {target ? '目標編集' : '目標設定'}
@@ -58,16 +58,16 @@ export function TeamSummaryCard({
       </div>
 
       {!target ? (
-        <p className="text-sm text-gray-400">チーム目標は未設定です</p>
+        <p className="text-sm text-gray-600">チーム目標は未設定です</p>
       ) : (
         <>
           {/* 件数 */}
           <div className="mb-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs text-gray-500">成約件数</span>
+              <span className="text-xs text-gray-600">成約件数</span>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-gray-800">{ach.policyCount}件</span>
-                <span className="text-xs text-gray-400">/ {target.targetPolicyCount}件</span>
+                <span className="text-xs text-gray-600">/ {target.targetPolicyCount}件</span>
                 <span
                   className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
                     countRate >= 100
@@ -92,12 +92,12 @@ export function TeamSummaryCard({
           {/* 保険料 */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs text-gray-500">月換算保険料</span>
+              <span className="text-xs text-gray-600">月換算保険料</span>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-gray-800">
                   ¥{ach.premium.toLocaleString()}
                 </span>
-                <span className="text-xs text-gray-400">/ ¥{target.targetPremium.toLocaleString()}</span>
+                <span className="text-xs text-gray-600">/ ¥{target.targetPremium.toLocaleString()}</span>
                 <span
                   className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${
                     premRate >= 100
@@ -123,7 +123,7 @@ export function TeamSummaryCard({
 
       {/* 見込み表示 */}
       {ach.pendingCount > 0 && (
-        <p className="text-xs text-gray-400 mt-2">申込中(見込み): {ach.pendingCount}件</p>
+        <p className="text-xs text-gray-600 mt-2">申込中(見込み): {ach.pendingCount}件</p>
       )}
     </div>
   );

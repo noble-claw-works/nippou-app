@@ -20,6 +20,8 @@ import type {
   LegacyOpportunityStage,
   ContractMilestones,
 } from "../types";
+import { opportunityOutcome } from "./opportunityOutcome";
+import { productDateStage } from "./productDates";
 
 // ─── 7段（B1）。タブ・ステージ・ファネルは同じキーで一本化 ─────────────────────
 /** 7タブキー型 = ステージ型（B1 で内部も 7 値になった） */
@@ -189,9 +191,16 @@ export function stageFromMilestones(
  *     FUNNEL_ORDER で最も手前（index 最小）のものに律速
  */
 export function effectiveStage(opp: Opportunity): OpportunityStage {
-  // 終端ステージは律速計算せず即返す（手動 stage=lost/issued）
+  const s = rawEffectiveStage(opp);
+  // WP-A: 「成立（issued）」は全商品成立（成約）のときだけ。一部成立などは「契約」止まり
+  if (s === "issued" && opportunityOutcome(opp) !== "won") return "contract";
+  return s;
+}
+
+function rawEffectiveStage(opp: Opportunity): OpportunityStage {
+  // 終端ステージは律速計算せず即返す（手動 stage=lost。issued は成約時のみ上位で確定）
   if (opp.stage === "lost") return "lost";
-  if (opp.stage === "issued") return "issued";
+  if (opp.stage === "issued" && opportunityOutcome(opp) === "won") return "issued";
 
   // milestones/proposals が1つでも存在するか確認
   const hasAnyDateMilestone =
@@ -215,22 +224,20 @@ export function effectiveStage(opp: Opportunity): OpportunityStage {
     // 失注は最優先（律速不要）
     if (oppStage === "lost") return "lost";
 
-    // 商品ごとの契約予定日・契約日・成立日（2026-12-21）: 最も進んだ商品で判定する（律速ではない）
-    const productDateStages = opp.proposalProducts
-      .filter((p) => p.milestones != null && p.stage !== "lost") // H: 失注商品は律速に含めない
-      .map((p) => stageFromMilestones(opp, p.milestones));
+    // 主上確定 2026-12-22: 案件の段階＝生きている（失注・見送りでない）商品のうち
+    // 一番進んでいない商品の段階。商品に日付が無ければ案件側の段階を引き継ぐ
+    const live = opp.proposalProducts.filter(
+      (p) => p.stage !== "lost" && p.milestones?.lostDate == null,
+    );
+    if (live.length === 0) return oppStage;
 
-    if (productDateStages.length === 0) {
-      return oppStage;
-    }
+    const stages = live
+      .map((p) => productDateStage(p) ?? oppStage)
+      .filter((s) => funnelIndex(s) >= 0);
+    if (stages.length === 0) return oppStage;
 
-    // 案件 stage も候補に含める
-    const candidates = [...productDateStages, oppStage];
-    const rankable = candidates.filter((s) => funnelIndex(s) >= 0);
-    if (rankable.length === 0) return oppStage;
-
-    return rankable.reduce((acc, s) =>
-      funnelIndex(s) > funnelIndex(acc) ? s : acc,
+    return stages.reduce((acc, s) =>
+      funnelIndex(s) < funnelIndex(acc) ? s : acc,
     );
   }
 
@@ -263,7 +270,6 @@ const MILESTONE_KEYS = [
   "applicationDate",
   "contractDate",
   "establishedDate",
-  "inceptionDate",
   "lostDate",
 ] as const;
 

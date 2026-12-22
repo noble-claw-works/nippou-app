@@ -72,7 +72,7 @@ export function DataQualityBadge() {
             {/* ヘッダー */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-yellow-600" />
+                <AlertTriangle className="w-4 h-4 text-yellow-700" />
                 <h2 className="text-sm font-semibold text-gray-800">
                   要確認データ一覧
                 </h2>
@@ -82,7 +82,7 @@ export function DataQualityBadge() {
               </div>
               <button
                 onClick={() => setShowDetail(false)}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded transition-colors"
+                className="text-gray-600 hover:text-gray-600 p-1 rounded transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -91,24 +91,24 @@ export function DataQualityBadge() {
             {/* テーブル */}
             <div className="overflow-auto flex-1 p-1">
               {reviewContracts.length === 0 ? (
-                <div className="flex items-center justify-center py-12 text-gray-400 text-sm">
+                <div className="flex items-center justify-center py-12 text-gray-600 text-sm">
                   要確認データなし
                 </div>
               ) : (
                 <table className="w-full text-xs">
                   <thead className="sticky top-0 bg-gray-50">
                     <tr>
-                      <th className="text-left px-3 py-2 text-gray-500 font-medium">ID</th>
-                      <th className="text-left px-3 py-2 text-gray-500 font-medium">ライン</th>
-                      <th className="text-left px-3 py-2 text-gray-500 font-medium">保険会社</th>
-                      <th className="text-left px-3 py-2 text-gray-500 font-medium">種目</th>
-                      <th className="text-left px-3 py-2 text-gray-500 font-medium">問題</th>
+                      <th className="text-left px-3 py-2 text-gray-600 font-medium">ID</th>
+                      <th className="text-left px-3 py-2 text-gray-600 font-medium">ライン</th>
+                      <th className="text-left px-3 py-2 text-gray-600 font-medium">保険会社</th>
+                      <th className="text-left px-3 py-2 text-gray-600 font-medium">種目</th>
+                      <th className="text-left px-3 py-2 text-gray-600 font-medium">問題</th>
                     </tr>
                   </thead>
                   <tbody>
                     {reviewContracts.map(c => (
                       <tr key={c.id} className="border-t border-gray-50 hover:bg-yellow-50/50">
-                        <td className="px-3 py-1.5 font-mono text-gray-500">{c.id.slice(0, 8)}</td>
+                        <td className="px-3 py-1.5 font-mono text-gray-600">{c.id.slice(0, 8)}</td>
                         <td className="px-3 py-1.5">
                           <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
                             c.line === 'life'
@@ -136,7 +136,7 @@ export function DataQualityBadge() {
                 </table>
               )}
               {quality.needsReview > 50 && (
-                <p className="text-center text-xs text-gray-400 py-2">
+                <p className="text-center text-xs text-gray-600 py-2">
                   ※ 先頭50件を表示。全{quality.needsReview}件はS7契約明細でご確認ください。
                 </p>
               )}

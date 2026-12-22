@@ -53,11 +53,11 @@ function RankTooltip({ active, payload, label, forecastMonths = [], totalLabel =
         </div>
       ))}
       <div className="border-t border-gray-100 mt-1 pt-1 flex justify-between gap-4">
-        <span className="text-gray-500">未契約計（S〜C）</span>
+        <span className="text-gray-600">未契約計（S〜C）</span>
         <span className="font-medium text-gray-800">{formatMillionYen(uncontracted)}</span>
       </div>
       <div className="flex justify-between gap-4">
-        <span className="text-gray-500">{totalLabel}</span>
+        <span className="text-gray-600">{totalLabel}</span>
         <span className="font-medium text-gray-800">{formatMillionYen(total)}</span>
       </div>
     </div>
@@ -112,10 +112,10 @@ export function RankSalesStackedBar({ scope, height = 300, periodType = 'annual'
               dataKey="month"
               interval={X_AXIS_INTERVAL} ticks={ticks}
               tickFormatter={(v: string) => (g === 'month' ? formatMonthTick(v, narrow) : tickText(g, v))}
-              tick={{ fontSize: narrow ? 10 : 11, fill: '#6b7280' }} tickLine={false} axisLine={{ stroke: '#e5e7eb' }} />
+              tick={{ fontSize: narrow ? 10 : 11, fill: '#4b5563' }} tickLine={false} axisLine={{ stroke: '#e5e7eb' }} />
             <YAxis
               tickFormatter={v => formatMillionYen(Number(v), dec)}
-              tick={{ fontSize: 11, fill: '#6b7280' }}
+              tick={{ fontSize: 11, fill: '#4b5563' }}
               tickLine={false}
               axisLine={false}
               width={72}

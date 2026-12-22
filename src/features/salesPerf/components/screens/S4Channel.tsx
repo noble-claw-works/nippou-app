@@ -34,7 +34,7 @@ interface ShareBarProps {
   color: string;
 }
 function ShareBar({ share, color }: ShareBarProps) {
-  if (share === null) return <span className="text-gray-400">−</span>;
+  if (share === null) return <span className="text-gray-600">−</span>;
   return (
     <div className="flex items-center gap-1.5">
       <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden min-w-[48px]">
@@ -105,13 +105,13 @@ export function S4Channel() {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
           <h2 className="text-lg font-semibold text-gray-800">チャネル分析</h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-600 mt-0.5">
             提携先別 手数料構成比・件数 / 月次提携先件数テーブル
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {/* 金額表示切替 */}
-          <span className="text-xs text-gray-500">金額:</span>
+          <span className="text-xs text-gray-600">金額:</span>
           <button
             type="button"
             onClick={() => setShowMillions(v => !v)}
@@ -125,7 +125,7 @@ export function S4Channel() {
             {showMillions ? '百万円' : '円'}
           </button>
           {/* チャートモード切替 */}
-          <span className="text-xs text-gray-500 ml-2">チャート:</span>
+          <span className="text-xs text-gray-600 ml-2">チャート:</span>
           <div className="flex rounded-full border border-gray-200 overflow-hidden text-xs">
             <button
               type="button"
@@ -153,7 +153,7 @@ export function S4Channel() {
             <h3 className="text-sm font-semibold text-gray-700">チャネル別 手数料・件数</h3>
           </div>
           {channelRows.length === 0 ? (
-            <div className="flex items-center justify-center h-24 text-gray-400 text-sm">
+            <div className="flex items-center justify-center h-24 text-gray-600 text-sm">
               データがありません
             </div>
           ) : (
@@ -213,7 +213,7 @@ export function S4Channel() {
                       <td className="px-3 py-2 text-xs font-semibold text-right tabular-nums text-gray-700">
                         {formatAmount(channelRows.reduce((s, r) => s + r.commission, 0), showMillions)}
                       </td>
-                      <td className="px-3 py-2 text-xs text-gray-500">100%</td>
+                      <td className="px-3 py-2 text-xs text-gray-600">100%</td>
                     </tr>
                   </tfoot>
                 )}
@@ -243,10 +243,10 @@ export function S4Channel() {
       <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-gray-100">
           <h3 className="text-sm font-semibold text-gray-700">提携先別 月次件数テーブル</h3>
-          <p className="text-xs text-gray-500 mt-0.5">確度シナリオ連動 / 構成比はフィルタ期間内の総件数比</p>
+          <p className="text-xs text-gray-600 mt-0.5">確度シナリオ連動 / 構成比はフィルタ期間内の総件数比</p>
         </div>
         {partnerRows.length === 0 ? (
-          <div className="flex items-center justify-center h-24 text-gray-400 text-sm">
+          <div className="flex items-center justify-center h-24 text-gray-600 text-sm">
             データがありません
           </div>
         ) : (
@@ -295,7 +295,7 @@ export function S4Channel() {
                           key={m}
                           className={`
                             px-2 py-2 text-sm text-right tabular-nums
-                            ${count > 0 ? 'text-gray-800' : 'text-gray-300'}
+                            ${count > 0 ? 'text-gray-800' : 'text-gray-600'}
                           `}
                         >
                           {count > 0 ? count : '−'}
@@ -308,7 +308,7 @@ export function S4Channel() {
                     <td className="px-3 py-2 text-sm text-right tabular-nums">
                       {row.share !== null
                         ? <span className="text-blue-600 font-medium">{formatPercent(row.share)}</span>
-                        : <span className="text-gray-400">−</span>}
+                        : <span className="text-gray-600">−</span>}
                     </td>
                   </tr>
                 ))}
@@ -333,7 +333,7 @@ export function S4Channel() {
                   <td className="px-3 py-2 text-xs font-semibold text-right tabular-nums text-gray-700">
                     {partnerRows.reduce((s, r) => s + r.total, 0)}
                   </td>
-                  <td className="px-3 py-2 text-xs text-gray-500 text-right">100%</td>
+                  <td className="px-3 py-2 text-xs text-gray-600 text-right">100%</td>
                 </tr>
               </tfoot>
             </table>
@@ -342,7 +342,7 @@ export function S4Channel() {
       </div>
 
       {/* 注記 */}
-      <div className="text-xs text-gray-400 space-y-1">
+      <div className="text-xs text-gray-600 space-y-1">
         <p>確度シナリオはグローバルフィルタの「確度」設定に連動</p>
         <p>構成比の分母 = フィルタ適用後・確度シナリオ内の全件数 / 手数料合計。分母0は「−」</p>
         <p>提携先テーブルの「月」は成立日(established_date)から算出した会計月 / 未計上(日付なし)は集計から除外</p>

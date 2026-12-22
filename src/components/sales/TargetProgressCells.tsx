@@ -10,7 +10,7 @@ import { progressState, yen } from './progressHelpers';
 export function TargetProgressCells({ input, narrowHide = false }: { input: CommissionInput | null; narrowHide?: boolean }) {
   const hide = narrowHide ? 'hidden sm:table-cell ' : '';
   if (!input) {
-    return <td colSpan={4} className="py-2 pr-3 text-center text-xs text-gray-400">目標データなし</td>;
+    return <td colSpan={4} className="py-2 pr-3 text-center text-xs text-gray-600">目標データなし</td>;
   }
   const rate = progressRate(input);
   const st = progressState(rate);
@@ -28,7 +28,7 @@ export function TargetProgressCells({ input, narrowHide = false }: { input: Comm
         <div className="h-2 rounded-full bg-gray-100 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(rate))}>
           <div className={`h-full rounded-full ${st.bar}`} style={{ width: `${Math.min(100, rate)}%` }} />
         </div>
-        <div className="text-[11px] text-gray-500 mt-0.5 text-right">
+        <div className="text-[11px] text-gray-600 mt-0.5 text-right">
           {diff >= 0 ? `+${yen(diff)} 超過` : `あと ${yen(-diff)}`}
         </div>
       </td>

@@ -86,8 +86,8 @@ export function CommissionTargetCard({ scope, periodType = 'annual', period = ''
             <div className="text-3xl font-bold tabular-nums" style={{ color: accent }} data-testid="commission-rate">
               {pct(s.achievementRate)}
             </div>
-            <div className="text-xs text-gray-500">対目標比</div>
-            <div className="text-[11px] text-gray-500" data-testid="commission-rate-note">合計（見込み含む）÷目標</div>
+            <div className="text-xs text-gray-600">対目標比</div>
+            <div className="text-[11px] text-gray-600" data-testid="commission-rate-note">合計（見込み含む）÷目標</div>
           </div>
         </div>
 
@@ -104,13 +104,13 @@ export function CommissionTargetCard({ scope, periodType = 'annual', period = ''
           <dl className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             {kpis.map(k => (
               <div key={k.label} className="rounded-lg bg-gray-50 px-3 py-2">
-                <dt className="text-xs text-gray-500">{k.label}</dt>
+                <dt className="text-xs text-gray-600">{k.label}</dt>
                 <dd className="text-lg font-bold text-gray-900 tabular-nums">{k.value}</dd>
                 {k.sub && <div className="text-[11px] text-gray-600">{k.sub}</div>}
               </div>
             ))}
             <div className="rounded-lg px-3 py-2" style={{ backgroundColor: s.achieved ? '#f0fdf4' : '#fffbeb' }}>
-              <dt className="text-xs text-gray-500">残</dt>
+              <dt className="text-xs text-gray-600">残</dt>
               <dd
                 className="text-lg font-bold tabular-nums"
                 style={{ color: accent }}
@@ -124,7 +124,7 @@ export function CommissionTargetCard({ scope, periodType = 'annual', period = ''
       </div>
 
       <div className="mt-5">
-        <div className="flex items-center gap-4 text-xs text-gray-500 mb-1">
+        <div className="flex items-center gap-4 text-xs text-gray-600 mb-1">
           <span><span style={{ color: COLOR_CONFIRMED }}>■</span> 確定</span>
           <span><span style={{ color: COLOR_FORECAST }}>■</span> 見込</span>
           <span><span className="text-gray-700">┃</span> 目標 {yen(s.target)}</span>

@@ -164,6 +164,7 @@ describe("effectiveStage", () => {
       householdId: "c1",
       stage: "issued",
       status: "won",
+      milestones: { establishedDate: "2026-12-01" }, // WP-A: 成約（成立日あり）のときだけ issued
       proposalProducts: [],
     });
     expect(effectiveStage(opp)).toBe("issued");

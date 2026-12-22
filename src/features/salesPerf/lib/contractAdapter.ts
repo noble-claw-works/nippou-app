@@ -55,13 +55,14 @@ export function confidenceUnifiedToRaw(c?: ConfidenceUnified): string {
 }
 
 /**
- * ContractMilestones → 成立日候補 (establishedDate || contractDate)
- * 優先順: milestones.establishedDate → milestones.contractDate → undefined
+ * ContractMilestones → 成立日（establishedDate）
+ * 主上確定 2026-12-22: 成立＝成立日（損保は始期日と表示。同一データ）。契約日（contractDate）だけでは成立にしない。
+ * 旧 inceptionDate は読込時に establishedDate へ正規化済みなのでここでは見ない。
  */
 export function milestoneToEstablished(
   m?: ContractMilestones,
 ): string | undefined {
-  return m?.establishedDate ?? m?.contractDate ?? undefined;
+  return m?.establishedDate ?? undefined;
 }
 
 /**

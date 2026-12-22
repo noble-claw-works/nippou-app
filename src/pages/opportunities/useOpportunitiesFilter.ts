@@ -6,6 +6,7 @@ import {
   householdActiveOpps,
   representativeOpp,
 } from "../../utils/opportunityStage";
+import { opportunityOutcome } from "../../utils/opportunityOutcome";
 import { groupByHousehold } from "../../utils/groupByHousehold";
 import { buildProductGroups } from "./productHelpers";
 import type { SortKey, StageTabKey } from "./constants";
@@ -57,6 +58,7 @@ export function useOpportunitiesFilter({
 
   const tabCounts = useMemo(() => {
     const counts: Record<StageTabKey, number> = {
+      all_open: 0,
       first_consult: 0,
       lifeplan: 0,
       proposed: 0,
@@ -69,8 +71,10 @@ export function useOpportunitiesFilter({
     for (const o of opportunities) {
       if (catFilter !== "all" && !o.productCategories.includes(catFilter))
         continue;
+      const outcome = opportunityOutcome(o);
+      if (outcome === "open") counts.all_open++;
       const tabKey = tabOf(o);
-      if (tabKey !== "lost" && openOnly && o.status !== "open") continue;
+      if (tabKey !== "lost" && tabKey !== "issued" && openOnly && outcome !== "open") continue;
       counts[tabKey]++;
     }
     return counts;
@@ -78,8 +82,14 @@ export function useOpportunitiesFilter({
 
   const filtered = useMemo(() => {
     let list = [...opportunities];
-    if (!isLostTab && openOnly) list = list.filter((o) => o.status === "open");
-    list = list.filter((o) => tabOf(o) === activeTab);
+    // WP-A: 成約判定は opportunityOutcome。成立・失注タブでは「進行中のみ」を適用しない
+    if (activeTab === "all_open") {
+      list = list.filter((o) => opportunityOutcome(o) === "open");
+    } else {
+      if (!isLostTab && activeTab !== "issued" && openOnly)
+        list = list.filter((o) => opportunityOutcome(o) === "open");
+      list = list.filter((o) => tabOf(o) === activeTab);
+    }
     if (ownerFilter !== "all")
       list = list.filter((o) => o.ownerId === ownerFilter);
     if (catFilter !== "all")

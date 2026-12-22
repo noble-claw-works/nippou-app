@@ -1,7 +1,8 @@
 import type { ProductCategory } from "../../types";
 import type { StageTabKey7 } from "../../utils/opportunityStage";
 
-export type StageTabKey = StageTabKey7;
+/** WP-A: 「商談中（すべて）」= 成約でも失注でもない案件。既定タブ */
+export type StageTabKey = StageTabKey7 | "all_open";
 
 export interface StageTab {
   key: StageTabKey;
@@ -9,6 +10,7 @@ export interface StageTab {
 }
 
 export const STAGE_TABS: StageTab[] = [
+  { key: "all_open", label: "商談中（すべて）" },
   { key: "first_consult", label: "初回相談" },
   { key: "lifeplan", label: "LP提案" },
   { key: "proposed", label: "提案" },

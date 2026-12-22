@@ -57,12 +57,12 @@ function SelectField({
 }) {
   return (
     <div className="flex flex-col gap-0.5 min-w-0">
-      <span className="text-[10px] text-gray-400 leading-none">{label}</span>
+      <span className="text-[10px] text-gray-600 leading-none">{label}</span>
       <select
         value={value}
         onChange={e => onChange(e.target.value)}
         disabled={disabled}
-        className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-700 disabled:bg-gray-50 disabled:text-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-400 min-w-[80px]"
+        className="text-xs border border-gray-200 rounded px-1.5 py-1 bg-white text-gray-700 disabled:bg-gray-50 disabled:text-gray-600 focus:outline-none focus:ring-1 focus:ring-blue-400 min-w-[80px]"
       >
         {options.map(o => (
           <option key={o.value} value={o.value}>{o.label}</option>
@@ -163,7 +163,7 @@ export function GlobalFilterBar() {
     <div className="bg-white border border-gray-200 rounded-lg px-3 py-2.5 text-sm">
       <div className="flex flex-wrap items-end gap-2">
         {/* アイコン */}
-        <div className="flex items-center gap-1 text-gray-500 self-end pb-1">
+        <div className="flex items-center gap-1 text-gray-600 self-end pb-1">
           <Filter className="w-3.5 h-3.5" />
           <span className="text-xs font-medium">フィルタ</span>
         </div>
@@ -256,7 +256,7 @@ export function GlobalFilterBar() {
 
         {/* 件数 (右端常時表示) */}
         <div className="ml-auto flex items-center gap-1.5 self-end pb-0.5">
-          <span className="text-xs text-gray-400">組合せ結果</span>
+          <span className="text-xs text-gray-600">組合せ結果</span>
           <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded-full">
             {filteredCount.toLocaleString('ja-JP')}件
           </span>

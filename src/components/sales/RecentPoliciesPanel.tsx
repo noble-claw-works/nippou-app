@@ -40,11 +40,11 @@ export function RecentPoliciesPanel({ policies, ownerIds, periodType, period }: 
     <div className="bg-white rounded-xl border border-gray-200 p-4">
       <h3 className="text-sm font-semibold text-gray-700 mb-3">
         📋 成約契約
-        <span className="ml-2 text-xs font-normal text-gray-400">{achieved.length}件</span>
+        <span className="ml-2 text-xs font-normal text-gray-600">{achieved.length}件</span>
       </h3>
 
       {achieved.length === 0 && pending.length === 0 && (
-        <p className="text-sm text-gray-400">この期間の成約・申込中の契約はありません</p>
+        <p className="text-sm text-gray-600">この期間の成約・申込中の契約はありません</p>
       )}
 
       {/* 成約済み */}
@@ -57,7 +57,7 @@ export function RecentPoliciesPanel({ policies, ownerIds, periodType, period }: 
           >
             <div className="flex-1 min-w-0">
               <p className="text-sm text-gray-800 truncate">{p.productName}</p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-600">
                 {PRODUCT_LABELS[p.productCategory] ?? p.productCategory} ·{' '}
                 {p.insurer}
               </p>
@@ -66,7 +66,7 @@ export function RecentPoliciesPanel({ policies, ownerIds, periodType, period }: 
               <p className="text-sm font-semibold text-gray-700">
                 ¥{monthlyEquivPremium(p).toLocaleString()}/月
               </p>
-              <p className="text-xs text-green-600">✅ 成約</p>
+              <p className="text-xs text-green-700">✅ 成約</p>
             </div>
           </Link>
         ))}
@@ -75,7 +75,7 @@ export function RecentPoliciesPanel({ policies, ownerIds, periodType, period }: 
       {/* 申込中(見込み) */}
       {pending.length > 0 && (
         <>
-          <p className="text-xs text-gray-400 mt-3 mb-1.5">
+          <p className="text-xs text-gray-600 mt-3 mb-1.5">
             申込中(見込み) {pending.length}件
           </p>
           <div className="space-y-1.5">
@@ -87,16 +87,16 @@ export function RecentPoliciesPanel({ policies, ownerIds, periodType, period }: 
               >
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-gray-600 truncate">{p.productName}</p>
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-gray-600">
                     {PRODUCT_LABELS[p.productCategory] ?? p.productCategory} ·{' '}
                     {p.insurer}
                   </p>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-600">
                     ¥{monthlyEquivPremium(p).toLocaleString()}/月
                   </p>
-                  <p className="text-xs text-orange-500">⏳ 申込中</p>
+                  <p className="text-xs text-orange-700">⏳ 申込中</p>
                 </div>
               </Link>
             ))}

@@ -52,7 +52,7 @@ export function BulkConfirmPanel({ reports, users }: Props) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
         <h2 className="text-sm font-semibold text-gray-700 mb-2">✅ 未確認日報の一括確認</h2>
-        <p className="text-sm text-gray-400 py-4 text-center">未確認の日報はありません 🎉</p>
+        <p className="text-sm text-gray-600 py-4 text-center">未確認の日報はありません 🎉</p>
       </div>
     );
   }
@@ -61,7 +61,7 @@ export function BulkConfirmPanel({ reports, users }: Props) {
     <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
       <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
         <h2 className="text-sm font-semibold text-gray-700">
-          ✅ 未確認日報の一括確認 <span className="text-xs text-gray-500">({pending.length} 件)</span>
+          ✅ 未確認日報の一括確認 <span className="text-xs text-gray-600">({pending.length} 件)</span>
         </h2>
         <div className="flex gap-2">
           <button
@@ -98,9 +98,9 @@ export function BulkConfirmPanel({ reports, users }: Props) {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-sm font-medium text-gray-800">{user?.name ?? '不明'}</span>
-                  <span className="text-xs text-gray-500">{format(new Date(r.date), 'M月d日 (E)', { locale: ja })}</span>
+                  <span className="text-xs text-gray-600">{format(new Date(r.date), 'M月d日 (E)', { locale: ja })}</span>
                   <StatusBadge status={r.status} />
-                  <span className="text-xs text-gray-400">{r.blocks.length} ブロック</span>
+                  <span className="text-xs text-gray-600">{r.blocks.length} ブロック</span>
                 </div>
               </div>
               <button

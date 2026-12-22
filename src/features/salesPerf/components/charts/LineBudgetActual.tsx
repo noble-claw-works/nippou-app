@@ -83,13 +83,13 @@ export function LineBudgetActual({
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11, fill: '#9ca3af' }}
+            tick={{ fontSize: 11, fill: '#4b5563' }}
             tickLine={false}
             axisLine={{ stroke: '#e5e7eb' }}
           />
           <YAxis
             tickFormatter={v => `${(v / 1_000_000).toFixed(0)}M`}
-            tick={{ fontSize: 11, fill: '#9ca3af' }}
+            tick={{ fontSize: 11, fill: '#4b5563' }}
             tickLine={false}
             axisLine={false}
             width={40}
@@ -106,7 +106,7 @@ export function LineBudgetActual({
               y={annualBudget}
               stroke="#ef4444"
               strokeDasharray="6 3"
-              label={{ value: '年間目標', fill: '#ef4444', fontSize: 10, position: 'insideTopRight' }}
+              label={{ value: '年間目標', fill: '#b91c1c', fontSize: 10, position: 'insideTopRight' }}
             />
           )}
           {/* 予算ライン */}
