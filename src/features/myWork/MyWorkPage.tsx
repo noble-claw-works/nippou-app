@@ -67,7 +67,7 @@ export function MyWorkPage() {
         </h1>
         {scopeUsers.length > 1 && <PersonSelector users={scopeUsers} selectedUserId={userId} onChange={setUser} />}
       </div>
-      <p className="text-xs text-gray-500">担当案件・タスク・アポイントをまとめて確認し、日々の業務を滞りなく進めるためのページです（提案・ダミーデータ含む）。</p>
+      <p className="text-xs text-gray-600">担当案件・タスク・アポイントをまとめて確認し、日々の業務を滞りなく進めるためのページです（提案・ダミーデータ含む）。</p>
       <SummaryBand summary={model.summary} />
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">

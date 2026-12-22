@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useState, useRef, useEffect, useCallback, type ReactNode } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Home,
@@ -22,6 +22,7 @@ import { ROLE_LABELS, ROLE_DEMO_USERS } from "../../utils";
 import type { Role } from "../../types";
 import { NotificationBell } from "../notifications/NotificationBell";
 import { Sidebar } from "./Sidebar";
+import { useEscapeClose } from "./useEscapeClose";
 
 const SIDEBAR_COLLAPSED_KEY = "nippou.sidebar.collapsed";
 
@@ -98,6 +99,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { currentRole, setRole, addToast, resetAll, logout } = useAppStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const roleButtonRef = useRef<HTMLButtonElement>(null);
+  const closeRoleMenu = useCallback(() => setMenuOpen(false), []);
+  useEscapeClose(menuOpen, closeRoleMenu, roleButtonRef);
   const [sidebarCollapsed, setSidebarCollapsed] =
     useState(readSidebarCollapsed);
 
@@ -236,6 +240,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* Role Switcher */}
           <div className="relative">
             <button
+              ref={roleButtonRef}
+              aria-haspopup="true"
+              aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
               className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg text-sm hover:bg-blue-100 transition-colors max-w-[200px] sm:max-w-none"
             >

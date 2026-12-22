@@ -7,18 +7,18 @@ import { EmptyNote, MyWorkBlock } from "./MyWorkBlock";
 
 function Row({ r }: { r: ScheduleRow }) {
   return (
-    <li data-testid="mw-appt" data-past={r.past ? "true" : undefined} className={`flex gap-3 border-l-2 py-2 pl-3 ${r.past ? "border-gray-200 opacity-50" : "border-blue-400"}`}>
-      <div className="w-12 flex-shrink-0 text-sm font-semibold text-gray-800">
+    <li data-testid="mw-appt" data-past={r.past ? "true" : undefined} className={`flex gap-3 border-l-2 py-2 pl-3 ${r.past ? "border-gray-300 bg-gray-50" : "border-blue-400"}`}>
+      <div className={`w-12 flex-shrink-0 text-sm font-semibold ${r.past ? "text-gray-600" : "text-gray-800"}`}>
         {r.startTime}
-        <div className="text-[10px] font-normal text-gray-400">〜{r.endTime}</div>
+        <div className="text-[10px] font-normal text-gray-600">〜{r.endTime}</div>
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[11px] font-semibold text-blue-700">{APPOINTMENT_KIND_LABELS[r.kind]}</span>
-          <span className="break-words text-sm font-medium text-gray-800">{r.householdName}</span>
-          {r.past && <span className="text-[10px] text-gray-400">終了</span>}
+          <span className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${r.past ? "bg-gray-200 text-gray-700" : "bg-blue-50 text-blue-700"}`}>{APPOINTMENT_KIND_LABELS[r.kind]}</span>
+          <span className={`break-words text-sm font-medium ${r.past ? "text-gray-600" : "text-gray-800"}`}>{r.householdName}</span>
+          {r.past && <span className="rounded border border-gray-400 px-1 text-[10px] font-semibold text-gray-700">終了</span>}
         </div>
-        <p className="mt-0.5 break-words text-xs text-gray-500">{r.online ? "💻 オンライン" : `📍 ${r.place ?? "場所未設定"}`}</p>
+        <p className="mt-0.5 break-words text-xs text-gray-600">{r.online ? "💻 オンライン" : `📍 ${r.place ?? "場所未設定"}`}</p>
         {r.opportunityId && (
           <Link to={`/opportunities/${r.opportunityId}`} className="mt-0.5 block break-words text-xs text-blue-600 hover:underline">
             案件: {r.oppTitle ?? r.opportunityId}
@@ -32,7 +32,7 @@ function Row({ r }: { r: ScheduleRow }) {
 function Day({ label, rows, empty }: { label: string; rows: ScheduleRow[]; empty: string }) {
   return (
     <div className="mb-3 last:mb-0">
-      <h3 className="mb-1 text-xs font-semibold text-gray-500">{label}</h3>
+      <h3 className="mb-1 text-xs font-semibold text-gray-600">{label}</h3>
       {rows.length === 0 ? <EmptyNote>{empty}</EmptyNote> : <ul>{rows.map((r) => <Row key={r.id} r={r} />)}</ul>}
     </div>
   );

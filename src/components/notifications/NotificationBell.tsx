@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../store';
+import { useEscapeClose } from '../layout/useEscapeClose';
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const closePopover = useCallback(() => setOpen(false), []);
+  useEscapeClose(open, closePopover, buttonRef);
   const { notifications, markNotificationRead, markAllNotificationsRead, currentUserId } = useAppStore();
   const userNotifs = notifications.filter(n => n.userId === currentUserId).slice(0, 5);
   const unreadCount = userNotifs.filter(n => !n.isRead).length;
@@ -16,7 +20,8 @@ export function NotificationBell() {
 
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)}
+      <button ref={buttonRef} onClick={() => setOpen(!open)}
+        aria-haspopup="true" aria-expanded={open} aria-label="通知"
         className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
         <Bell className="w-5 h-5 text-gray-600" />
         {unreadCount > 0 && (

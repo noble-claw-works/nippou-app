@@ -127,3 +127,4 @@
 | 更新 | `productTasksInTaskPanel.test.tsx` | 商品見出し「名 n/m」既定閉・開いて表示 |
 | 更新 | `w10bSuzakuR12.test.tsx` | 「ほか1件」→全員表示の期待に変更 |
 | 削除 | `gateA6_revisionStageAndLpDate.test.tsx` の StageSelector 該当 it | StageSelector 廃止に伴う |
+| 更新 | `productDates305.test.tsx` | マイワーク用ダミー案件 opp_mw1〜5（seed/opportunities-mywork.ts）追加に伴う件数・日付期待値の更新（4fa114c） |

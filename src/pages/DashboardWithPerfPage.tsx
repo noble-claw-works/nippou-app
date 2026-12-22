@@ -6,10 +6,12 @@
 // - G2 改修後: 両タブとも同一の本体データが源。
 //   ダッシュボード=経営KPIサマリ / 営業実績=詳細分析（同一データの別粒度ビュー）
 // =====================================================
+import { useLayoutEffect, useRef } from "react";
 import { useSearchParams, Navigate } from "react-router-dom";
 import { DashboardPage } from "./DashboardPage";
 import { SalesPerfPage } from "../features/salesPerf/SalesPerfPage";
 import { MyWorkPage } from "../features/myWork/MyWorkPage";
+import { loadScrollTop, saveScrollTop } from "../features/myWork/scrollNav";
 
 type DashTab = "dashboard" | "mywork" | "salesperf";
 
@@ -18,6 +20,12 @@ export function DashboardWithPerfPage() {
 
   const raw = searchParams.get("tab");
   const tab: DashTab = raw === "salesperf" ? "salesperf" : raw === "mywork" ? "mywork" : "dashboard";
+
+  // マイワークのスクロール位置は sessionStorage に保存し、戻る・タブ切替で開き直したときに復元する（閲覧状態のみ）
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (tab === "mywork" && scrollRef.current) scrollRef.current.scrollTop = loadScrollTop();
+  }, [tab]);
 
   const setTab = (t: DashTab) =>
     setSearchParams(
@@ -72,7 +80,13 @@ export function DashboardWithPerfPage() {
       </div>
 
       {/* コンテンツ（全幅） */}
-      <div className="flex-1 overflow-auto">
+      <div
+        ref={scrollRef}
+        className="flex-1 overflow-auto"
+        onScroll={(e) => {
+          if (tab === "mywork") saveScrollTop(e.currentTarget.scrollTop);
+        }}
+      >
         {tab === "dashboard" ? <DashboardPage /> : tab === "mywork" ? <MyWorkPage /> : <SalesPerfPage />}
       </div>
     </div>

@@ -43,10 +43,12 @@ export function SalesDashboardPage() {
   const targetUserId = searchParams.get('user') ?? currentUserId;
 
   // 権限: general は本人固定
-  const scopeUsers = useMemo(
-    () => getScopeUsers(currentRole, currentUserId, users, teams),
-    [currentRole, currentUserId, users, teams],
-  );
+  // 役割切替後の本人（管理者・経営者など営業対象外）も選択肢に含め、見出し・select・数字の対象者を一致させる
+  const scopeUsers = useMemo(() => {
+    const list = getScopeUsers(currentRole, currentUserId, users, teams);
+    const self = users.find(u => u.id === currentUserId);
+    return self && !list.some(u => u.id === self.id) ? [self, ...list] : list;
+  }, [currentRole, currentUserId, users, teams]);
 
   // general が存在しないユーザーを指定してきた場合は本人にフォールバック
   const validUserId = scopeUsers.some(u => u.id === targetUserId)
@@ -54,6 +56,8 @@ export function SalesDashboardPage() {
     : currentUserId;
 
   const targetUser = users.find(u => u.id === validUserId);
+  // 営業手数料データを持たない対象者（管理者・経営者の本人など）は他人の数字を代用せず「データなし」を表示
+  const hasCommissionData = getMemberCommissionInput(validUserId, 'annual') !== null;
 
   const setYear = (y: number) =>
     setSearchParams(p => { const n = new URLSearchParams(p); n.set('year', String(y)); return n; });
@@ -106,7 +110,13 @@ export function SalesDashboardPage() {
       </div>
 
       {/* ランク別 月次売上 */}
-      <div className="mb-4">
+      {!hasCommissionData && (
+        <p className="mb-4 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-600" data-testid="personal-no-commission">
+          {targetUser?.name ?? 'この対象者'}さんには手数料の目標・実績データがありません（営業担当ではないため）。対象者を切り替えると他のメンバーの数字を確認できます。
+        </p>
+      )}
+      <div className="mb-4" hidden={!hasCommissionData}>
+        {hasCommissionData && <>
         <CommissionTargetCard
           scope="personal"
           periodType={periodType}
@@ -117,6 +127,7 @@ export function SalesDashboardPage() {
         <div className="mt-4"><SalesActivityKpis scope="personal" periodType={periodType} period={selectedPeriod} input={getMemberCommissionInput(validUserId, periodType, selectedPeriod) ?? undefined} subject={targetUser ? `${targetUser.name}さん` : undefined} /></div>
         <SalesPaceChart scope="personal" periodType={periodType} period={selectedPeriod} />
         <RankSalesStackedBar scope="personal" periodType={periodType} period={selectedPeriod} />
+        </>}
       </div>
 
       {/* 達成カードレーン (最重要 UI) */}

@@ -23,15 +23,16 @@ export function TeamProgressTable({ teams, periodType, period }: { teams: Team[]
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
       <h3 className="text-sm font-semibold text-gray-700 mb-1">🏢 チーム別 目標進捗</h3>
-      <p className="text-xs text-gray-400 mb-3">手数料の目標進捗の達成率順。行を選ぶとそのチームのチームページへ移動します。</p>
+      <p className="text-xs text-gray-600 mb-3">手数料の目標進捗の達成率順。行を選ぶとそのチームのチームページへ移動します。</p>
+      {/* 375px 等の狭幅では 目標・確定・合計 列を隠し、チーム名と目標進捗（率）を初期表示で見せる（sm 以上は従来どおり全列） */}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-xs text-gray-400 border-b border-gray-100">
+            <tr className="text-xs text-gray-600 border-b border-gray-100">
               <th className="text-left py-1.5 pr-3">順位</th>
               <th className="text-left py-1.5 pr-3">チーム</th>
               {PROGRESS_HEADERS.map(h => (
-                <th key={h} className="text-right py-1.5 pr-3 whitespace-nowrap">{h}</th>
+                <th key={h} className={`text-right py-1.5 pr-3 whitespace-nowrap ${h === '目標進捗' ? '' : 'hidden sm:table-cell'}`}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -45,7 +46,7 @@ export function TeamProgressTable({ teams, periodType, period }: { teams: Team[]
                   onClick={() => navigate(url)}
                   className="border-b border-gray-50 hover:bg-blue-50 cursor-pointer transition-colors"
                 >
-                  <td className="py-2 pr-3 text-gray-400 font-medium">#{i + 1}</td>
+                  <td className="py-2 pr-3 text-gray-600 font-medium">#{i + 1}</td>
                   <td className="py-2 pr-3">
                     <Link
                       to={url}
@@ -56,7 +57,7 @@ export function TeamProgressTable({ teams, periodType, period }: { teams: Team[]
                       {row.team.name} <span aria-hidden className="text-gray-300">›</span>
                     </Link>
                   </td>
-                  <TargetProgressCells input={row.input} />
+                  <TargetProgressCells input={row.input} narrowHide />
                 </tr>
               );
             })}

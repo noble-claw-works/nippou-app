@@ -8,7 +8,7 @@ import { EmptyNote, MyWorkBlock } from "./MyWorkBlock";
 export function NearContractBlock({ rows }: { rows: NearContractRow[] }) {
   return (
     <MyWorkBlock id="mw-near" title="🤝 契約が近い商品" count={rows.length}>
-      <p className="-mt-2 mb-2 text-[11px] text-gray-400">契約予定日が今日〜{NEAR_CONTRACT_DAYS}日以内の商品</p>
+      <p className="-mt-2 mb-2 text-[11px] text-gray-600">契約予定日が今日〜{NEAR_CONTRACT_DAYS}日以内の商品</p>
       {rows.length === 0 ? (
         <EmptyNote>契約が近い商品はありません</EmptyNote>
       ) : (
@@ -25,7 +25,7 @@ export function NearContractBlock({ rows }: { rows: NearContractRow[] }) {
               <Link to={`/opportunities/${r.oppId}`} className="mt-0.5 block break-words text-xs text-blue-600 hover:underline">
                 {r.householdName}｜{r.oppTitle}
               </Link>
-              <p className="mt-0.5 text-xs text-gray-500">
+              <p className="mt-0.5 text-xs text-gray-600">
                 月額 ¥{r.monthlyPremium.toLocaleString("ja-JP")}｜確度 {r.confidence ? CONFIDENCE_LABELS[r.confidence] : "未設定"}｜残タスク{" "}
                 {r.tasksTotal === 0 ? "なし" : `${r.tasksOpen}/${r.tasksTotal}`}
               </p>

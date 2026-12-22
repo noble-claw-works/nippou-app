@@ -6,9 +6,9 @@ import { EmptyNote, MyWorkBlock } from "./MyWorkBlock";
 
 const HEAD_TONE: Record<TaskBucket, string> = {
   overdue: "text-red-600",
-  today: "text-amber-600",
+  today: "text-amber-700",
   week: "text-blue-700",
-  later: "text-gray-500",
+  later: "text-gray-600",
 };
 
 function TaskItem({ r, bucket, onDone }: { r: MyTaskRow; bucket: TaskBucket; onDone: (r: MyTaskRow) => void }) {
@@ -23,7 +23,7 @@ function TaskItem({ r, bucket, onDone }: { r: MyTaskRow; bucket: TaskBucket; onD
       />
       <div className="min-w-0 flex-1">
         <p className="break-words text-sm text-gray-800">{r.title}</p>
-        <p className="mt-0.5 break-words text-xs text-gray-500">
+        <p className="mt-0.5 break-words text-xs text-gray-600">
           {r.kind === "product" && (
             <span className="mr-1 rounded bg-emerald-50 px-1 py-0.5 text-[10px] font-semibold text-emerald-700">商品</span>
           )}
@@ -34,7 +34,7 @@ function TaskItem({ r, bucket, onDone }: { r: MyTaskRow; bucket: TaskBucket; onD
         </p>
       </div>
       {r.dueDate && (
-        <span className={`flex-shrink-0 text-xs ${bucket === "overdue" ? "font-semibold text-red-600" : "text-gray-500"}`}>
+        <span className={`flex-shrink-0 text-xs ${bucket === "overdue" ? "font-semibold text-red-600" : "text-gray-600"}`}>
           {mdWithWeekday(r.dueDate)}
         </span>
       )}
@@ -50,7 +50,7 @@ export function TaskBlock({ tasks, onDone }: { tasks: Record<TaskBucket, MyTaskR
       {TASK_BUCKETS.map((b) =>
         tasks[b].length === 0 ? null : (
           <div key={b} data-testid={`mw-tasks-${b}`} className="mb-3 last:mb-0">
-            <h3 className={`mb-1 text-xs font-bold ${HEAD_TONE[b]}`}>
+            <h3 id={`mw-tasks-${b}-heading`} tabIndex={-1} className={`mb-1 rounded text-xs font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${HEAD_TONE[b]}`}>
               {TASK_BUCKET_LABELS[b]}（{tasks[b].length}）
             </h3>
             <ul>{tasks[b].map((r) => <TaskItem key={r.key} r={r} bucket={b} onDone={onDone} />)}</ul>

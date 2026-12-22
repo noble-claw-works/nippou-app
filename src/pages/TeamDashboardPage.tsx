@@ -57,12 +57,14 @@ export function TeamDashboardPage() {
     );
   }
 
-  const selectedTeamId =
-    teamIdParam && visibleTeams.some(t => t.id === teamIdParam)
-      ? teamIdParam
-      : visibleTeams[0]?.id ?? '';
-
-  const selectedTeam = visibleTeams.find(t => t.id === selectedTeamId);
+  // URL の team パラメータが最優先（全社タブの行から他チームを開けるよう、上長でも実在チームなら閲覧可）。
+  // 無い/不正なときだけ自チーム（先頭の閲覧可能チーム）を既定にする。
+  const selectedTeam =
+    (teamIdParam ? teams.find(t => t.id === teamIdParam) : undefined) ?? visibleTeams[0];
+  const selectedTeamId = selectedTeam?.id ?? '';
+  const isOwnTeam = visibleTeams.some(t => t.id === selectedTeamId);
+  const selectableTeams =
+    selectedTeam && !isOwnTeam ? [...visibleTeams, selectedTeam] : visibleTeams;
 
   const setYear = (y: number) =>
     setSearchParams(p => { const n = new URLSearchParams(p); n.set('year', String(y)); return n; });
@@ -99,8 +101,9 @@ export function TeamDashboardPage() {
 
   const teamTarget = getTarget('team', selectedTeamId, periodType, selectedPeriod);
 
-  const canEditTarget =
-    currentRole === 'manager' || currentRole === 'executive' || currentRole === 'admin';
+  // 上長は自チームの目標のみ編集可（他チームは閲覧のみ）
+  const canEditTarget = isOwnTeam &&
+    (currentRole === 'manager' || currentRole === 'executive' || currentRole === 'admin');
 
   return (
     <div className="w-full px-4 py-4">
@@ -116,13 +119,13 @@ export function TeamDashboardPage() {
           onPeriodTypeChange={setPeriodType}
         />
         {/* チームセレクタ */}
-        {visibleTeams.length > 1 && (
+        {selectableTeams.length > 1 && (
           <select
             value={selectedTeamId}
             onChange={e => setTeam(e.target.value)}
             className="text-sm border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            {visibleTeams.map(t => (
+            {selectableTeams.map(t => (
               <option key={t.id} value={t.id}>{t.name}</option>
             ))}
           </select>

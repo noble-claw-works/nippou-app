@@ -74,13 +74,13 @@ export function PeriodAchievementCard({
       </div>
 
       {!hasTarget ? (
-        <p className="text-[11px] text-gray-300 mt-1">未設定</p>
+        <p className="text-[11px] text-gray-600 mt-1">未設定</p>
       ) : (
         <>
           {/* 達成率 (件数) */}
           <div className="mb-1">
             <div className="flex items-end justify-between mb-0.5">
-              <span className="text-[10px] text-gray-400">件数</span>
+              <span className="text-[10px] text-gray-600">件数</span>
               <span className={`text-sm font-bold ${rateTextColor(countRate)}`}>
                 {countRate}%
               </span>
@@ -91,7 +91,7 @@ export function PeriodAchievementCard({
                 style={{ width: `${Math.min(countRate, 100)}%` }}
               />
             </div>
-            <p className="text-[10px] text-gray-500 mt-0.5">
+            <p className="text-[10px] text-gray-600 mt-0.5">
               {achievement.policyCount} / {target.targetPolicyCount}件
             </p>
           </div>
@@ -99,7 +99,7 @@ export function PeriodAchievementCard({
           {/* 達成率 (保険料) */}
           <div>
             <div className="flex items-end justify-between mb-0.5">
-              <span className="text-[10px] text-gray-400">保険料</span>
+              <span className="text-[10px] text-gray-600">保険料</span>
               <span className={`text-xs font-semibold ${rateTextColor(premRate)}`}>
                 {premRate}%
               </span>

@@ -6,7 +6,9 @@ import type { CommissionInput } from '../../features/dashboard/commissionDummy';
 import { progressRate } from '../../features/dashboard/memberCommissionDummy';
 import { progressState, yen } from './progressHelpers';
 
-export function TargetProgressCells({ input }: { input: CommissionInput | null }) {
+/** narrowHide: 狭幅（sm 未満）で 目標・確定・合計 の列を隠し、目標進捗（率）を初期表示で見せる */
+export function TargetProgressCells({ input, narrowHide = false }: { input: CommissionInput | null; narrowHide?: boolean }) {
+  const hide = narrowHide ? 'hidden sm:table-cell ' : '';
   if (!input) {
     return <td colSpan={4} className="py-2 pr-3 text-center text-xs text-gray-400">目標データなし</td>;
   }
@@ -15,10 +17,10 @@ export function TargetProgressCells({ input }: { input: CommissionInput | null }
   const diff = input.total - input.target;
   return (
     <>
-      <td className="py-2 pr-3 text-right text-gray-700 whitespace-nowrap">{yen(input.target)}</td>
-      <td className="py-2 pr-3 text-right text-gray-700 whitespace-nowrap">{yen(input.confirmed)}</td>
-      <td className="py-2 pr-3 text-right text-gray-700 whitespace-nowrap">{yen(input.total)}</td>
-      <td className="py-2 pr-3 min-w-[170px]">
+      <td className={`${hide}py-2 pr-3 text-right text-gray-700 whitespace-nowrap`}>{yen(input.target)}</td>
+      <td className={`${hide}py-2 pr-3 text-right text-gray-700 whitespace-nowrap`}>{yen(input.confirmed)}</td>
+      <td className={`${hide}py-2 pr-3 text-right text-gray-700 whitespace-nowrap`}>{yen(input.total)}</td>
+      <td className={`py-2 pr-3 ${narrowHide ? 'min-w-[140px]' : 'min-w-[170px]'} sm:min-w-[170px]`}>
         <div className="flex items-center justify-between gap-2 mb-1">
           <span className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${st.badge}`}>{st.label}</span>
           <span className="text-sm font-bold text-gray-800" data-testid="progress-rate">{rate.toFixed(1)}%</span>
