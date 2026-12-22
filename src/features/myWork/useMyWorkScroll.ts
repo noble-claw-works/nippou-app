@@ -13,6 +13,8 @@ export function findScroller(self: HTMLElement): HTMLElement {
   return self;
 }
 
+const SAVE_DELAY_MS = 120;
+
 export function useMyWorkScroll(active: boolean, ref: RefObject<HTMLElement | null>): void {
   const restoring = useRef(false); // 復元中の途中位置（高さ不足で丸められた値）を保存しない
   // 復元（描画後に高さが足りない場合は rAF で最大約1秒再試行）
@@ -31,15 +33,36 @@ export function useMyWorkScroll(active: boolean, ref: RefObject<HTMLElement | nu
   }, [active, ref]);
 
   // 保存（scroll は bubble しないので capture で拾う。マイワークを内包するスクロール領域のみ）
+  // リンクのクリック直前に起きる「フォーカス／自動操作による scrollIntoView」で位置が上書きされないよう、
+  // 保存は SAVE_DELAY_MS 遅らせ（trailing throttle）、その間に pointerdown が来たら保留分を捨てる（予定欄リンクが戻らなかった原因）
   useEffect(() => {
     if (!active) return;
+    let pending: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const flush = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      if (pending !== null) saveScrollTop(pending);
+      pending = null;
+    };
+    const discard = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      pending = null;
+    };
     const onScroll = (e: Event) => {
       const t = e.target;
       const self = ref.current;
       if (restoring.current || !(t instanceof HTMLElement) || !self || !t.contains(self)) return;
-      saveScrollTop(t.scrollTop);
+      pending = t.scrollTop;
+      timer ??= setTimeout(flush, SAVE_DELAY_MS);
     };
     document.addEventListener("scroll", onScroll, true);
-    return () => document.removeEventListener("scroll", onScroll, true);
+    document.addEventListener("pointerdown", discard, true);
+    return () => {
+      document.removeEventListener("scroll", onScroll, true);
+      document.removeEventListener("pointerdown", discard, true);
+      flush();
+    };
   }, [active, ref]);
 }

@@ -24,6 +24,7 @@ import { ChannelSelect } from "./ChannelSelect";
 import { ProductRow } from "./ProductRow";
 import { OpportunityCardHeader } from "./OpportunityCardHeader";
 import { OpportunityCardDetails } from "./OpportunityCardDetails";
+import { effectiveMilestones } from "./productMilestones";
 import { localDateStr } from "../../utils/localDate";
 
 interface OpportunityCardProps {
@@ -115,8 +116,11 @@ export function OpportunityCard({
     [draft.milestones],
   );
   const milestoneWarnings = useMemo(
-    () => getMilestoneOrderWarnings(draft.milestones),
-    [draft.milestones],
+    () =>
+      getMilestoneOrderWarnings(
+        effectiveMilestones(draft.proposalProducts, draft.milestones),
+      ),
+    [draft.milestones, draft.proposalProducts],
   );
 
   const handleMilestoneChange = useCallback(

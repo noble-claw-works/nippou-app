@@ -23,6 +23,7 @@ import type { Role } from "../../types";
 import { NotificationBell } from "../notifications/NotificationBell";
 import { Sidebar } from "./Sidebar";
 import { useEscapeClose } from "./useEscapeClose";
+import { focusOutClose } from "./focusOutClose";
 
 const SIDEBAR_COLLAPSED_KEY = "nippou.sidebar.collapsed";
 
@@ -238,7 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NotificationBell />
 
           {/* Role Switcher */}
-          <div className="relative">
+          <div className="relative" onBlur={focusOutClose(() => setMenuOpen(false))}>
             <button
               ref={roleButtonRef}
               aria-haspopup="true"
@@ -249,7 +250,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="font-medium text-blue-700 truncate">
                 {ROLE_LABELS[currentRole]}
               </span>
-              <span className="text-gray-500 text-xs truncate hidden sm:inline">
+              <span className="text-gray-600 text-xs truncate hidden sm:inline">
                 {user?.name}
               </span>
               <ChevronDown className="w-3.5 h-3.5 text-blue-500" />

@@ -3,6 +3,7 @@ import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppStore } from '../../store';
 import { useEscapeClose } from '../layout/useEscapeClose';
+import { focusOutClose } from '../layout/focusOutClose';
 
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
@@ -19,19 +20,19 @@ export function NotificationBell() {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" onBlur={focusOutClose(closePopover)}>
       <button ref={buttonRef} onClick={() => setOpen(!open)}
         aria-haspopup="true" aria-expanded={open} aria-label="通知"
         className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
         <Bell className="w-5 h-5 text-gray-600" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold">
+          <span className="absolute top-1 right-1 w-4 h-4 bg-red-600 text-white text-[10px] rounded-full flex items-center justify-center font-bold">
             {unreadCount}
           </span>
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50">
+        <div data-testid="notification-panel" className="fixed left-2 right-2 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-1 sm:w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50">
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
             <span className="font-semibold text-sm">通知 {unreadCount > 0 && `(${unreadCount}件)`}</span>
             <button onClick={() => markAllNotificationsRead()}

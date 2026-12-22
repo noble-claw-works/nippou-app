@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { restoreScrollTop, scrollTargetTop } from "../features/myWork/scrollNav";
+import { restoreScrollTop, scrollTargetTop, scrollTargetWithContext } from "../features/myWork/scrollNav";
 import { splitNearContract, type NearContractRow } from "../features/myWork/model";
 import { NearContractBlock } from "../features/myWork/NearContractBlock";
 import { TeamProgressTable } from "../components/sales/TeamProgressTable";
@@ -52,6 +52,21 @@ describe("[B4] scrollTargetTop: 見出しがコンテナ上端から見える位
     expect(39 - 100 + 500 - top).toBe(12);
   });
   it("負にならない", () => expect(scrollTargetTop(0, 10, 100)).toBe(0));
+});
+
+describe("scrollTargetWithContext: 欄見出し＋小見出しの項目を同時に見せる", () => {
+  // コンテナ上端100・高さ600、scrollTop 0、欄見出し 400、小見出し 440、その項目の下端 500
+  it("収まるなら欄見出しが上端+余白（>=8）に来て、項目も画面内", () => {
+    const top = scrollTargetWithContext(0, 440, 500, 100, 600, 400);
+    expect(400 - 100 - top).toBeGreaterThanOrEqual(8);
+    expect(500 - top - 100).toBeLessThanOrEqual(600);
+  });
+  it("離れていて収まらないなら小見出しを上端+余白に置く", () => {
+    const top = scrollTargetWithContext(0, 1400, 1460, 100, 600, 400);
+    expect(top).toBe(scrollTargetTop(0, 1400, 100));
+    expect(1400 - top - 100).toBe(12);
+  });
+  it("欄見出しが無ければ従来どおり", () => expect(scrollTargetWithContext(0, 440, 500, 100, 600, null)).toBe(scrollTargetTop(0, 440, 100)));
 });
 
 const mk = (i: number, inThisWeek: boolean): NearContractRow => ({

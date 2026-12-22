@@ -21,6 +21,33 @@ export function scrollTargetTop(scrollTop: number, elTop: number, containerTop: 
   return Math.max(0, scrollTop + elTop - containerTop - margin);
 }
 
+/**
+ * 小見出し（今日期限・今週など）へ移動するとき、親の欄の見出し（ctxTop）も一緒に見せる scrollTop。
+ * 欄見出しを上端+margin に置いても、小見出しの項目（itemBottom）が画面内（containerHeight）に収まるときだけ欄見出しを優先。
+ * 収まらない場合は小見出しを上端に置く（見出し優先）。座標は getBoundingClientRect().top/bottom。
+ */
+export function scrollTargetWithContext(
+  scrollTop: number,
+  elTop: number,
+  itemBottom: number,
+  containerTop: number,
+  containerHeight: number,
+  ctxTop: number | null,
+  margin = 12,
+): number {
+  const own = scrollTargetTop(scrollTop, elTop, containerTop, margin);
+  if (ctxTop === null || ctxTop >= elTop) return own;
+  const withCtx = scrollTargetTop(scrollTop, ctxTop, containerTop, margin);
+  const itemBottomAfter = itemBottom - (withCtx - scrollTop) - containerTop;
+  return itemBottomAfter + margin <= containerHeight ? withCtx : own;
+}
+
+/** 小見出しの直後の項目（無ければ見出し自身）の下端 */
+function firstItemBottom(el: HTMLElement): number {
+  const first = el.nextElementSibling?.querySelector?.("li") ?? el.nextElementSibling ?? el;
+  return first.getBoundingClientRect().bottom;
+}
+
 /** 保存した scrollTop を復元。内容の描画待ちで高さが足りない場合は rAF で最大 maxMs 再試行。キャンセル関数を返す */
 export function restoreScrollTop(
   find: () => HTMLElement | null,
@@ -60,7 +87,17 @@ export function goToHeading(ids: string[]): void {
   const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
   if (sp) {
-    const top = scrollTargetTop(sp.scrollTop, el.getBoundingClientRect().top, sp.getBoundingClientRect().top);
+    const sectionId = el.closest("section[id]")?.id;
+    const ctx = sectionId && el.id !== `${sectionId}-heading` ? document.getElementById(`${sectionId}-heading`) : null;
+    const spRect = sp.getBoundingClientRect();
+    const top = scrollTargetWithContext(
+      sp.scrollTop,
+      el.getBoundingClientRect().top,
+      firstItemBottom(el),
+      spRect.top,
+      sp.clientHeight,
+      ctx ? ctx.getBoundingClientRect().top : null,
+    );
     sp.scrollTo?.({ top, behavior });
   } else {
     el.scrollIntoView?.({ behavior, block: "start" });

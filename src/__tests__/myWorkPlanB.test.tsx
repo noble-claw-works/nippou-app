@@ -1,6 +1,6 @@
 // マイワーク 案B: スクロール復元・サマリー移動・欄名一致・文字色 4.5:1
-import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { DashboardWithPerfPage } from "../pages/DashboardWithPerfPage";
@@ -14,7 +14,9 @@ const open = (url: string) =>
   );
 const scroller = () => screen.getByTestId("my-work-page").closest(".overflow-auto") as HTMLElement;
 
+afterEach(() => vi.useRealTimers());
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   sessionStorage.clear();
   useAppStore.setState({ currentRole: "general", currentUserId: "u1" });
 });
@@ -24,6 +26,7 @@ describe("[S3] スクロール位置の復元", () => {
     open("/dashboard?tab=mywork");
     scroller().scrollTop = 600;
     fireEvent.scroll(scroller());
+    act(() => void vi.advanceTimersByTime(200));
     expect(sessionStorage.getItem("mywork-scroll-top")).toBe("600");
     fireEvent.click(screen.getByRole("button", { name: "ダッシュボード" }));
     fireEvent.click(screen.getByRole("button", { name: "マイワーク" }));
@@ -34,6 +37,20 @@ describe("[S3] スクロール位置の復元", () => {
     sessionStorage.setItem("mywork-scroll-top", "600");
     open("/dashboard?tab=mywork");
     expect(scroller().scrollTop).toBe(600);
+  });
+
+  it("予定欄のリンクを押す直前の自動スクロール（scrollIntoView 相当）では保存位置を上書きしない", () => {
+    open("/dashboard?tab=mywork");
+    scroller().scrollTop = 600;
+    fireEvent.scroll(scroller());
+    act(() => void vi.advanceTimersByTime(200));
+    // クリック直前に予定欄リンクへ自動スクロール → すぐ pointerdown
+    scroller().scrollTop = 40;
+    fireEvent.scroll(scroller());
+    const link = screen.getAllByRole("link").find((a) => a.getAttribute("href")?.startsWith("/opportunities/"))!;
+    fireEvent.pointerDown(link);
+    act(() => void vi.advanceTimersByTime(300));
+    expect(sessionStorage.getItem("mywork-scroll-top")).toBe("600");
   });
 
   it("マイワーク以外のタブのスクロールは保存しない", () => {

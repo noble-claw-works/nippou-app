@@ -72,12 +72,16 @@ export function ProductsTab({
                     </span>
                   </div>
                   <div className="flex gap-1 ml-2 shrink-0">
-                    <button
-                      onClick={() => onEdit(pp)}
-                      className="p-1.5 text-gray-400 hover:text-blue-500 rounded"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </button>
+                    {pp.stage !== "lost" && (
+                      <button
+                        type="button"
+                        onClick={() => onEdit(pp)}
+                        aria-label={`${pp.productName}を編集`}
+                        className="p-1.5 text-gray-400 hover:text-blue-500 rounded"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                    )}
                     <button
                       onClick={() => onDelete(pp.id)}
                       disabled={isProductLocked(opp, pp, currentRole)}

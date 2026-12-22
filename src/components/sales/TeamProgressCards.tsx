@@ -55,6 +55,7 @@ export function TeamProgressCards({ rows, urlOf }: { rows: TeamProgressRow[]; ur
                     </div>
                   ))}
                 </dl>
+                <p className="mt-1 text-right text-[11px] text-gray-600" data-testid="progress-diff">{input.total - input.target >= 0 ? `+${yen(input.total - input.target)} 超過` : `あと ${yen(input.target - input.total)}`}</p>
               </>
             ) : (
               <p className="mt-2 text-xs text-gray-600">目標データなし</p>

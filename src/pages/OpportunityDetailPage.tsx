@@ -181,7 +181,10 @@ export function OpportunityDetailPage() {
     key: "issued_policies",
     label: issuedPoliciesTabLabel(
       issuedPolicies.length,
-      opp.proposalProducts.length,
+      opp.proposalProducts.filter((p) => !p.milestones?.establishedDate)
+        .length,
+      opp.proposalProducts.filter((p) => p.milestones?.establishedDate)
+        .length,
     ),
   });
   const activeTab: Tab = TABS.some((t) => t.key === tab) ? tab : "overview";

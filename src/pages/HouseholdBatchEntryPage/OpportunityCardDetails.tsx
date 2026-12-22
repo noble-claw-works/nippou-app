@@ -16,6 +16,16 @@ import { establishmentLabelForProducts } from "../../utils/establishmentLabel";
 import { MilestoneDateField } from "./MilestoneDateField";
 import type { DraftOpportunity } from "../../utils/householdBatchEntry";
 import { DateInput } from "../../components/common/DateInput";
+import { useAppStore } from "../../store";
+import { canUnlockEstablished } from "../../utils/establishedGuard";
+import {
+  MIXED_DATES_NOTE,
+  effectiveMilestones,
+  hasSavedEstablished,
+  isProductDateKey,
+  setProductDate,
+  shownProductDate,
+} from "./productMilestones";
 
 interface OpportunityCardDetailsProps {
   draft: DraftOpportunity;
@@ -49,6 +59,19 @@ export function OpportunityCardDetails({
   onUpdateDeficiencyField,
   onUpdate,
 }: OpportunityCardDetailsProps) {
+  const { opportunities, currentRole } = useAppStore();
+  // 保存済みの成立日（編集中の draft ではなくストアの値）で判定。管理者以外は取り消し・変更不可
+  const establishedLocked =
+    hasSavedEstablished(opportunities.find((o) => o.id === draft.id)) &&
+    !canUnlockEstablished(currentRole);
+  const products = draft.proposalProducts ?? [];
+  const hasLive = products.some((p) => p.stage !== "lost");
+  // 商品の3日付は商品の値を表示・編集（商品が無いときだけ従来どおり案件単位）
+  const changeDate = (key: keyof ContractMilestones, v: string | undefined) =>
+    hasLive && isProductDateKey(key)
+      ? onUpdate({ proposalProducts: setProductDate(products, key, v) })
+      : onMilestoneChange(key, v);
+  const shownMilestones = effectiveMilestones(products, milestones);
   return (
     <div className="border border-gray-200 rounded-lg overflow-hidden">
       <div
@@ -74,7 +97,7 @@ export function OpportunityCardDetails({
         <span className="text-xs font-semibold text-gray-700">
           ▸ 詳細（日付・タスク・不備）
         </span>
-        {(Object.values(milestones).some(Boolean) ||
+        {(Object.values(shownMilestones).some(Boolean) ||
           deficiencies.length > 0 ||
           (draft.tasks ?? []).some((t) => t.done)) && (
           <span className="ml-1 text-[9px] px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded">
@@ -108,19 +131,34 @@ export function OpportunityCardDetails({
               </div>
             ))}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {MILESTONE_ORDER.map((key) => (
-                <MilestoneDateField
-                  key={key}
-                  label={
-                    key === "establishedDate"
-                      ? establishmentLabelForProducts(draft.proposalProducts ?? [])
-                      : MILESTONE_LABELS[key]
-                  }
-                  value={milestones[key]}
-                  onChange={(v) => onMilestoneChange(key, v)}
-                  today={todayStr}
-                />
-              ))}
+              {MILESTONE_ORDER.map((key) => {
+                const shown = isProductDateKey(key)
+                  ? shownProductDate(products, milestones, key)
+                  : { value: milestones[key], mixed: false };
+                const locked = key === "establishedDate" && establishedLocked;
+                return (
+                  <MilestoneDateField
+                    key={key}
+                    label={
+                      key === "establishedDate"
+                        ? establishmentLabelForProducts(products)
+                        : MILESTONE_LABELS[key]
+                    }
+                    value={shown.value}
+                    onChange={(v) => changeDate(key, v)}
+                    today={todayStr}
+                    disabled={locked || shown.mixed}
+                    title={
+                      locked
+                        ? "成立日の取り消しは管理者のみ可能です"
+                        : shown.mixed
+                          ? MIXED_DATES_NOTE
+                          : undefined
+                    }
+                    note={shown.mixed ? MIXED_DATES_NOTE : undefined}
+                  />
+                );
+              })}
               <MilestoneDateField
                 label={MILESTONE_LABELS.lostDate}
                 value={milestones.lostDate}
